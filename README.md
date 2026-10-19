@@ -1,4 +1,4 @@
-# ChillCode — Learn to Code, One Step at a Time
+# ChillCode: Learn to Code, One Step at a Time
 
 ## 1. Latar Belakang Masalah
 
