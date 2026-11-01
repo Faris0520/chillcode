@@ -8,7 +8,7 @@ Closes #<nomor>
 1.
 2.
 
-## Screenshot (lebar 360 px)
+## Screenshot
 <!-- Wajib untuk perubahan UI. Hapus bagian ini bila tidak ada perubahan tampilan. -->
 
 ## Checklist Definition of Done
