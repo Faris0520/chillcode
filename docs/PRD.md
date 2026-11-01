@@ -1,75 +1,123 @@
 # PRD: ChillCode
 
-> **ChillCode: Aplikasi Web Microlearning Python Dasar dan Bahasa Inggris Teknis untuk Meningkatkan Pemahaman Pemula Pemrograman**
+> **ChillCode: Aplikasi Web Microlearning Python Dasar dan Bahasa Inggris Teknis untuk Pemula Pemrograman**
 >
 > Tagline: *Learn to Code, One Step at a Time*
 
 | Atribut | Nilai |
 |---|---|
-| Versi dokumen | 1.1 (diselaraskan dengan proposal `UTS_RPL_R001_Kelompok 7_ChillCode.pdf`) |
-| Tanggal | 19 Oktober 2026 |
+| Versi dokumen | 1.2 (skema PRD: Executive Summary → Risks & Roadmap) |
+| Tanggal | 1 November 2026 |
 | Mata kuliah | Rekayasa Perangkat Lunak (INF153 / MK36), Program Studi Informatika, Universitas Jambi; format acuan GEMASTIK XIX 2026 |
 | Tim | Kelompok 7: Novindra Augustiar (F1E324002), M. Faris Daffarindra (F1E324003), Diky Bintang Pamungkas (F1E324025) |
 | Peran | Anggota 1 (A1): backend & domain logic · Anggota 2 (A2): frontend pengguna · Anggota 3 (A3): admin, konten, QA & evaluasi |
 | Status | Baseline proposal UTS; proposal PDF adalah sumber utama bila ada perbedaan |
+| Anggaran biaya | Tidak ditetapkan di baseline (`TBD`). Kendala yang tercatat: 240 *person-hour* dan hosting VPS |
 
-Dokumen ini mengikuti struktur poin a–f pada `PANDUAN.md`. Angka pada bagian tujuan dan evaluasi adalah **target yang direncanakan, bukan hasil yang sudah dicapai**; klaim dampak belum dianggap terbukti sampai uji pengguna dilakukan.
+Dokumen ini memakai skema PRD lima bagian. Artefak UTS poin a–f pada `PANDUAN.md` tetap utuh dan dipetakan di bawah. Angka pada tujuan dan evaluasi adalah **target yang direncanakan, bukan hasil yang sudah dicapai**. Klaim dampak belum dianggap terbukti sampai uji pengguna dilakukan.
+
+| Poin UTS | Lokasi di PRD ini |
+|---|---|
+| a. Judul dan positioning | [1. Proposed Solution](#proposed-solution) |
+| b. Latar belakang ide | [1. Problem Statement](#problem-statement) |
+| c. Tujuan dan manfaat | [1. Success Criteria](#success-criteria) |
+| d. Batasan perangkat lunak | [2. User Personas](#user-personas), [2. Non-Goals](#non-goals), [4. Technical Specifications](#4-technical-specifications) |
+| e. Metodologi, WBS, effort, jadwal | [5. Phased Rollout](#phased-rollout) |
+| f. Analisis kebutuhan dan desain | [2. User Stories](#user-stories), [2. User Flows](#user-flows), [4. Architecture Overview](#architecture-overview) |
 
 ---
 
 ## Daftar Isi
 
-1. [Ringkasan Produk](#1-ringkasan-produk)
-2. [a. Judul dan Positioning](#2-a-judul-dan-positioning)
-3. [b. Latar Belakang Ide](#3-b-latar-belakang-ide)
-4. [c. Tujuan dan Manfaat](#4-c-tujuan-dan-manfaat)
-5. [d. Batasan Perangkat Lunak](#5-d-batasan-perangkat-lunak)
-6. [Kebutuhan Fungsional dan Non-Fungsional](#6-kebutuhan-fungsional-dan-non-fungsional)
-7. [Aturan Bisnis](#7-aturan-bisnis)
-8. [e. Metodologi Pengembangan](#8-e-metodologi-pengembangan)
-9. [f. Analisis Kebutuhan dan Desain Solusi](#9-f-analisis-kebutuhan-dan-desain-solusi)
-10. [Rencana Pengujian dan Evaluasi](#10-rencana-pengujian-dan-evaluasi)
-11. [Risiko](#11-risiko)
-12. [Referensi](#12-referensi)
-13. [Riwayat Revisi](#13-riwayat-revisi)
+1. [Executive Summary](#1-executive-summary)
+2. [User Experience & Functionality](#2-user-experience--functionality)
+3. [AI System Requirements](#3-ai-system-requirements)
+4. [Technical Specifications](#4-technical-specifications)
+5. [Risks & Roadmap](#5-risks--roadmap)
+6. [Referensi](#6-referensi)
+7. [Riwayat Revisi](#7-riwayat-revisi)
 
 ---
 
-## 1. Ringkasan Produk
+## 1. Executive Summary
 
-ChillCode adalah aplikasi web responsif dengan pendekatan *mobile-first* untuk membantu pemula mempelajari **Python dasar** sekaligus **bahasa Inggris teknis** melalui pelajaran singkat 5–10 menit, empat tipe latihan interaktif, bantuan terjemahan yang dikurangi bertahap, kamus istilah pribadi dengan pengulangan berjarak (Leitner), serta gamifikasi dan dashboard progres.
+### Problem Statement
 
-**Masalah:** pemula pemrograman berbahasa Indonesia harus mempelajari konsep Python dasar dan bahasa Inggris teknis secara bersamaan, sementara pengalaman belajar yang mereka gunakan belum tentu mengintegrasikan kedua kebutuhan itu dalam satu alur yang bertahap dan terukur.
+Pemula pemrograman berbahasa Indonesia harus mempelajari konsep Python dasar dan bahasa Inggris teknis secara bersamaan, sementara pengalaman belajar yang mereka gunakan belum tentu mengintegrasikan kedua kebutuhan itu dalam satu alur yang bertahap dan terukur.
 
-**Ruang lingkup MVP:** satu jalur Python dasar (4 unit × 3 pelajaran = 12 pelajaran), dibangun sebagai *layered monolith* (Laravel, Blade, Livewire, Filament, Tailwind CSS, MySQL), dengan metode Scrumban empat siklus dua mingguan dan kapasitas 240 *person-hour* selama delapan minggu oleh tiga anggota.
+#### Konteks
 
-### Konvensi penamaan
+Pemrograman dapat dipelajari melalui pendidikan formal, kursus daring, komunitas, maupun belajar mandiri. Bagi pemula berbahasa Indonesia, belajar tidak selalu hanya soal logika pemrograman: banyak nama fungsi, kata kunci, dokumentasi, petunjuk penggunaan *library*, dan pesan kesalahan ditulis dalam bahasa Inggris. Sebagian pemula harus memahami konsep pemrograman sambil menafsirkan bahasa Inggris teknis yang belum familier.
 
-Proposal memakai nama domain berbahasa Indonesia. PRD ini mengikutinya.
+#### Landasan penelitian
 
-| Konsep | Nama di PRD dan kode |
+- **Guo (2018)** menganalisis 840 respons dari 86 negara dan 74 bahasa ibu. Hambatan yang dilaporkan mencakup pemahaman materi instruksional, komunikasi teknis, membaca dan menulis kode, serta kebutuhan mempelajari bahasa Inggris dan pemrograman secara bersamaan [2]. Temuan ini tidak otomatis menggambarkan seluruh pemula Indonesia, tetapi menjadi dasar bahwa bahasa dapat menjadi bagian dari hambatan belajar pemrograman.
+- **EF English Proficiency Index 2025** menempatkan Indonesia pada peringkat ke-80 dari 123 negara dan wilayah, skor 471, kategori "rendah" menurut indeks tersebut [1][6]. Ini indikator konteks kemampuan bahasa Inggris, **bukan** pengukuran langsung terhadap mahasiswa atau pemula pemrograman Indonesia, sehingga tidak dipakai sebagai bukti tunggal.
+
+> **Keterbatasan bukti yang harus tetap dicatat:** landasan saat ini berasal dari literatur sekunder. Observasi primer dari target pengguna belum tercatat, dan urgensi di kalangan calon pengguna ChillCode masih perlu divalidasi melalui wawancara atau survei singkat sebelum proposal final.
+
+#### Tiga bentuk masalah
+
+1. **Hambatan memahami instruksi teknis.** Pemula dapat memahami konsep dalam bahasa Indonesia, tetapi kesulitan membaca dokumentasi, instruksi soal, atau istilah dalam bahasa Inggris.
+2. **Istilah dipelajari tanpa konteks dan pengulangan terencana.** Istilah seperti *variable*, *loop*, *return*, *argument*, dan *debugging* mudah terlupakan bila hanya ditemui sesekali atau diterjemahkan terpisah.
+3. **Kesulitan membangun kebiasaan belajar.** Materi panjang atau pasif terasa berat bagi pengguna dengan waktu terbatas. Guo, Kim, dan Rubin (2014) menemukan bahwa video pembelajaran daring yang lebih pendek cenderung memiliki keterlibatan lebih tinggi pada konteks yang mereka teliti [3]. Temuan ini menjadi pertimbangan desain konten singkat, **bukan** jaminan bahwa format pendek selalu meningkatkan hasil belajar.
+
+Ketika dua kebutuhan dipisahkan sepenuhnya, pengguna berpindah antara materi coding, penerjemah umum, dan sumber kosakata teknis. Alur itu berpotensi menambah beban belajar dan menyulitkan pengguna menilai apakah mereka sudah memahami konsep dan istilah.
+
+#### Rumusan masalah
+
+1. Bagaimana merancang aplikasi web yang membantu pemula memahami Python dasar sambil mempelajari bahasa Inggris teknis dalam satu alur belajar yang terstruktur?
+2. Bagaimana memberikan bantuan bahasa secara bertahap agar pemula dapat berlatih memahami instruksi Inggris tanpa selalu bergantung pada terjemahan?
+3. Bagaimana mencatat perkembangan istilah teknis dan menjadwalkan pengulangannya agar proses belajar dapat dipantau serta dievaluasi?
+
+#### Pola belajar saat ini
+
+Tabel ini adalah pemetaan awal, bukan hasil survei kuantitatif.
+
+| Pola belajar yang umum | Keterbatasan yang ingin ditangani ChillCode |
 |---|---|
-| Aktor | Pengunjung (guest), Pengguna (learner), Admin |
-| Pelajaran | `Materi` (tabel `materis`) |
-| Soal | `Pertanyaan` (tabel `pertanyaans`) |
-| Istilah IT | `Istilah` (tabel `istilahs`); relasi ke materi: `materi_istilah` |
-| Istilah milik pengguna | `UserIstilah` (tabel `user_istilahs`) |
-| Percobaan pelajaran | `PercobaanMateri` (tabel `percobaan_materi`) |
-| Jawaban dalam percobaan | `PercobaanJawaban` (tabel `percobaan_jawaban`) |
-| Aktivitas harian | `AktivitasHarian` (tabel `aktivitas_harian`) |
-| Komponen UI | `PetaPembelajaran`, `MateriPlayer`, `Kamus`, `ReviewSession`, `Dashboard`, `Profile` |
-| Service | `PeriksaJawaban`, `MateriCompletionService`, `XpService`, `StreakService`, `LeitnerService`, `BadgeService` |
+| Video tutorial berbahasa Indonesia | Mudah diikuti, tetapi istilah Inggris bisa hanya disebut sekilas; latihan dan pelacakan penguasaan istilah tidak selalu terintegrasi. |
+| Dokumentasi atau kursus berbahasa Inggris | Memberi paparan bahasa teknis, tetapi sulit bagi pemula yang masih belajar konsep dasar dan istilah. |
+| Belajar bahasa Inggris umum secara terpisah | Membantu bahasa Inggris umum, tetapi tidak selalu berfokus pada istilah dan kalimat dalam konteks coding. |
+| Menerjemahkan istilah secara manual | Membantu pemahaman sesaat, tetapi tidak membangun ingatan istilah dalam konteks dan jadwal pengulangan. |
 
----
+#### Solusi sejenis (benchmark konseptual awal)
 
-## 2. a. Judul dan Positioning
+Tabel ini bukan audit fitur menyeluruh. Ketersediaan bahasa, fitur, dan kebijakan tiap layanan harus diperiksa kembali pada penelitian kompetitor final.
 
-**Judul:** ChillCode: Aplikasi Web Microlearning Python Dasar dan Bahasa Inggris Teknis untuk Meningkatkan Pemahaman Pemula Pemrograman
+| Produk | Fokus umum | Celah yang ingin diuji oleh ChillCode |
+|---|---|---|
+| SoloLearn | Belajar pemrograman daring dengan latihan dan elemen gamifikasi. | Memadukan latihan Python dengan penguatan bahasa Inggris teknis serta bantuan terjemahan bertingkat. |
+| Mimo | Pembelajaran coding melalui pelajaran singkat dan praktik di perangkat digital. | Menempatkan kamus istilah IT pribadi sebagai bagian dari alur belajar. |
+| Duolingo | Pembelajaran bahasa dengan pelajaran terstruktur dan gamifikasi. | Menggabungkan bahasa Inggris teknis dengan konsep dan soal Python, bukan bahasa umum saja. |
+| Dicoding Academy | Pembelajaran teknologi dan pemrograman dengan jalur materi terstruktur. | Sesi ringkas 5–10 menit yang menggabungkan konsep coding dan latihan istilah teknis sekaligus. |
+
+Pembanding ini menunjukkan *positioning* yang ingin diuji, **bukan** kesimpulan bahwa produk tersebut sama sekali tidak punya dukungan bahasa, pelajaran singkat, atau fitur serupa. Sebelum klaim kebaruan dikunci, tim perlu mendokumentasikan penelusuran situs resmi, percobaan produk, tanggal pengamatan, dan fitur yang benar-benar tersedia.
+
+### Proposed Solution
+
+ChillCode adalah aplikasi web responsif *mobile-first* yang memadukan praktik Python dasar, bantuan terjemahan yang dikurangi per unit, dan pengulangan istilah (Leitner) dalam pelajaran 5–10 menit, lalu mencatat kelulusan, XP, streak, dan penguasaan istilah pada satu akun.
+
+**Judul:** ChillCode: Aplikasi Web Microlearning Python Dasar dan Bahasa Inggris Teknis untuk Pemula Pemrograman
 **Nama produk:** ChillCode · **Tagline:** *Learn to Code, One Step at a Time*
 
-Judul menegaskan empat hal: produk berupa aplikasi web, pendekatan pembelajaran berupa microlearning, materi inti berupa Python dasar dan bahasa Inggris teknis, serta target pengguna berupa pemula pemrograman. Judul **tidak** memakai klaim seperti AI, adaptif, atau pembelajaran cerdas karena kemampuan tersebut tidak termasuk dalam rancangan MVP.
+Judul menegaskan empat hal: produk berupa aplikasi web, pendekatan pembelajaran berupa microlearning, materi inti berupa Python dasar dan bahasa Inggris teknis, serta target pengguna berupa pemula pemrograman. Judul tidak memakai klaim AI, adaptif, atau pembelajaran cerdas karena kemampuan tersebut tidak termasuk dalam rancangan MVP.
 
-### Penilaian judul (Checkpoint 1, penilaian internal)
+#### Tujuan umum
+
+Merancang dan mengembangkan aplikasi web *mobile-first* yang membantu pemula mempelajari Python dasar dan bahasa Inggris teknis melalui microlearning, latihan interaktif, terjemahan bertingkat, pengulangan istilah, dan pelacakan progres.
+
+#### Lima pembeda dalam satu alur
+
+1. **Dual learning:** setiap pelajaran melatih konsep Python dan istilah Inggris teknis yang berkaitan.
+2. **Bantuan terjemahan bertingkat:** Unit 1 terjemahan penuh; Unit 2–3 terjemahan saat diminta; Unit 4 bantuan hanya pada istilah kunci.
+3. **Kamus pribadi dan pengulangan berjarak:** istilah dari pelajaran masuk ke kamus pengguna dan dijadwalkan untuk diulang.
+4. **Pelajaran singkat dan latihan aktif:** materi 5–10 menit diikuti soal pilihan ganda, menyusun kode, mengisi bagian kosong, dan menemukan kesalahan kode.
+5. **Umpan balik progres:** XP, level, target harian, streak, lencana, dan dashboard.
+
+Dasar pendukung: kajian meta-analisis Cepeda dkk. (2006) menemukan jarak waktu antarsesi belajar berhubungan dengan retensi pada tes akhir, dengan hasil bergantung pada interval dan waktu retensi [4]. Gamifikasi dipakai sebagai strategi pendukung, bukan jaminan motivasi; Hamari, Koivisto, dan Sarsa (2014) melaporkan banyak hasil positif tetapi menekankan pengaruhnya bergantung pada konteks dan pengguna [5].
+
+#### Penilaian judul (Checkpoint 1, penilaian internal)
 
 | Kriteria | Skor (0–2) | Alasan |
 |---|:-:|---|
@@ -83,215 +131,67 @@ Judul menegaskan empat hal: produk berupa aplikasi web, pendekatan pembelajaran 
 | Ringkas dan mudah diingat | 1 | Judul agak panjang; nama produk dan tagline membantu presentasi. |
 | **Total** | **15/16** | **GREEN**, tidak ada skor 0 pada item kritis. |
 
----
-
-## 3. b. Latar Belakang Ide
-
-### 3.1 Konteks
-
-Pemrograman dapat dipelajari melalui pendidikan formal, kursus daring, komunitas, maupun belajar mandiri. Bagi pemula berbahasa Indonesia, belajar tidak selalu hanya soal logika pemrograman: banyak nama fungsi, kata kunci, dokumentasi, petunjuk penggunaan *library*, dan pesan kesalahan ditulis dalam bahasa Inggris. Sebagian pemula harus memahami konsep pemrograman sambil menafsirkan bahasa Inggris teknis yang belum familier.
-
-### 3.2 Landasan penelitian
-
-- **Guo (2018)** menganalisis 840 respons dari 86 negara dan 74 bahasa ibu. Hambatan yang dilaporkan mencakup pemahaman materi instruksional, komunikasi teknis, membaca dan menulis kode, serta kebutuhan mempelajari bahasa Inggris dan pemrograman secara bersamaan [2]. Temuan ini tidak otomatis menggambarkan seluruh pemula Indonesia, tetapi menjadi dasar bahwa bahasa dapat menjadi bagian dari hambatan belajar pemrograman.
-- **EF English Proficiency Index 2025** menempatkan Indonesia pada peringkat ke-80 dari 123 negara dan wilayah, skor 471, kategori "rendah" menurut indeks tersebut [1][6]. Ini indikator konteks kemampuan bahasa Inggris, **bukan** pengukuran langsung terhadap mahasiswa atau pemula pemrograman Indonesia, sehingga tidak dipakai sebagai bukti tunggal.
-
-> **Keterbatasan bukti yang harus tetap dicatat:** landasan saat ini berasal dari literatur sekunder. Observasi primer dari target pengguna belum tercatat, dan urgensi di kalangan calon pengguna ChillCode masih perlu divalidasi melalui wawancara atau survei singkat sebelum proposal final.
-
-### 3.3 Masalah inti
-
-Pemula pemrograman berbahasa Indonesia harus mempelajari konsep Python dasar dan bahasa Inggris teknis secara bersamaan, sementara pengalaman belajar yang mereka gunakan belum tentu mengintegrasikan keduanya dalam satu alur yang bertahap dan terukur.
-
-Masalah ini diturunkan menjadi tiga bentuk:
-
-1. **Hambatan memahami instruksi teknis.** Pemula dapat memahami konsep dalam bahasa Indonesia, tetapi kesulitan membaca dokumentasi, instruksi soal, atau istilah dalam bahasa Inggris.
-2. **Istilah dipelajari tanpa konteks dan pengulangan terencana.** Istilah seperti *variable*, *loop*, *return*, *argument*, dan *debugging* mudah terlupakan bila hanya ditemui sesekali atau diterjemahkan terpisah.
-3. **Kesulitan membangun kebiasaan belajar.** Materi panjang atau pasif terasa berat bagi pengguna dengan waktu terbatas. Guo, Kim, dan Rubin (2014) menemukan bahwa video pembelajaran daring yang lebih pendek cenderung memiliki keterlibatan lebih tinggi pada konteks yang mereka teliti [3]. Temuan ini menjadi pertimbangan desain konten singkat, **bukan** jaminan bahwa format pendek selalu meningkatkan hasil belajar.
-
-Ketika dua kebutuhan dipisahkan sepenuhnya, pengguna berpindah antara materi coding, penerjemah umum, dan sumber kosakata teknis. Alur itu berpotensi menambah beban belajar dan menyulitkan pengguna menilai apakah mereka sudah memahami konsep dan istilah.
-
-### 3.4 Rumusan masalah
-
-1. Bagaimana merancang aplikasi web yang membantu pemula memahami Python dasar sambil mempelajari bahasa Inggris teknis dalam satu alur belajar yang terstruktur?
-2. Bagaimana memberikan bantuan bahasa secara bertahap agar pemula dapat berlatih memahami instruksi Inggris tanpa selalu bergantung pada terjemahan?
-3. Bagaimana mencatat perkembangan istilah teknis dan menjadwalkan pengulangannya agar proses belajar dapat dipantau serta dievaluasi?
-
-### 3.5 Target pengguna dan pemangku kepentingan
-
-| Pihak | Karakteristik/kebutuhan |
-|---|---|
-| Pengguna utama (learner) | Siswa SMA/SMK, mahasiswa awal, atau pembelajar mandiri yang baru mulai belajar Python dan masih membutuhkan dukungan memahami istilah Inggris. |
-| Pengunjung (guest) | Belum punya akun; perlu mengakses halaman informasi serta registrasi/login. |
-| Admin konten | Anggota tim/pengelola yang menulis dan memperbarui unit, materi, soal, istilah, dan penjelasan. |
-| Institusi pendidikan (potensial, **bukan** bagian MVP) | Dapat menjadi pemangku kepentingan pada pengembangan selanjutnya bila dibutuhkan laporan pembelajaran kelompok. |
-
-**Persona kerja (rincian khusus PRD, untuk perekrutan peserta uji):** usia sekitar 16–25 tahun, belum pernah atau baru kurang dari 3 bulan belajar coding, bahasa Inggris dasar–menengah, belajar mandiri dari ponsel atau laptop pada waktu luang singkat.
-
-### 3.6 Pola belajar saat ini dan keterbatasannya
-
-Tabel ini adalah pemetaan awal, bukan hasil survei kuantitatif.
-
-| Pola belajar yang umum | Keterbatasan yang ingin ditangani ChillCode |
-|---|---|
-| Video tutorial berbahasa Indonesia | Mudah diikuti, tetapi istilah Inggris bisa hanya disebut sekilas; latihan dan pelacakan penguasaan istilah tidak selalu terintegrasi. |
-| Dokumentasi atau kursus berbahasa Inggris | Memberi paparan bahasa teknis, tetapi sulit bagi pemula yang masih belajar konsep dasar dan istilah. |
-| Belajar bahasa Inggris umum secara terpisah | Membantu bahasa Inggris umum, tetapi tidak selalu berfokus pada istilah dan kalimat dalam konteks coding. |
-| Menerjemahkan istilah secara manual | Membantu pemahaman sesaat, tetapi tidak membangun ingatan istilah dalam konteks dan jadwal pengulangan. |
-
-### 3.7 Solusi sejenis (benchmark konseptual awal)
-
-Tabel ini bukan audit fitur menyeluruh. Ketersediaan bahasa, fitur, dan kebijakan tiap layanan harus diperiksa kembali pada penelitian kompetitor final.
-
-| Produk | Fokus umum | Celah yang ingin diuji oleh ChillCode |
-|---|---|---|
-| SoloLearn | Belajar pemrograman daring dengan latihan dan elemen gamifikasi. | Memadukan latihan Python dengan penguatan bahasa Inggris teknis serta bantuan terjemahan bertingkat. |
-| Mimo | Pembelajaran coding melalui pelajaran singkat dan praktik di perangkat digital. | Menempatkan kamus istilah IT pribadi sebagai bagian dari alur belajar. |
-| Duolingo | Pembelajaran bahasa dengan pelajaran terstruktur dan gamifikasi. | Menggabungkan bahasa Inggris teknis dengan konsep dan soal Python, bukan bahasa umum saja. |
-| Dicoding Academy | Pembelajaran teknologi dan pemrograman dengan jalur materi terstruktur. | Sesi ringkas 5–10 menit yang menggabungkan konsep coding dan latihan istilah teknis sekaligus. |
-
-Pembanding ini menunjukkan *positioning* yang ingin diuji, **bukan** kesimpulan bahwa produk tersebut sama sekali tidak punya dukungan bahasa, pelajaran singkat, atau fitur serupa. Sebelum klaim kebaruan dikunci, tim perlu mendokumentasikan penelusuran situs resmi, percobaan produk, tanggal pengamatan, dan fitur yang benar-benar tersedia.
-
-### 3.8 Arah solusi dan pembeda
-
-Peluang yang diuji: pengalaman belajar yang memadukan tiga aspek dalam satu alur: (1) praktik Python dasar, (2) pemahaman bahasa Inggris teknis dengan bantuan terjemahan yang dikurangi bertahap, dan (3) pengulangan istilah berdasarkan performa pengguna. Pembeda ChillCode bukan sekadar materi coding dalam dua bahasa, melainkan **keterhubungan pembelajaran, latihan, penguasaan istilah, dan progres dalam satu sistem**.
-
-1. **Dual learning:** setiap pelajaran melatih konsep Python dan istilah Inggris teknis yang berkaitan.
-2. **Bantuan terjemahan bertingkat:** Unit 1 terjemahan penuh; Unit 2–3 terjemahan saat diminta; Unit 4 bantuan hanya pada istilah kunci.
-3. **Kamus pribadi dan pengulangan berjarak:** istilah dari pelajaran masuk ke kamus pengguna dan dijadwalkan untuk diulang.
-4. **Pelajaran singkat dan latihan aktif:** materi 5–10 menit diikuti soal pilihan ganda, menyusun kode, mengisi bagian kosong, dan menemukan kesalahan kode.
-5. **Umpan balik progres:** XP, level, target harian, streak, lencana, dan dashboard.
-
-Dasar pendukung: kajian meta-analisis Cepeda dkk. (2006) menemukan jarak waktu antarsesi belajar berhubungan dengan retensi pada tes akhir, dengan hasil bergantung pada interval dan waktu retensi [4]. Gamifikasi dipakai sebagai strategi pendukung, bukan jaminan motivasi; Hamari, Koivisto, dan Sarsa (2014) melaporkan banyak hasil positif tetapi menekankan pengaruhnya bergantung pada konteks dan pengguna [5].
-
----
-
-## 4. c. Tujuan dan Manfaat
-
-### 4.1 Tujuan umum
-
-Merancang dan mengembangkan aplikasi web mobile-first yang membantu pemula mempelajari Python dasar dan bahasa Inggris teknis melalui microlearning, latihan interaktif, terjemahan bertingkat, pengulangan istilah, dan pelacakan progres.
-
-### 4.2 Tujuan khusus
-
-| ID | Tujuan | Indikator evaluasi yang direncanakan | Fitur terkait |
-|---|---|---|---|
-| G-01 | Meningkatkan pemahaman konsep Python dasar. | Rata-rata skor post-test bagian Python naik ≥ 20% dibanding pre-test. | Materi, contoh kode, empat tipe soal, umpan balik (FR-04, FR-05, FR-07) |
-| G-02 | Meningkatkan penguasaan istilah bahasa Inggris teknis. | Rata-rata skor post-test bagian istilah naik ≥ 20%; istilah berstatus dikuasai dicatat. | Terjemahan bertingkat, kamus (FR-06, FR-08–FR-10) |
-| G-03 | Menyediakan pengalaman belajar yang nyaman dipakai di perangkat mobile. | Skor rata-rata SUS ≥ 68 setelah uji pengguna. | Antarmuka responsif, navigasi pelajaran, dashboard (NFR-01, FR-14) |
-| G-04 | Memungkinkan admin mengelola konten tanpa mengubah kode aplikasi. | Admin berhasil menambah satu unit/pelajaran, soal, dan istilah melalui panel admin. | Panel admin Filament (FR-15–FR-17) |
-| G-05 | Menyediakan aplikasi MVP yang dapat diuji secara nyata. | Seluruh kebutuhan fungsional prioritas Must lulus pengujian; aplikasi tersedia di lingkungan uji dengan HTTPS. | Seluruh sistem dan deployment (NFR-05) |
-
-Angka di atas adalah target evaluasi, bukan hasil. Kenaikan skor pre/post-test harus dibaca bersama ukuran sampel dan desain soal, dan tidak boleh dilaporkan sebagai dampak terverifikasi sebelum uji pengguna dilakukan.
-
-### 4.3 Tujuan teknis
-
-- Membangun aplikasi web monolith Laravel dengan 4 tipe soal yang dinilai otomatis dengan pencocokan jawaban.
-- Mengimplementasikan aturan XP, level, streak, lencana, dan Leitner sebagai service class yang dapat diuji unit (NFR-06).
-- Men-deploy aplikasi ke VPS dengan HTTPS agar dapat dipakai pada uji pengguna tujuh hari.
-
-### 4.4 Manfaat
+#### Manfaat
 
 **Bagi pengguna**
-- Pembelajaran Python dasar dan istilah Inggris teknis dalam satu sesi singkat.
-- Penjelasan istilah dalam konteks materi dan kesempatan mengulang istilah yang belum dikuasai.
-- Progres pelajaran, latihan, XP, streak, dan lencana terlihat sehingga aktivitas dapat dipantau.
+
+- Pembelajaran Python dasar dan istilah Inggris teknis dalam satu sesi 5–10 menit.
+- Penjelasan istilah dalam konteks materi dan jadwal ulang untuk istilah yang belum dikuasai.
+- Progres pelajaran, latihan, XP, streak, dan lencana terlihat pada dashboard.
 - Akses melalui browser ponsel maupun laptop tanpa memasang aplikasi native.
 
 **Bagi admin/pengelola konten**
+
 - Pengelolaan materi, soal, tingkat bantuan terjemahan, dan istilah melalui panel admin.
-- Pengenalan pelajaran dengan tingkat kegagalan tinggi sebagai bahan revisi konten, apabila statistik tersebut diaktifkan (FR-17, prioritas Could).
+- Pengenalan pelajaran dengan tingkat kegagalan tinggi sebagai bahan revisi konten, apabila statistik tersebut diaktifkan (FR-18, prioritas Could).
 
 **Bagi pengembangan pembelajaran selanjutnya**
+
 - Dasar untuk penambahan jalur Python lanjutan, bahasa pemrograman lain, dan fitur institusi.
 - Pendekatan evaluasi yang dapat diulang untuk menilai pemahaman konsep, penguasaan istilah, dan usability.
 
 Model freemium/premium/B2B pada README adalah potensi keberlanjutan, bukan bagian implementasi MVP.
 
----
+#### Tujuan teknis MVP
 
-## 5. d. Batasan Perangkat Lunak
+- Membangun aplikasi web monolith Laravel dengan 4 tipe soal yang dinilai otomatis dengan pencocokan jawaban.
+- Mengimplementasikan aturan XP, level, streak, lencana, dan Leitner sebagai service class yang dapat diuji unit (NFR-06).
+- Men-deploy aplikasi ke VPS dengan HTTPS agar dapat dipakai pada uji pengguna tujuh hari.
 
-### 5.1 Aktor dan hak akses
+### Success Criteria
 
-| Aktor | Hak akses |
-|---|---|
-| **Pengunjung** | Melihat landing page, registrasi, dan login. |
-| **Pengguna** | Mengikuti pelajaran terbuka, menjawab soal, membuka bantuan terjemahan, mencari/menyimpan istilah, menjalankan review, melihat dashboard/profil, dan mengubah nama/password. |
-| **Admin** | Mengelola unit, pelajaran, soal, istilah, serta melihat statistik ringkas. Admin tidak menggunakan panel admin sebagai pengguna dalam MVP. |
+Lima KPI berikut adalah target evaluasi, bukan hasil. Kenaikan skor pre/post-test harus dibaca bersama ukuran sampel dan desain soal, dan tidak boleh dilaporkan sebagai dampak terverifikasi sebelum uji pengguna dilakukan.
 
-### 5.2 In-scope (MVP)
+| ID | KPI | Ambang lulus | Fitur terkait |
+|---|---|---|---|
+| G-01 | Rata-rata skor post-test bagian Python (8 soal konsep) dibanding pre-test | Naik ≥ 20% | Materi, contoh kode, empat tipe soal, umpan balik (FR-04, FR-05, FR-07) |
+| G-02 | Rata-rata skor post-test bagian istilah (7 soal istilah/kalimat dokumentasi) dibanding pre-test; istilah berstatus dikuasai tercatat | Naik ≥ 20% | Terjemahan bertingkat, kamus, review (FR-06, FR-08–FR-10) |
+| G-03 | Skor rata-rata System Usability Scale setelah pemakaian 7 hari | ≥ 68 | Antarmuka pada lebar 360 px tanpa scroll horizontal, navigasi pelajaran, dashboard (NFR-01, FR-14) |
+| G-04 | Admin menambah satu unit, satu pelajaran, soal, dan istilah tanpa mengubah kode aplikasi | Berhasil pada panel admin | Panel admin Filament (FR-15–FR-17) |
+| G-05 | Kebutuhan fungsional prioritas Must lulus pengujian; aplikasi tersedia di lingkungan uji | 100% FR Must lulus; HTTPS aktif | Seluruh sistem dan deployment (NFR-05) |
 
-1. Registrasi, login, dan logout dengan email serta password.
-2. Satu jalur Python dasar: 4 unit × 3 pelajaran = **12 pelajaran**, dibuka berurutan.
-3. Pelajaran 5–10 menit: materi singkat bahasa Inggris, bantuan bahasa Indonesia, contoh kode, dan sekitar 8 soal.
-4. Empat tipe soal: pilihan ganda, menyusun kode, mengisi bagian kosong, menemukan kesalahan kode.
-5. Tingkat terjemahan per unit dan pencatatan saat pengguna membuka terjemahan secara manual.
-6. Kamus global ±**40 istilah**, kamus pribadi, penyimpanan istilah manual, dan penambahan istilah terkait setelah pelajaran lulus.
-7. Review istilah dengan sistem Leitner lima kotak.
-8. XP, level, target harian, streak, dan **8 lencana tetap**.
-9. Dashboard progres dan profil pengguna.
-10. Panel admin untuk mengelola unit, pelajaran, soal, istilah, serta statistik ringkas sesuai prioritas.
-
-### 5.3 Out-of-scope (fase berikutnya)
-
-| Fitur | Alasan tidak termasuk MVP |
-|---|---|
-| Leaderboard mingguan | Tidak diperlukan untuk membuktikan fungsi inti dual learning. |
-| Placement test | Konten MVP hanya 12 pelajaran; penempatan level belum menjadi kebutuhan utama. |
-| Code runner | Memerlukan sandbox dan kontrol keamanan tambahan; soal MVP dinilai dengan pencocokan jawaban. |
-| Aplikasi mobile native | Web responsif memenuhi target akses awal dan mengurangi beban pengembangan untuk tim tiga orang. |
-| Login Google/OAuth | Membutuhkan integrasi pihak ketiga yang tidak esensial untuk MVP. |
-| Pembayaran, langganan premium, freemium aktif, payment gateway | Model bisnis dicatat sebagai potensi keberlanjutan, bukan fitur MVP. |
-| Dashboard pengajar dan paket institusi/B2B | Membutuhkan kebutuhan serta peran pengguna tambahan. |
-| Jalur bahasa selain Python, streak freeze, notifikasi email/push, simulasi wawancara | Pengembangan lanjutan setelah validasi versi awal. |
-
-### 5.4 Platform dan teknologi
-
-**Aplikasi web responsif, mobile-first.** Alasan: sesuai kebutuhan belajar dari ponsel maupun laptop, tanpa instalasi, dan satu codebase untuk pengguna serta admin.
-
-| Lapisan | Teknologi | Peran |
-|---|---|---|
-| Backend dan domain | Laravel (PHP) | Routing, autentikasi, validasi, model data, aturan bisnis. |
-| Antarmuka pengguna | Blade, Livewire 3, Alpine.js, Tailwind CSS | Halaman web, interaksi soal, layout responsif. |
-| Panel admin | Filament | CRUD konten dan statistik ringkas. |
-| Database | MySQL | Akun, konten, percobaan, jawaban, istilah, review, aktivitas, XP, lencana. |
-| Deployment | VPS, Nginx, PHP-FPM, HTTPS, backup database | Lingkungan uji dan produksi awal. |
-
-Drag-and-drop menyusun kode memakai SortableJS (prototipe di siklus 2, dengan tombol naik/turun sebagai *fallback*).
-
-### 5.5 Data
-
-| Kelompok data | Sumber | Tujuan pemrosesan |
-|---|---|---|
-| Akun pengguna: nama, email, hash password, role | Registrasi dan autentikasi | Identifikasi akun dan pengaturan hak akses. |
-| Unit, pelajaran, pertanyaan, penjelasan, istilah, lencana | Konten yang dibuat dan dimasukkan admin | Menyediakan materi pembelajaran. |
-| Percobaan pelajaran, jawaban, hasil penilaian, penggunaan terjemahan | Aktivitas pengguna | Menghitung nilai, status lulus, dan mendukung evaluasi. |
-| Status istilah dan jadwal review | Aktivitas pengguna dan sistem | Menentukan istilah yang perlu diulang. |
-| XP, level, streak, aktivitas harian, lencana | Dihitung sistem | Menyajikan perkembangan dan aktivitas belajar. |
-
-Data pribadi dibatasi pada nama dan email. Tidak ada data pembayaran dan tidak ada berbagi data ke layanan pihak ketiga pada MVP. Password wajib disimpan dalam bentuk hash.
-
-### 5.6 Integrasi
-
-MVP tidak menggunakan API pihak ketiga. Dependensi utama berupa *library* open-source; tim wajib memeriksa lisensi versi paket aktual saat implementasi.
-
-### 5.7 Asumsi dan keterbatasan
-
-- Tim terdiri atas tiga mahasiswa; kapasitas ±10 jam/orang/minggu (total 240 PH).
-- Tim menulis sendiri 12 pelajaran, ±96 soal, dan ±40 istilah; akurasi materi dan terjemahan ditinjau silang.
-- Hosting dipersiapkan paling lambat pada siklus ketiga agar uji pengguna dapat berjalan.
-- Zona waktu target harian dan streak: **WIB (Asia/Jakarta)**.
-- Bukti masalah saat ini berasal dari referensi sekunder; survei/wawancara primer belum tercatat.
-- Kualitas jaringan dan perangkat pengguna memengaruhi persepsi performa, sehingga uji performa dilakukan pada kondisi yang terdokumentasi.
-- Fitur yang memerlukan keamanan/lingkup tambahan (code runner, OAuth, pembayaran, dashboard institusi) berada di luar MVP.
+Prosedur yang mengikat KPI G-01, G-02, dan G-03 ada di [Verification](#verification).
 
 ---
 
-## 6. Kebutuhan Fungsional dan Non-Fungsional
+## 2. User Experience & Functionality
 
-Prioritas MoSCoW: **M** = Must, **S** = Should, **C** = Could.
+### User Personas
 
-### 6.1 Kebutuhan fungsional
+| Pihak | Karakteristik dan kebutuhan | Hak akses |
+|---|---|---|
+| Pengunjung (guest) | Belum punya akun. Perlu melihat halaman informasi serta mendaftar atau masuk. | Landing page, registrasi, login. |
+| Pengguna (learner) | Siswa SMA/SMK, mahasiswa awal, atau pembelajar mandiri yang baru mulai belajar Python dan masih membutuhkan dukungan memahami istilah Inggris. | Mengikuti pelajaran terbuka, menjawab soal, membuka bantuan terjemahan, mencari/menyimpan istilah, menjalankan review, melihat dashboard/profil, dan mengubah nama/password. |
+| Admin konten | Anggota tim atau pengelola yang menulis dan memperbarui unit, materi, soal, istilah, dan penjelasan. | Mengelola unit, pelajaran, soal, istilah, serta melihat statistik ringkas. Admin tidak memakai panel admin sebagai pengguna dalam MVP. |
+| Institusi pendidikan | Pemangku kepentingan potensial untuk laporan pembelajaran kelompok. | **Bukan bagian MVP.** |
+
+**Persona kerja untuk perekrutan peserta uji:** usia sekitar 16–25 tahun, belum pernah atau baru kurang dari 3 bulan belajar coding, bahasa Inggris dasar–menengah, belajar mandiri dari ponsel atau laptop pada waktu luang singkat.
+
+### User Stories
+
+Kriteria selesai tiap cerita berada langsung di bawah cerita itu. Indeks prioritas MoSCoW (**M** = Must, **S** = Should, **C** = Could) mengikuti tabel kebutuhan. Aturan angka (XP, ambang lulus, interval Leitner) bersifat normatif di [Business Rules](#business-rules).
+
+> **Catatan konsistensi dengan proposal:** tabel FR pada proposal PDF hanya memuat FR-01–FR-18 dan tidak memuat baris review istilah (sehingga FR-10 dst. bergeser), padahal tabel use case, WBS, rute, dan traceability proposal memakai FR-01–FR-19. PRD ini mempertahankan penomoran FR-01–FR-19 supaya semua rujukan silang konsisten. Pada proposal final, tabel FR perlu ditambah baris review istilah (FR-10) dan baris ubah profil (FR-19).
 
 | ID | Kebutuhan | Aktor | Prioritas |
 |---|---|---|:-:|
@@ -315,23 +215,171 @@ Prioritas MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | FR-18 | Admin dapat melihat jumlah pengguna, jumlah pelajaran selesai, dan lima pelajaran dengan tingkat kegagalan tertinggi. | Admin | C |
 | FR-19 | Pengguna dapat mengubah nama dan password. | Pengguna | C |
 
-> **Catatan konsistensi dengan proposal:** tabel FR pada proposal PDF hanya memuat FR-01–FR-18 dan tidak memuat baris review istilah (sehingga FR-10 dst. bergeser), padahal tabel use case, WBS, rute, dan traceability proposal memakai FR-01–FR-19. PRD ini mempertahankan penomoran FR-01–FR-19 supaya semua rujukan silang konsisten. Pada proposal final, tabel FR perlu ditambah baris review istilah (FR-10) dan baris ubah profil (FR-19).
+#### US-01 Registrasi (FR-01, UC-01) — Must
 
-### 6.2 Kebutuhan non-fungsional
+Sebagai pengunjung, saya ingin mendaftar dengan nama, email yang belum terpakai, dan password minimal 8 karakter agar saya memiliki akun untuk memulai jalur Python.
 
-| ID | Kategori | Kebutuhan |
-|---|---|---|
-| NFR-01 | Usability/responsif | Halaman pengguna dapat digunakan pada lebar 360 px tanpa scroll horizontal. |
-| NFR-02 | Performa | Halaman pengguna ditargetkan termuat < 3 detik pada koneksi 4G; umpan balik jawaban < 1 detik, pada kondisi pengujian yang dicatat. |
-| NFR-03 | Keamanan | Password di-hash dengan mekanisme aman Laravel; proteksi CSRF; panel admin hanya untuk role admin (middleware/policy). |
-| NFR-04 | Privasi | Data pribadi dibatasi pada nama dan email dan tidak dibagikan ke pihak ketiga dalam MVP. |
-| NFR-05 | Keandalan | Backup database otomatis mingguan dan HTTPS aktif pada server produksi/uji. |
-| NFR-06 | Maintainability | Aturan XP, streak, Leitner, lencana, serta penilaian soal dipisahkan ke service class dan memiliki unit test. |
-| NFR-07 | Kompatibilitas | Mendukung dua versi terbaru Chrome, Firefox, Safari, dan Edge, termasuk Chrome Android. |
+**Acceptance Criteria**
 
----
+- Formulir menolak submit bila nama, email, atau password kosong.
+- Email yang sudah terdaftar ditolak.
+- Password kurang dari 8 karakter ditolak.
+- Registrasi yang valid membuat akun dengan role `learner`.
 
-## 7. Aturan Bisnis
+#### US-02 Login dan logout (FR-02, UC-02) — Must
+
+Sebagai pengunjung, pengguna, atau admin, saya ingin masuk dan keluar agar sesi saya sesuai role dan berakhir saat saya logout.
+
+**Acceptance Criteria**
+
+- Kredensial valid membuat sesi; kredensial tidak valid ditolak tanpa membuka data pengguna lain.
+- Setelah login, pengguna diarahkan ke halaman yang sesuai role. URL tujuan per role tidak dikunci di baseline di luar ketersediaan rute pengguna dan `/admin` untuk admin.
+- Logout mengakhiri sesi.
+- Role `learner` tidak dapat membuka `/admin/*` (NFR-03).
+
+#### US-03 Melihat peta belajar (FR-03, UC-03) — Must
+
+Sebagai pengguna, saya ingin melihat peta unit dan pelajaran beserta status terkunci, terbuka, atau lulus agar saya tahu pelajaran mana yang boleh dikerjakan.
+
+**Acceptance Criteria**
+
+- Pelajaran pertama Unit 1 berstatus terbuka sejak registrasi (BR-01).
+- Pelajaran lain berstatus terkunci sampai pelajaran sebelumnya lulus.
+- Unit berikutnya terkunci sampai seluruh pelajaran unit sebelumnya lulus.
+- Pelajaran yang sudah punya percobaan `passed = true` tampil lulus.
+
+#### US-04 Mengikuti pelajaran (FR-04, UC-04) — Must
+
+Sebagai pengguna, saya ingin membaca materi singkat, contoh kode, dan kumpulan soal pada pelajaran yang terbuka agar saya berlatih Python dan istilah teknis dalam satu sesi.
+
+**Acceptance Criteria**
+
+- Hanya pelajaran berstatus terbuka yang dapat dibuka.
+- Satu pelajaran menampilkan konten bahasa Inggris, bantuan bahasa Indonesia sesuai tier unit, contoh kode, dan kumpulan soal.
+- Durasi target konten per pelajaran adalah 5–10 menit. MVP memuat 4 unit × 3 pelajaran = 12 pelajaran, masing-masing sekitar 8 soal.
+- Sistem membuat `PercobaanMateri` saat pelajaran dimulai.
+
+#### US-05 Menjawab soal (FR-05, UC-05) — Must
+
+Sebagai pengguna, saya ingin menjawab empat tipe soal dan langsung melihat benar atau salah beserta penjelasannya agar saya tahu bagian mana yang belum saya pahami.
+
+**Acceptance Criteria**
+
+- Tipe yang diterima: pilihan ganda, menyusun kode, mengisi bagian kosong, dan menemukan kesalahan kode.
+- Setiap jawaban dinilai dengan pencocokan kunci, disimpan, lalu menampilkan umpan balik benar/salah dan penjelasan.
+- Soal yang salah pada percobaan pertama diulang sekali di akhir pelajaran.
+- Akurasi kelulusan hanya menghitung jawaban pada percobaan pertama (BR-02).
+- Umpan balik jawaban tampil dalam waktu < 1 detik pada kondisi uji yang dicatat (NFR-02).
+
+#### US-06 Membuka terjemahan (FR-06, UC-06) — Must
+
+Sebagai pengguna, saya ingin melihat bantuan bahasa Indonesia sesuai tingkat unit agar saya dapat membaca instruksi Inggris dengan bantuan yang berkurang seiring unit.
+
+**Acceptance Criteria**
+
+- Unit 1 (tier Penuh): teks Inggris dan terjemahan Indonesia tampil bersamaan.
+- Unit 2–3 (tier Sebagian): teks Inggris tampil; terjemahan muncul hanya setelah tombol "Lihat terjemahan".
+- Unit 4 (tier Minimal): teks Inggris tampil; bantuan yang dapat dibuka terbatas pada arti istilah kunci.
+- Setiap pembukaan manual tercatat pada jawaban (`translation_revealed`).
+
+#### US-07 Menyelesaikan pelajaran (FR-07, FR-08, FR-11, FR-12, UC-04) — Must
+
+Sebagai pengguna, saya ingin sistem menghitung kelulusan, memberi XP, membuka pelajaran berikutnya, dan memasukkan istilah terkait ke kamus saya agar progres belajar tercatat.
+
+**Acceptance Criteria**
+
+- Akurasi = jumlah benar pada percobaan pertama ÷ jumlah soal. Lulus bila akurasi ≥ 70% (BR-02).
+- Kelulusan pertama: +20 XP, +2 XP per jawaban benar, +10 XP bila akurasi 100%. Pengulangan pelajaran yang sudah lulus: +5 XP. Tidak lulus: 0 XP (BR-03).
+- Level = ⌊total XP ÷ 100⌋ + 1 (BR-05).
+- Bila lulus, pelajaran berikutnya terbuka dan istilah yang terhubung ke pelajaran masuk ke kamus pribadi pada kotak Leitner 1 (BR-01, BR-09).
+- Bila tidak lulus, sistem menampilkan ringkasan dan opsi mengulang; konten berikutnya tetap terkunci.
+- Satu kelulusan pada hari kalender WIB dapat memenuhi target harian (BR-06, BR-07).
+
+#### US-08 Mencari dan menyimpan istilah (FR-09, UC-07) — Should
+
+Sebagai pengguna, saya ingin mencari kamus global dan menyimpan istilah secara manual agar saya bisa mengulang istilah di luar alur kelulusan pelajaran.
+
+**Acceptance Criteria**
+
+- Kamus global MVP memuat ±40 istilah.
+- Pencarian mengembalikan istilah yang cocok dengan kueri.
+- Menyimpan istilah manual membuat `UserIstilah` dengan `source = manual` bila pasangan pengguna–istilah belum ada.
+- Pasangan (`user_id`, `istilah_id`) unik.
+
+#### US-09 Review istilah (FR-10, UC-08) — Must
+
+Sebagai pengguna, saya ingin mengulang istilah yang jatuh tempo agar istilah yang belum dikuasai kembali pada jadwal yang tetap.
+
+**Acceptance Criteria**
+
+- Satu sesi memuat maksimal 10 istilah dengan `next_review_at` ≤ hari ini, diurutkan dari kotak terendah (BR-10).
+- Bentuk latihan: EN→ID, ID→EN, dan melengkapi kalimat dokumentasi singkat.
+- Jawaban benar menaikkan satu kotak; jawaban salah mengembalikan istilah ke kotak 1 dan menjadwalkan ulang besok (BR-09).
+- Jawaban benar pada kotak 5 menandai istilah dikuasai dan mengeluarkannya dari jadwal review.
+- Bila tidak ada istilah jatuh tempo, sistem menampilkan pesan itu dan jadwal review berikutnya.
+- Menyelesaikan satu sesi memberi +10 XP (BR-04) dan dapat memenuhi target harian (BR-06).
+
+#### US-10 Melihat progres (FR-11, FR-12, FR-13, FR-14, UC-09) — Must, kecuali lencana Should
+
+Sebagai pengguna, saya ingin melihat pelajaran, penguasaan istilah, XP, level, streak, lencana, dan aktivitas tujuh hari agar saya dapat memantau kebiasaan belajar.
+
+**Acceptance Criteria**
+
+- Dashboard menampilkan progres pelajaran, persentase istilah dikuasai di kamus pribadi, rasio soal yang dijawab tanpa membuka terjemahan, XP, level, streak, lencana, dan riwayat aktivitas 7 hari (BR-12, FR-14).
+- Target harian tercapai bila pada hari kalender WIB pengguna menyelesaikan ≥ 1 pelajaran lulus atau ≥ 1 sesi review (BR-06).
+- Streak bertambah 1 bila target hari ini dan kemarin tercapai; menjadi 1 bila hanya hari ini; tampil 0 bila target kemarin dan hari ini belum tercapai. Tidak ada streak freeze (BR-07). Zona waktu: Asia/Jakarta.
+- Delapan lencana tetap dievaluasi setelah pelajaran lulus dan setelah sesi review, lalu tampil di profil (BR-11). Pemberian lencana adalah prioritas Should (FR-13).
+
+#### US-11 Mengelola unit dan pelajaran (FR-15, UC-10) — Must
+
+Sebagai admin, saya ingin membuat, mengubah, menghapus, dan mengurutkan unit serta pelajaran, termasuk tingkat terjemahan unit, agar konten dapat diperbarui tanpa mengubah kode.
+
+**Acceptance Criteria**
+
+- Hanya role `admin` yang dapat mengakses resource ini.
+- Admin dapat menyimpan `translation_tier` unit: `full`, `partial`, atau `minimal`.
+- Perubahan urutan tersimpan dan terlihat pada peta belajar pengguna.
+
+#### US-12 Mengelola soal (FR-16, UC-11) — Must
+
+Sebagai admin, saya ingin mengelola soal empat tipe beserta kunci jawaban dan penjelasan Inggris serta Indonesia agar penilaian otomatis punya kunci yang deterministik.
+
+**Acceptance Criteria**
+
+- Form mengikuti tipe: `multiple_choice`, `arrange_code`, `fill_blank`, `find_bug`.
+- Simpan ditolak bila prompt, payload, atau kunci jawaban tidak valid, dengan pesan per field.
+- Soal yang valid tersimpan beserta urutannya pada pelajaran.
+
+#### US-13 Mengelola istilah (FR-17, UC-12) — Must
+
+Sebagai admin, saya ingin mengelola istilah, arti bahasa Indonesia, definisi bahasa Inggris, contoh, dan relasinya ke pelajaran agar kamus dan review memakai data yang sama dengan materi.
+
+**Acceptance Criteria**
+
+- Satu istilah punya `term` unik, `meaning_id`, `definition_en`, dan contoh.
+- Admin dapat menautkan istilah ke satu atau lebih pelajaran lewat `materi_istilah`.
+- Istilah yang tertaut ditambahkan ke kamus pengguna saat pelajaran terkait lulus (US-07).
+
+#### US-14 Melihat statistik admin (FR-18, UC-13) — Could
+
+Sebagai admin, saya ingin melihat jumlah pengguna, jumlah pelajaran selesai, dan lima pelajaran dengan tingkat kegagalan tertinggi agar saya tahu konten yang perlu ditinjau.
+
+**Acceptance Criteria**
+
+- Widget menampilkan tiga angka itu dari data percobaan.
+- Fitur ini boleh ditunda bila kapasitas 240 PH tidak cukup; penundaan tidak menggagalkan G-05.
+
+#### US-15 Mengubah profil (FR-19, UC-09) — Could
+
+Sebagai pengguna, saya ingin mengubah nama dan password agar data akun tetap sesuai.
+
+**Acceptance Criteria**
+
+- Nama baru tersimpan pada akun yang sedang login.
+- Password baru ditolak bila kurang dari 8 karakter; password yang valid disimpan sebagai hash.
+- Fitur ini boleh ditunda bila kapasitas tidak cukup; penundaan tidak menggagalkan G-05.
+
+### Business Rules
 
 | ID | Aturan |
 |---|---|
@@ -348,177 +396,9 @@ Prioritas MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | BR-11 Lencana | Delapan lencana tetap, dievaluasi setelah pelajaran lulus dan setelah sesi review: (1) *Hello World*: pelajaran pertama lulus; (2) *Perfect Run*: satu pelajaran akurasi 100%; (3) *On Fire*: streak 3 hari; (4) *Week Warrior*: streak 7 hari; (5) *Unit Clear*: satu unit selesai; (6) *Pythonista*: semua unit selesai; (7) *Word Collector*: 10 istilah dikuasai; (8) *XP 500*: total XP ≥ 500. (Syarat tiap lencana adalah rincian PRD; proposal hanya menyebut nama.) |
 | BR-12 Indikator penguasaan bahasa | Dashboard menampilkan persentase istilah dikuasai di kamus pribadi dan rasio soal yang dijawab tanpa membuka terjemahan. |
 
----
+### User Flows
 
-## 8. e. Metodologi Pengembangan
-
-### 8.1 Metode terpilih: Scrumban
-
-Scrumban menggabungkan pengelolaan alur kerja visual ala Kanban dengan evaluasi dan perencanaan ulang berkala. Pekerjaan dikelola di board dengan kolom Backlog, Ready, In Progress, Review, dan Done; batas WIP maksimal dua item per orang; setiap dua minggu tim melakukan review, retrospektif, dan penataan ulang prioritas.
-
-| Karakteristik proyek | Mengapa Scrumban cocok |
-|---|---|
-| Tim kecil dengan jadwal kuliah berbeda | Board asinkron membantu anggota melihat status tanpa rapat harian wajib. |
-| Konten dan perangkat lunak dikembangkan paralel | Penulisan materi/soal/istilah berjalan bersama implementasi fitur melalui paket kerja kecil. |
-| Kebutuhan dapat berubah setelah review dan uji pengguna | Evaluasi dua mingguan menjadi titik resmi memeriksa asumsi, menerima umpan balik, dan mengatur ulang backlog. |
-| Tenggat delapan minggu | Empat siklus memberi milestone terukur dan ruang untuk integrasi serta pengujian sebelum rilis. |
-
-**Alternatif yang dipertimbangkan**
-
-- **Waterfall**: tidak dipilih sebagai kerangka utama: rancangan konten dan UX berpotensi berubah setelah prototipe dan uji coba; perubahan besar di tahap akhir meningkatkan waktu pengerjaan.
-- **Scrum murni**: tidak dipilih: ritual sinkron harian dan peran formal menambah overhead bagi tiga anggota berjadwal berbeda. Praktik Scrum yang berguna (review dan retrospektif) tetap dipakai.
-- **Prototyping**: dipakai sebagai praktik pendukung, terutama untuk menguji antarmuka soal sebelum fitur lengkap; tidak menggantikan metode manajemen proyek.
-
-### 8.2 Penerapan
-
-| Elemen | Rencana penerapan |
-|---|---|
-| Board | GitHub Projects/Plane: Backlog → Ready → In Progress → Review → Done. |
-| Batas WIP | Maksimal dua item aktif per orang; item baru tidak ditarik sebelum ada kapasitas. |
-| Siklus kerja | Empat siklus, masing-masing dua minggu. |
-| Review dan retrospektif | Setiap akhir siklus: demo hasil dan tinjauan cara kerja tim. |
-| Komunikasi | Pembaruan asinkron di grup tim 3×/minggu; sesi kerja bersama ±1 jam/minggu. |
-| Code review | Setiap perubahan kode ditinjau minimal satu anggota lain sebelum digabung ke branch utama. |
-| Definition of Done | Requirement terpenuhi, lulus review, test layanan domain tersedia, tampilan diuji pada lebar 360 px, dan perubahan di-merge. |
-| Penanganan perubahan | Permintaan baru masuk Backlog; prioritas diubah saat review siklus. Fitur Could dikurangi terlebih dahulu bila waktu tidak cukup. |
-| Alur kerja | Requirement → desain UML/ERD → implementasi per siklus → unit/feature test → black-box test → deployment → evaluasi pengguna. |
-
-### 8.3 Work Breakdown Structure (WBS)
-
-```text
-1. ChillCode MVP
-├── 1.1 Manajemen proyek dan dokumentasi
-│   ├── 1.1.1 Setup board, repository, dan konvensi kerja
-│   ├── 1.1.2 Review dan retrospektif setiap siklus
-│   └── 1.1.3 Dokumentasi akhir dan panduan penggunaan
-├── 1.2 Fondasi sistem
-│   ├── 1.2.1 Setup Laravel, Livewire, Tailwind, dan Filament
-│   ├── 1.2.2 Migrasi database, model Eloquent, dan seeder
-│   ├── 1.2.3 Autentikasi dan middleware role
-│   └── 1.2.4 Layout dasar dan komponen UI mobile-first
-├── 1.3 Modul pembelajaran
-│   ├── 1.3.1 Peta belajar dan penguncian pelajaran
-│   ├── 1.3.2 MateriPlayer
-│   ├── 1.3.3 Empat komponen UI tipe soal
-│   ├── 1.3.4 PeriksaJawaban dan unit test
-│   ├── 1.3.5 Bantuan terjemahan bertingkat dan pencatatan
-│   └── 1.3.6 MateriCompletionService
-├── 1.4 Modul kamus dan pengulangan berjarak
-│   ├── 1.4.1 Kamus global dan penyimpanan istilah
-│   ├── 1.4.2 LeitnerService
-│   └── 1.4.3 UI sesi review
-├── 1.5 Modul gamifikasi dan progres
-│   ├── 1.5.1 XP dan level
-│   ├── 1.5.2 Target harian dan streak
-│   ├── 1.5.3 Delapan lencana
-│   └── 1.5.4 Dashboard dan profil
-├── 1.6 Panel admin dan konten
-│   ├── 1.6.1 Resource admin unit dan pelajaran
-│   ├── 1.6.2 Resource admin soal
-│   ├── 1.6.3 Resource admin istilah
-│   ├── 1.6.4 Statistik admin
-│   └── 1.6.5 Penulisan konten pembelajaran
-└── 1.7 Pengujian, deployment, dan evaluasi
-    ├── 1.7.1 Unit/feature test layanan
-    ├── 1.7.2 Black-box testing kebutuhan fungsional
-    ├── 1.7.3 Deployment VPS, HTTPS, dan backup
-    └── 1.7.4 Evaluasi pengguna dengan pre/post-test dan SUS
-```
-
-WBS dibuat minimal tiga tingkat dan dihubungkan dengan komponen arsitektur: autentikasi, modul belajar, checker, kamus/Leitner, gamifikasi, panel admin, database, pengujian, deployment, dan evaluasi.
-
-### 8.4 Estimasi effort
-
-Satuan: *person-hour* (PH). Kapasitas: 3 orang × 10 jam × 8 minggu = **240 PH**.
-
-| ID WBS | Paket kerja | Owner | Effort (PH) | Dependency | Output |
-|---|---|---|--:|---|---|
-| 1.1.1 | Setup board, repo, dan konvensi kerja | A3 | 4 | - | Board GitHub Projects dan aturan branch |
-| 1.1.2 | Review dan retrospektif 4 siklus | Semua | 12 | - | Catatan review/retrospektif |
-| 1.1.3 | Dokumentasi akhir | A3 | 4 | 1.7.2 | Panduan penggunaan |
-| 1.2.1 | Setup proyek Laravel | A1 | 6 | 1.1.1 | Skeleton aplikasi berjalan |
-| 1.2.2 | Migrasi, model, dan seeder | A1 | 8 | 1.2.1 | Skema database sesuai ERD |
-| 1.2.3 | Autentikasi dan role | A1 | 6 | 1.2.2 | Register/login/logout dan middleware admin |
-| 1.2.4 | Layout dan komponen UI | A2 | 8 | 1.2.1 | Layout mobile-first dan komponen dasar |
-| 1.3.1 | Peta belajar | A2 | 6 | 1.2.2, 1.2.4 | Halaman `/belajar` |
-| 1.3.2 | MateriPlayer | A2 | 10 | 1.3.1 | Alur materi → soal → ringkasan |
-| 1.3.3 | UI empat tipe soal | A2 | 14 | 1.3.2 | Empat komponen soal Livewire |
-| 1.3.4 | PeriksaJawaban | A1 | 8 | 1.2.2 | Penilaian empat tipe soal dan unit test |
-| 1.3.5 | Bantuan terjemahan | A2 | 5 | 1.3.2 | Tampilan tier dan log pembukaan terjemahan |
-| 1.3.6 | MateriCompletionService | A1 | 6 | 1.3.4 | Akurasi, status lulus, dan unlock pelajaran |
-| 1.4.1 | Kamus global dan penyimpanan istilah | A2 | 6 | 1.2.4 | Halaman `/kamus` |
-| 1.4.2 | LeitnerService | A1 | 8 | 1.2.2 | Penjadwalan kotak dan unit test |
-| 1.4.3 | UI sesi review | A2 | 6 | 1.4.2 | Halaman `/review` |
-| 1.5.1 | XpService dan level | A1 | 4 | 1.3.6 | XP dan level terbarui |
-| 1.5.2 | StreakService | A1 | 6 | 1.3.6, 1.4.2 | Target harian dan streak |
-| 1.5.3 | BadgeService | A1 | 6 | 1.5.1, 1.5.2 | Delapan lencana diberikan otomatis |
-| 1.5.4 | Dashboard dan profil | A2 | 8 | 1.5.1–1.5.3 | Halaman `/dashboard` dan `/profile` |
-| 1.6.1 | Resource unit dan pelajaran | A3 | 6 | 1.2.2 | CRUD unit/pelajaran |
-| 1.6.2 | Resource soal | A3 | 8 | 1.6.1 | Form soal per tipe |
-| 1.6.3 | Resource istilah | A3 | 4 | 1.6.1 | CRUD istilah dan relasi pelajaran |
-| 1.6.4 | Statistik admin | A3 | 5 | 1.3.6 | Widget statistik ringkas |
-| 1.6.5 | Penulisan konten | A3 | 20 | 1.6.2, 1.6.3 | 12 pelajaran, ±96 soal, ±40 istilah |
-| 1.7.1 | Unit/feature test | A1 | 6 | 1.5.3 | Test suite layanan |
-| 1.7.2 | Black-box testing | A3 | 8 | 1.5.4, 1.6.5 | Laporan uji FR-01 sampai FR-19 |
-| 1.7.3 | Deployment VPS | A1 | 6 | 1.7.1 | Aplikasi live dengan HTTPS |
-| 1.7.4 | Evaluasi pengguna | A3 | 8 | 1.7.3 | Hasil pre/post-test dan SUS |
-| | **Subtotal pekerjaan** | | **212** | | |
-| | **Buffer integrasi, revisi, dan bug** | Semua | **28** | Seluruh paket kerja | Cadangan ±12% kapasitas |
-| | **Total kapasitas** | | **240** | | |
-
-**Distribusi awal** (termasuk 4 PH review/retro per orang): A1 = 74 PH, A2 = 67 PH, A3 = 71 PH. Angka effort adalah *baseline* perencanaan; anggota perlu memeriksa kembali distribusi beban dan dependency setelah tugas dipecah pada board. Sisa kapasitas A2 (±13 PH) dapat membantu penulisan konten dan black-box testing.
-
-### 8.5 Jadwal
-
-Tanggal mulai diasumsikan **Sabtu, 24 Oktober 2026**. Satu minggu dihitung Sabtu–Jumat.
-
-| Siklus | Minggu | Periode | Fokus | Milestone |
-|---|---|---|---|---|
-| 1 | 1–2 | 24 Okt – 6 Nov | Fondasi aplikasi, autentikasi, model data, layout dasar, resource admin awal, mulai konten | Login berfungsi; admin dapat memasukkan unit, pelajaran, dan istilah. |
-| 2 | 3–4 | 7 – 20 Nov | Peta belajar, MateriPlayer, empat tipe soal, PeriksaJawaban, terjemahan, resource soal | Pengguna dapat menuntaskan satu pelajaran dari awal sampai akhir. |
-| 3 | 5–6 | 21 Nov – 4 Des | Kamus, XP, streak, lencana, dashboard, pengujian awal, deployment | Konten inti selesai; **feature freeze akhir minggu 6 (4 Des)**; aplikasi tersedia di VPS. |
-| 4 | 7–8 | 5 – 18 Des | Uji fungsional menyeluruh, uji pengguna 7 hari, analisis hasil, perbaikan bug, dokumentasi | Laporan evaluasi, perbaikan prioritas, dan panduan penggunaan selesai. |
-
-```mermaid
-gantt
-    title Jadwal Pengembangan ChillCode (8 minggu, mulai 24 Okt 2026)
-    dateFormat YYYY-MM-DD
-    axisFormat %d %b
-    section Fondasi
-    Setup board dan repo        :a1, 2026-10-24, 3d
-    Migrasi, model, auth        :a2, after a1, 7d
-    Layout dan UI dasar         :a3, after a1, 7d
-    section Pembelajaran
-    Peta belajar dan MateriPlayer :b1, 2026-11-07, 7d
-    UI 4 tipe soal dan PeriksaJawaban :b2, after b1, 7d
-    Terjemahan dan completion   :b3, 2026-11-14, 7d
-    section Kamus dan Gamifikasi
-    Leitner dan sesi review     :c1, 2026-11-21, 10d
-    XP, streak, lencana, dashboard :c2, 2026-11-21, 14d
-    section Admin dan Konten
-    Resource admin              :d1, 2026-10-24, 21d
-    Penulisan konten            :d2, 2026-10-31, 33d
-    section Uji dan Rilis
-    Unit test dan deploy VPS    :e1, 2026-11-28, 7d
-    Feature freeze              :milestone, m1, 2026-12-04, 0d
-    Uji pengguna 7 hari         :e2, 2026-12-05, 7d
-    Black-box dan analisis      :e3, 2026-12-05, 14d
-```
-
-### 8.6 Dependency dan mitigasi keterlambatan
-
-- Peta belajar dan MateriPlayer bergantung pada fondasi data, autentikasi, dan layout dasar.
-- Penilaian soal bergantung pada definisi tipe soal dan model Pertanyaan.
-- Progres pelajaran, XP, streak, dan lencana bergantung pada penyelesaian percobaan pelajaran dan data aktivitas.
-- Review istilah bergantung pada kamus, relasi istilah–pelajaran, dan LeitnerService.
-- Uji pengguna tujuh hari bergantung pada deployment yang stabil paling lambat minggu keenam.
-- Buffer 28 PH untuk integrasi, revisi, dan bug. Jika kapasitas kurang, fitur Could (statistik admin dan perubahan profil) dikurangi sebelum fitur Must.
-
----
-
-## 9. f. Analisis Kebutuhan dan Desain Solusi
-
-### 9.1 Use Case
+XP, level, streak, dan lencana bukan use case tersendiri. Semuanya perilaku sistem yang dipicu di akhir UC-04 dan UC-08.
 
 | ID | Use case | Aktor | Requirement |
 |---|---|---|---|
@@ -575,11 +455,7 @@ flowchart LR
     UC06 -. extend .-> UC05
 ```
 
-XP, level, streak, dan lencana bukan use case tersendiri; semuanya perilaku sistem yang dipicu di akhir UC-04 dan UC-08.
-
-### 9.2 Activity Diagram
-
-**AD-01: Mengikuti pelajaran (UC-04, UC-05, UC-06)**
+#### AD-01 Mengikuti pelajaran (UC-04, UC-05, UC-06)
 
 Alur: pengguna memilih pelajaran terbuka; sistem menampilkan materi dan soal sesuai tier terjemahan; pengguna dapat membuka terjemahan lalu menjawab; jawaban dinilai, disimpan, dan diberi umpan balik; setelah semua soal, sistem menghitung akurasi percobaan pertama; bila ≥ 70% sistem mencatat kelulusan, memberi XP, membuka konten berikutnya, memperbarui kamus, aktivitas harian, streak, dan lencana; bila tidak lulus sistem menampilkan ringkasan dan opsi mengulang.
 
@@ -610,7 +486,7 @@ flowchart TD
     R --> Z
 ```
 
-**AD-02: Review istilah (UC-08)**
+#### AD-02 Review istilah (UC-08)
 
 ```mermaid
 flowchart TD
@@ -635,7 +511,7 @@ flowchart TD
     N --> Z
 ```
 
-**AD-03: Mengelola soal (UC-11)**
+#### AD-03 Mengelola soal (UC-11)
 
 ```mermaid
 flowchart TD
@@ -651,9 +527,7 @@ flowchart TD
     H --> Z([Selesai])
 ```
 
-### 9.3 Sequence Diagram
-
-**SD-01: Menjawab soal dan menyelesaikan pelajaran (UC-04, UC-05)**
+#### SD-01 Menjawab soal dan menyelesaikan pelajaran (UC-04, UC-05)
 
 Menggambarkan interaksi Pengguna, MateriPlayer, PeriksaJawaban, MateriCompletionService, service XP/Leitner/streak/lencana, dan MySQL. Diagram meringkas urutan utama; cabang dan aturan bisnis dijelaskan di BR-01 sampai BR-12.
 
@@ -699,7 +573,7 @@ sequenceDiagram
     MP-->>P: ringkasan (lulus/tidak, XP, streak, lencana)
 ```
 
-**SD-02: Review istilah (UC-08)**
+#### SD-02 Review istilah (UC-08)
 
 ```mermaid
 sequenceDiagram
@@ -728,7 +602,7 @@ sequenceDiagram
     RS-->>P: ringkasan sesi
 ```
 
-**SD-03: Admin menambah soal (UC-11)**
+#### SD-03 Admin menambah soal (UC-11)
 
 ```mermaid
 sequenceDiagram
@@ -751,15 +625,190 @@ sequenceDiagram
     end
 ```
 
-### 9.4 Class / Domain Model
+### Non-Goals
 
-Model inti: `User`, `Unit`, `Materi`, `Pertanyaan`, `PercobaanMateri`, `PercobaanJawaban`, `Istilah`, `UserIstilah` (ditambah `ReviewSession`, `AktivitasHarian`, `Badge`). Service dipisahkan dari entitas domain agar logika bisnis terpusat dan tidak tercampur dengan pengelolaan data.
+Yang berikut **tidak** dibangun pada MVP. Pengelompokan v1.1 dan v2.0 adalah usulan urutan dari daftar yang sudah ada di baseline, bukan keputusan versi yang sudah dikunci. Proposal tidak memberi nomor versi. Urutan boleh diubah pada review siklus.
+
+| Tidak dibangun di MVP | Alasan | Usulan fase |
+|---|---|---|
+| Leaderboard mingguan | Tidak diperlukan untuk membuktikan fungsi inti dual learning. | v1.1 |
+| Placement test | Konten MVP hanya 12 pelajaran; penempatan level belum menjadi kebutuhan utama. | v1.1 |
+| Streak freeze, notifikasi email/push, simulasi wawancara | Pengembangan lanjutan setelah validasi versi awal. | v1.1 |
+| Code runner | Memerlukan sandbox dan kontrol keamanan tambahan; soal MVP dinilai dengan pencocokan jawaban. | v2.0 |
+| Aplikasi mobile native | Web responsif memenuhi target akses awal dan mengurangi beban pengembangan untuk tim tiga orang. | v2.0 |
+| Login Google/OAuth | Membutuhkan integrasi pihak ketiga yang tidak esensial untuk MVP. | v2.0 |
+| Pembayaran, langganan premium, freemium aktif, payment gateway | Model bisnis dicatat sebagai potensi keberlanjutan, bukan fitur MVP. | v2.0 |
+| Dashboard pengajar dan paket institusi/B2B | Membutuhkan kebutuhan serta peran pengguna tambahan. | v2.0 |
+| Jalur bahasa selain Python | Pengembangan lanjutan setelah validasi versi awal. | v2.0 |
+| Fitur AI, model bahasa, atau pembelajaran adaptif | Tidak dirancang; judul tidak boleh mengklaim kemampuan ini. | Tidak dijadwalkan |
+
+**In-scope MVP**, supaya batasnya tetap eksplisit:
+
+1. Registrasi, login, dan logout dengan email serta password.
+2. Satu jalur Python dasar: 4 unit × 3 pelajaran = **12 pelajaran**, dibuka berurutan.
+3. Pelajaran 5–10 menit: materi singkat bahasa Inggris, bantuan bahasa Indonesia, contoh kode, dan sekitar 8 soal.
+4. Empat tipe soal: pilihan ganda, menyusun kode, mengisi bagian kosong, menemukan kesalahan kode.
+5. Tingkat terjemahan per unit dan pencatatan saat pengguna membuka terjemahan secara manual.
+6. Kamus global ±**40 istilah**, kamus pribadi, penyimpanan istilah manual, dan penambahan istilah terkait setelah pelajaran lulus.
+7. Review istilah dengan sistem Leitner lima kotak.
+8. XP, level, target harian, streak, dan **8 lencana tetap**.
+9. Dashboard progres dan profil pengguna.
+10. Panel admin untuk mengelola unit, pelajaran, soal, istilah, serta statistik ringkas sesuai prioritas.
+
+---
+
+## 3. AI System Requirements
+
+Tidak berlaku. MVP tidak memanggil model, tidak menghasilkan jawaban dari sistem AI, dan tidak menyesuaikan jalur belajar secara adaptif. Penilaian soal memakai pencocokan kunci yang deterministik.
+
+### Tool Requirements
+
+Tidak ada tool atau API model. Integrasi pihak ketiga pada MVP tidak ada; rinciannya di [Integration Points](#integration-points). Daftar tool AI tetap kosong sampai cakupan produk berubah dan dicatat di Non-Goals.
+
+### Evaluation Strategy
+
+Tidak ada metrik kualitas keluaran model, precision, atau benchmark prompt karena tidak ada komponen AI. Kualitas produk diukur dengan KPI G-01 sampai G-05 dan rencana [Verification](#verification): pre-test/post-test, SUS, black-box FR-01–FR-19, dan unit test service domain.
+
+---
+
+## 4. Technical Specifications
+
+### Architecture Overview
+
+**Gaya arsitektur:** *layered monolith* dengan pola MVC dan service layer. Satu jalur Python dasar (12 pelajaran) dibangun dengan metode Scrumban, empat siklus dua mingguan, kapasitas 240 *person-hour* selama delapan minggu oleh tiga anggota.
+
+**Aplikasi web responsif, mobile-first.** Alasan: pengguna belajar dari ponsel maupun laptop, tanpa instalasi, dan satu codebase melayani pengguna serta admin.
+
+| Lapisan | Teknologi | Peran |
+|---|---|---|
+| Backend dan domain | Laravel (PHP) | Routing, autentikasi, validasi, model data, aturan bisnis. |
+| Antarmuka pengguna | Blade, Livewire 3, Alpine.js, Tailwind CSS | Halaman web, interaksi soal, layout responsif. |
+| Panel admin | Filament | CRUD konten dan statistik ringkas. |
+| Database | MySQL | Akun, konten, percobaan, jawaban, istilah, review, aktivitas, XP, lencana. |
+| Deployment | VPS, Nginx, PHP-FPM, HTTPS, backup database | Lingkungan uji dan produksi awal. |
+
+Drag-and-drop menyusun kode memakai SortableJS (prototipe di siklus 2, dengan tombol naik/turun sebagai *fallback*).
+
+Proposal memakai nama domain berbahasa Indonesia. PRD ini mengikutinya.
+
+| Konsep | Nama di PRD dan kode |
+|---|---|
+| Aktor | Pengunjung (guest), Pengguna (learner), Admin |
+| Pelajaran | `Materi` (tabel `materis`) |
+| Soal | `Pertanyaan` (tabel `pertanyaans`) |
+| Istilah IT | `Istilah` (tabel `istilahs`); relasi ke materi: `materi_istilah` |
+| Istilah milik pengguna | `UserIstilah` (tabel `user_istilahs`) |
+| Percobaan pelajaran | `PercobaanMateri` (tabel `percobaan_materi`) |
+| Jawaban dalam percobaan | `PercobaanJawaban` (tabel `percobaan_jawaban`) |
+| Aktivitas harian | `AktivitasHarian` (tabel `aktivitas_harian`) |
+| Komponen UI | `PetaPembelajaran`, `MateriPlayer`, `Kamus`, `ReviewSession`, `Dashboard`, `Profile` |
+| Service | `PeriksaJawaban`, `MateriCompletionService`, `XpService`, `StreakService`, `LeitnerService`, `BadgeService` |
+
+Browser mengakses aplikasi melalui HTTPS dan Nginx. Aplikasi Laravel menyediakan lapisan presentasi (Blade, Livewire, Filament), service layer mengelola aturan domain, Eloquent menangani akses data, dan MySQL menyimpan data persisten. Backup berkala berjalan melalui cron.
+
+```mermaid
+flowchart TB
+    subgraph Client
+        B[Browser HP/Laptop]
+    end
+    subgraph VPS
+        N[Nginx + HTTPS]
+        subgraph Laravel["Aplikasi Laravel (PHP-FPM)"]
+            P["Presentasi: Blade, Livewire, Filament"]
+            S["Service layer: PeriksaJawaban, MateriCompletionService, Xp, Streak, Leitner, Badge"]
+            M["Akses data: Eloquent"]
+        end
+        DB[(MySQL)]
+        BK[Cron backup mingguan]
+    end
+    B -- HTTPS --> N --> P
+    P --> S --> M --> DB
+    BK -. dump .-> DB
+```
+
+| Keputusan | Alasan | Trade-off |
+|---|---|---|
+| Layered monolith Laravel | Satu codebase dan deployment; autentikasi dan CSRF terintegrasi; sesuai kapasitas tim tiga orang. | Skala tiap service tidak dipisah. Bila kelak perlu klien native atau API publik, endpoint API harus ditambahkan. |
+| Livewire untuk interaksi | Interaksi soal dapat dibuat tanpa membangun SPA terpisah. | Setiap aksi memerlukan request server; latensi naik bila koneksi buruk. Target: umpan balik jawaban < 1 detik pada kondisi uji yang dicatat. |
+| Filament untuk admin | CRUD siap pakai mengurangi jam pengembangan panel. | Penyesuaian UI admin mengikuti batasan framework. |
+| Service class untuk aturan bisnis | Logika dapat diuji terpisah dari komponen UI. | Menambah struktur class. |
+| Tidak ada code runner | Tidak perlu sandbox dan tidak mengeksekusi kode pengguna. | Pengguna tidak menjalankan kode bebas. Setiap soal punya kunci jawaban deterministik. |
+
+#### Kebutuhan non-fungsional
+
+| ID | Kategori | Kebutuhan |
+|---|---|---|
+| NFR-01 | Usability/responsif | Halaman pengguna dapat digunakan pada lebar 360 px tanpa scroll horizontal. |
+| NFR-02 | Performa | Halaman pengguna ditargetkan termuat < 3 detik pada koneksi 4G; umpan balik jawaban < 1 detik, pada kondisi pengujian yang dicatat. |
+| NFR-03 | Keamanan | Password di-hash dengan mekanisme aman Laravel; proteksi CSRF; panel admin hanya untuk role admin (middleware/policy). |
+| NFR-04 | Privasi | Data pribadi dibatasi pada nama dan email dan tidak dibagikan ke pihak ketiga dalam MVP. |
+| NFR-05 | Keandalan | Backup database otomatis mingguan dan HTTPS aktif pada server produksi/uji. |
+| NFR-06 | Maintainability | Aturan XP, streak, Leitner, lencana, serta penilaian soal dipisahkan ke service class dan memiliki unit test. |
+| NFR-07 | Kompatibilitas | Mendukung dua versi terbaru Chrome, Firefox, Safari, dan Edge, termasuk Chrome Android. |
+
+#### Komponen
+
+```mermaid
+flowchart LR
+    subgraph Presentasi
+        AuthUI[Auth Views]
+        Peta[PetaPembelajaran]
+        MP[MateriPlayer]
+        QC[PertanyaanComponents x4]
+        Kamus[Kamus]
+        Rev[ReviewSession]
+        Dash[Dashboard dan Profile]
+        Admin[Filament Admin]
+    end
+    subgraph Domain
+        PJ[PeriksaJawaban]
+        MCS[MateriCompletionService]
+        XPS[XpService]
+        STS[StreakService]
+        LTS[LeitnerService]
+        BGS[BadgeService]
+        Pol[Policies dan Role Middleware]
+    end
+    subgraph Data
+        Models[Model Eloquent]
+        MySQL[(MySQL)]
+    end
+
+    MP --> QC
+    QC --> PJ
+    MP --> MCS
+    MCS --> XPS
+    MCS --> LTS
+    MCS --> STS
+    MCS --> BGS
+    Rev --> LTS
+    Rev --> XPS
+    Rev --> STS
+    Rev --> BGS
+    Kamus --> LTS
+    Dash --> Models
+    Peta --> Models
+    Admin --> Pol
+    Admin --> Models
+    AuthUI --> Models
+    PJ --> Models
+    XPS --> Models
+    STS --> Models
+    LTS --> Models
+    BGS --> Models
+    Models --> MySQL
+```
+
+#### Model domain
+
+Model inti: `User`, `Unit`, `Materi`, `Pertanyaan`, `PercobaanMateri`, `PercobaanJawaban`, `Istilah`, `UserIstilah`, ditambah `ReviewSession`, `AktivitasHarian`, dan `Badge`. Service dipisahkan dari entitas domain agar logika bisnis terpusat dan tidak tercampur dengan pengelolaan data.
 
 Hubungan antarmodel:
+
 - Unit 1:N Materi; Materi 1:N Pertanyaan.
-- User 1:N PercobaanMateri; setiap PercobaanMateri terhubung ke satu Materi (satu materi dapat dikerjakan lewat banyak percobaan).
+- User 1:N PercobaanMateri; setiap PercobaanMateri terhubung ke satu Materi.
 - PercobaanMateri 1:N PercobaanJawaban; Pertanyaan 1:N PercobaanJawaban.
-- User 1:N UserIstilah; Istilah 1:N UserIstilah (satu istilah dipelajari banyak pengguna dengan status penguasaan masing-masing).
+- User 1:N UserIstilah; Istilah 1:N UserIstilah.
 - Materi M:N Istilah (tabel `materi_istilah`); User M:N Badge.
 
 ```mermaid
@@ -893,7 +942,7 @@ classDiagram
     MateriCompletionService ..> BadgeService
 ```
 
-### 9.5 ERD
+#### ERD
 
 ```mermaid
 erDiagram
@@ -1029,6 +1078,7 @@ erDiagram
 ```
 
 Keputusan data utama:
+
 - **Indeks unik:** (`user_id`, `istilah_id`) pada `user_istilahs`; (`user_id`, `activity_date`) pada `aktivitas_harian`; `email` pada `users`; `code` pada `badges`.
 - **Status lulus** pelajaran diturunkan dari `percobaan_materi` dengan `passed = true`, sehingga tabel progres terpisah tidak diperlukan pada MVP.
 - **Payload soal per tipe:**
@@ -1038,94 +1088,9 @@ Keputusan data utama:
   - `find_bug`: `payload.code_lines[]`, `answer.line_index`
 - `user_istilahs` menyimpan kotak Leitner, jadwal review, sumber penambahan istilah, dan waktu istilah dikuasai.
 
-### 9.6 Arsitektur
+#### Rute web
 
-**Gaya arsitektur:** *layered monolith* dengan pola MVC dan service layer. Browser mengakses aplikasi melalui HTTPS dan Nginx. Aplikasi Laravel menyediakan lapisan presentasi (Blade, Livewire, Filament), service layer mengelola aturan domain, Eloquent menangani akses data, dan MySQL menyimpan data persisten. Backup berkala berjalan melalui cron.
-
-```mermaid
-flowchart TB
-    subgraph Client
-        B[Browser HP/Laptop]
-    end
-    subgraph VPS
-        N[Nginx + HTTPS]
-        subgraph Laravel["Aplikasi Laravel (PHP-FPM)"]
-            P["Presentasi: Blade, Livewire, Filament"]
-            S["Service layer: PeriksaJawaban, MateriCompletionService, Xp, Streak, Leitner, Badge"]
-            M["Akses data: Eloquent"]
-        end
-        DB[(MySQL)]
-        BK[Cron backup mingguan]
-    end
-    B -- HTTPS --> N --> P
-    P --> S --> M --> DB
-    BK -. dump .-> DB
-```
-
-| Keputusan | Alasan | Trade-off/keterbatasan |
-|---|---|---|
-| Layered monolith Laravel | Satu codebase dan deployment; autentikasi/CSRF terintegrasi; sesuai kapasitas tim tiga orang. | Tidak memisahkan skala tiap service; bila kelak perlu mobile native/API publik, endpoint API harus ditambahkan. |
-| Livewire untuk interaksi | Interaksi soal dapat dibuat tanpa membangun SPA terpisah. | Setiap aksi memerlukan request server; dapat terasa lambat bila koneksi buruk. |
-| Filament untuk admin | CRUD siap pakai menghemat waktu pengembangan. | Penyesuaian UI admin mengikuti batasan framework. |
-| Service class untuk aturan bisnis | Logika dapat diuji terpisah dan tidak tersebar di komponen UI. | Menambah struktur class dan kebutuhan disiplin desain. |
-| Tidak ada code runner | Mengurangi kebutuhan sandbox dan risiko eksekusi kode tak tepercaya. | Pengguna tidak bisa menjalankan kode bebas; soal harus punya kunci jawaban deterministik. |
-
-### 9.7 Component Diagram
-
-```mermaid
-flowchart LR
-    subgraph Presentasi
-        AuthUI[Auth Views]
-        Peta[PetaPembelajaran]
-        MP[MateriPlayer]
-        QC[PertanyaanComponents x4]
-        Kamus[Kamus]
-        Rev[ReviewSession]
-        Dash[Dashboard dan Profile]
-        Admin[Filament Admin]
-    end
-    subgraph Domain
-        PJ[PeriksaJawaban]
-        MCS[MateriCompletionService]
-        XPS[XpService]
-        STS[StreakService]
-        LTS[LeitnerService]
-        BGS[BadgeService]
-        Pol[Policies dan Role Middleware]
-    end
-    subgraph Data
-        Models[Model Eloquent]
-        MySQL[(MySQL)]
-    end
-
-    MP --> QC
-    QC --> PJ
-    MP --> MCS
-    MCS --> XPS
-    MCS --> LTS
-    MCS --> STS
-    MCS --> BGS
-    Rev --> LTS
-    Rev --> XPS
-    Rev --> STS
-    Rev --> BGS
-    Kamus --> LTS
-    Dash --> Models
-    Peta --> Models
-    Admin --> Pol
-    Admin --> Models
-    AuthUI --> Models
-    PJ --> Models
-    XPS --> Models
-    STS --> Models
-    LTS --> Models
-    BGS --> Models
-    Models --> MySQL
-```
-
-### 9.8 Rencana route dan aksi
-
-MVP berupa monolith web, sehingga rancangan memakai route web dan aksi Livewire, **bukan** REST API publik.
+MVP berupa monolith web, sehingga rancangan memakai route web dan aksi Livewire, bukan REST API publik.
 
 | Method | Route | Komponen/tujuan | Akses | Requirement |
 |---|---|---|---|---|
@@ -1149,7 +1114,7 @@ MVP berupa monolith web, sehingga rancangan memakai route web dan aksi Livewire,
 | `Kamus` | `search(query)`, `save(istilahId)` | Cari istilah; simpan manual ke `user_istilahs`. |
 | `ReviewSession` | `answer(userIstilahId, pilihan)`, `finish()` | Perbarui kotak Leitner; beri XP dan streak. |
 
-### 9.9 Tabel traceability
+#### Traceability
 
 ID diagram (AD/SD) adalah penamaan internal dan dapat diperinci saat diagram UML final dibuat. Tabel ini harus diperbarui bila kebutuhan atau struktur data berubah.
 
@@ -1175,41 +1140,253 @@ ID diagram (AD/SD) adalah penamaan internal dan dapat diperinci saat diagram UML
 | FR-18 | UC-13 | Statistik admin | PercobaanMateri | percobaan_materi | Filament Admin |
 | FR-19 | UC-09 | Alur profil | User | users | Profile |
 
-**Alur end-to-end baseline validasi desain (harus tetap konsisten selama implementasi):**
-FR-05 (menjawab soal) → UC-05 → AD-01 → SD-01 → `Pertanyaan`, `PercobaanJawaban`, `PeriksaJawaban` → tabel `pertanyaans` dan `percobaan_jawaban` → `PertanyaanComponents` dan `PeriksaJawaban` → MySQL.
+**Alur end-to-end baseline validasi desain:** FR-05 → UC-05 → AD-01 → SD-01 → `Pertanyaan`, `PercobaanJawaban`, `PeriksaJawaban` → tabel `pertanyaans` dan `percobaan_jawaban` → `PertanyaanComponents` dan `PeriksaJawaban` → MySQL.
 
----
+### Integration Points
 
-## 10. Rencana Pengujian dan Evaluasi
-
-| Aspek | Metode | Target awal |
+| Titik | Peran pada MVP | Pihak ketiga |
 |---|---|---|
-| Pemahaman Python dasar | Pre-test dan post-test bagian A (8 soal konsep Python) | Rata-rata post-test naik ≥ 20% dibanding pre-test. |
-| Penguasaan bahasa Inggris teknis | Pre-test dan post-test bagian B (7 soal istilah/kalimat dokumentasi) | Rata-rata post-test naik ≥ 20%; jumlah istilah dikuasai tercatat. |
-| Usability | Kuesioner SUS setelah penggunaan tujuh hari | Skor rata-rata SUS ≥ 68. |
-| Fungsionalitas | Black-box testing FR-01 sampai FR-19 | Seluruh requirement prioritas Must lulus. |
-| Logika bisnis | Unit test pada PeriksaJawaban, XP, streak, Leitner, dan lencana | Seluruh test yang direncanakan lulus. |
-| Responsivitas dan performa | Uji pada lebar layar 360 px dan pengukuran waktu muat/jawaban | Memenuhi target NFR pada lingkungan pengujian yang dicatat. |
+| MySQL | Penyimpanan akun, konten, percobaan, jawaban, istilah, review, aktivitas, XP, dan lencana. | Tidak. Database dikelola di VPS. |
+| Autentikasi sesi Laravel | Registrasi, login, logout, CSRF, dan pemisahan role `learner` / `admin`. | Tidak. Bukan OAuth. |
+| Filament `/admin/*` | CRUD unit, pelajaran, soal, istilah, dan statistik Could. | Library di dalam aplikasi, bukan API eksternal. |
+| SortableJS | Menyusun blok kode di klien, dengan tombol naik/turun sebagai fallback. | Library front-end. Lisensi paket aktual wajib diperiksa saat implementasi. |
+| Nginx, PHP-FPM, cron backup | HTTPS dan dump database mingguan. | Infrastruktur milik deployment, bukan API produk. |
 
-**Prosedur uji pengguna:** rekrut 10–15 peserta sesuai persona → pre-test 15 soal → peserta memakai ChillCode selama tujuh hari (disarankan satu sesi per hari) → post-test dengan soal setara dan urutan berbeda → kuesioner SUS → analisis perubahan skor dan umpan balik. Bila jumlah sampel atau kepatuhan peserta rendah, keterbatasan itu harus dilaporkan.
+MVP tidak menggunakan API pihak ketiga. Dependensi utama berupa *library* open-source.
 
----
+### Security & Privacy
 
-## 11. Risiko
-
-| Risiko | Dampak | Mitigasi |
+| Kelompok data | Sumber | Tujuan pemrosesan |
 |---|---|---|
-| Penulisan ±96 soal lebih lama dari perkiraan | Konten belum siap saat uji pengguna | Mulai menulis konten pada siklus 1/2; gunakan template per tipe; review silang. |
-| Drag-and-drop menyusun kode bermasalah di ponsel | Salah satu tipe soal sulit digunakan | Prototipe SortableJS pada siklus 2; sediakan tombol naik/turun sebagai fallback. |
-| Anggota berhalangan karena ujian/sakit | Pekerjaan dan integrasi terlambat | Gunakan buffer, code review silang, dan kurangi fitur Could lebih dahulu. |
-| VPS belum siap pada minggu keenam | Uji pengguna tujuh hari tertunda | Siapkan infrastruktur sejak siklus pertama dan tentukan alternatif hosting PHP. |
-| Jumlah peserta uji kurang dari target | Hasil evaluasi kurang kuat | Rekrut peserta sejak minggu kelima; target awal 10–15 orang sesuai persona. |
-| Latar belakang hanya memiliki bukti sekunder | Urgensi masalah dapat dipertanyakan | Lakukan wawancara/observasi singkat dan dokumentasikan temuan tanpa menggeneralisasi berlebihan. |
-| Materi/terjemahan kurang tepat | Peserta mempelajari konsep atau istilah yang keliru | Tinjauan silang konten oleh anggota lain dan uji coba soal sebelum rilis. |
+| Akun pengguna: nama, email, hash password, role | Registrasi dan autentikasi | Identifikasi akun dan pengaturan hak akses. |
+| Unit, pelajaran, pertanyaan, penjelasan, istilah, lencana | Konten yang dibuat dan dimasukkan admin | Menyediakan materi pembelajaran. |
+| Percobaan pelajaran, jawaban, hasil penilaian, penggunaan terjemahan | Aktivitas pengguna | Menghitung nilai, status lulus, dan mendukung evaluasi. |
+| Status istilah dan jadwal review | Aktivitas pengguna dan sistem | Menentukan istilah yang perlu diulang. |
+| XP, level, streak, aktivitas harian, lencana | Dihitung sistem | Menyajikan perkembangan dan aktivitas belajar. |
+
+- Data pribadi dibatasi pada nama dan email.
+- Tidak ada data pembayaran.
+- Tidak ada berbagi data ke layanan pihak ketiga pada MVP.
+- Password wajib disimpan sebagai hash dengan mekanisme Laravel. Password polos tidak disimpan dan tidak dicatat di log.
+- Permintaan yang mengubah state memakai proteksi CSRF.
+- Panel admin hanya untuk role `admin`, ditegakkan dengan middleware atau policy.
+- Lingkungan uji dan produksi awal memakai HTTPS.
+- Backup database otomatis berjalan mingguan.
+- Kode pengguna tidak dieksekusi di server pada MVP.
+
+#### Asumsi dan keterbatasan
+
+- Tim terdiri atas tiga mahasiswa; kapasitas ±10 jam/orang/minggu (total 240 PH).
+- Tim menulis sendiri 12 pelajaran, ±96 soal, dan ±40 istilah; akurasi materi dan terjemahan ditinjau silang.
+- Hosting dipersiapkan paling lambat pada siklus ketiga agar uji pengguna dapat berjalan.
+- Zona waktu target harian dan streak: **WIB (Asia/Jakarta)**.
+- Bukti masalah saat ini berasal dari referensi sekunder; survei atau wawancara primer belum tercatat.
+- Kualitas jaringan dan perangkat pengguna memengaruhi waktu muat, sehingga uji performa dilakukan pada kondisi yang terdokumentasi.
+- Anggaran biaya dalam mata uang tidak ditetapkan (`TBD`).
+- Fitur yang memerlukan keamanan atau lingkup tambahan (code runner, OAuth, pembayaran, dashboard institusi, AI) berada di luar MVP.
 
 ---
 
-## 12. Referensi
+## 5. Risks & Roadmap
+
+### Phased Rollout
+
+#### MVP (delapan minggu)
+
+Cakupan MVP adalah daftar in-scope di [Non-Goals](#non-goals). Metode kerja: Scrumban. Kapasitas: 3 orang × 10 jam × 8 minggu = **240 PH**. Tanggal mulai diasumsikan **Sabtu, 24 Oktober 2026**. Satu minggu dihitung Sabtu–Jumat.
+
+Scrumban menggabungkan papan alur kerja dengan evaluasi berkala. Pekerjaan dikelola di board dengan kolom Backlog, Ready, In Progress, Review, dan Done. Batas WIP maksimal dua item per orang. Setiap dua minggu tim melakukan review, retrospektif, dan penataan ulang prioritas.
+
+| Karakteristik proyek | Mengapa Scrumban cocok |
+|---|---|
+| Tim kecil dengan jadwal kuliah berbeda | Board asinkron membantu anggota melihat status tanpa rapat harian wajib. |
+| Konten dan perangkat lunak dikembangkan paralel | Penulisan materi, soal, dan istilah berjalan bersama implementasi fitur melalui paket kerja kecil. |
+| Kebutuhan dapat berubah setelah review dan uji pengguna | Evaluasi dua mingguan menjadi titik resmi memeriksa asumsi dan mengatur ulang backlog. |
+| Tenggat delapan minggu | Empat siklus memberi milestone terukur sebelum rilis uji. |
+
+**Alternatif yang dipertimbangkan**
+
+- **Waterfall:** tidak dipilih sebagai kerangka utama. Rancangan konten dan UX berpotensi berubah setelah prototipe; perubahan besar di tahap akhir menambah waktu pengerjaan.
+- **Scrum murni:** tidak dipilih. Ritual sinkron harian dan peran formal menambah overhead bagi tiga anggota berjadwal berbeda. Review dan retrospektif tetap dipakai.
+- **Prototyping:** dipakai sebagai praktik pendukung untuk menguji antarmuka soal sebelum fitur lengkap. Prototyping tidak menggantikan manajemen proyek.
+
+| Elemen | Rencana penerapan |
+|---|---|
+| Board | GitHub Projects/Plane: Backlog → Ready → In Progress → Review → Done. |
+| Batas WIP | Maksimal dua item aktif per orang. Item baru tidak ditarik sebelum ada kapasitas. |
+| Siklus kerja | Empat siklus, masing-masing dua minggu. |
+| Review dan retrospektif | Setiap akhir siklus: demo hasil dan tinjauan cara kerja tim. |
+| Komunikasi | Pembaruan asinkron di grup tim 3×/minggu; sesi kerja bersama ±1 jam/minggu. |
+| Code review | Setiap perubahan kode ditinjau minimal satu anggota lain sebelum digabung ke branch utama. |
+| Definition of Done | Requirement terpenuhi, lulus review, test layanan domain tersedia, tampilan diuji pada lebar 360 px, dan perubahan di-merge. |
+| Penanganan perubahan | Permintaan baru masuk Backlog. Prioritas diubah saat review siklus. Fitur Could dikurangi terlebih dahulu bila waktu tidak cukup. |
+| Alur kerja | Requirement → desain UML/ERD → implementasi per siklus → unit/feature test → black-box test → deployment → evaluasi pengguna. |
+
+| Siklus | Minggu | Periode | Fokus | Milestone |
+|---|---|---|---|---|
+| 1 | 1–2 | 24 Okt – 6 Nov | Fondasi aplikasi, autentikasi, model data, layout dasar, resource admin awal, mulai konten | Login berfungsi; admin dapat memasukkan unit, pelajaran, dan istilah. |
+| 2 | 3–4 | 7 – 20 Nov | Peta belajar, MateriPlayer, empat tipe soal, PeriksaJawaban, terjemahan, resource soal | Pengguna dapat menuntaskan satu pelajaran dari awal sampai akhir. |
+| 3 | 5–6 | 21 Nov – 4 Des | Kamus, XP, streak, lencana, dashboard, pengujian awal, deployment | Konten inti selesai; **feature freeze akhir minggu 6 (4 Des)**; aplikasi tersedia di VPS. |
+| 4 | 7–8 | 5 – 18 Des | Uji fungsional menyeluruh, uji pengguna 7 hari, analisis hasil, perbaikan bug, dokumentasi | Laporan evaluasi, perbaikan prioritas, dan panduan penggunaan selesai. |
+
+```mermaid
+gantt
+    title Jadwal Pengembangan ChillCode (8 minggu, mulai 24 Okt 2026)
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section Fondasi
+    Setup board dan repo        :a1, 2026-10-24, 3d
+    Migrasi, model, auth        :a2, after a1, 7d
+    Layout dan UI dasar         :a3, after a1, 7d
+    section Pembelajaran
+    Peta belajar dan MateriPlayer :b1, 2026-11-07, 7d
+    UI 4 tipe soal dan PeriksaJawaban :b2, after b1, 7d
+    Terjemahan dan completion   :b3, 2026-11-14, 7d
+    section Kamus dan Gamifikasi
+    Leitner dan sesi review     :c1, 2026-11-21, 10d
+    XP, streak, lencana, dashboard :c2, 2026-11-21, 14d
+    section Admin dan Konten
+    Resource admin              :d1, 2026-10-24, 21d
+    Penulisan konten            :d2, 2026-10-31, 33d
+    section Uji dan Rilis
+    Unit test dan deploy VPS    :e1, 2026-11-28, 7d
+    Feature freeze              :milestone, m1, 2026-12-04, 0d
+    Uji pengguna 7 hari         :e2, 2026-12-05, 7d
+    Black-box dan analisis      :e3, 2026-12-05, 14d
+```
+
+**Ketergantungan**
+
+- Peta belajar dan MateriPlayer bergantung pada fondasi data, autentikasi, dan layout dasar.
+- Penilaian soal bergantung pada definisi tipe soal dan model Pertanyaan.
+- Progres pelajaran, XP, streak, dan lencana bergantung pada penyelesaian percobaan pelajaran dan data aktivitas.
+- Review istilah bergantung pada kamus, relasi istilah–pelajaran, dan LeitnerService.
+- Uji pengguna tujuh hari bergantung pada deployment yang stabil paling lambat minggu keenam.
+- Buffer 28 PH untuk integrasi, revisi, dan bug. Jika kapasitas kurang, fitur Could (statistik admin dan perubahan profil) dikurangi sebelum fitur Must.
+
+#### v1.1
+
+Usulan setelah MVP terbukti lewat uji tujuh hari. Masih berupa aplikasi web yang sama, tanpa sandbox kode, tanpa pembayaran, dan tanpa peran baru. Daftar fitur dan alasan penundaan ada di [Non-Goals](#non-goals): leaderboard mingguan, placement test, streak freeze, notifikasi email atau push, dan simulasi wawancara. Estimasi jam v1.1 belum dihitung (`TBD`).
+
+#### v2.0
+
+Usulan untuk perubahan platform, pihak ketiga, atau peran baru: code runner, aplikasi native, login Google/OAuth, pembayaran, dashboard pengajar atau paket institusi, dan jalur bahasa selain Python. Estimasi jam v2.0 belum dihitung (`TBD`). Fitur AI tidak masuk v1.1 maupun v2.0 pada baseline ini.
+
+#### Work Breakdown Structure
+
+```text
+1. ChillCode MVP
+├── 1.1 Manajemen proyek dan dokumentasi
+│   ├── 1.1.1 Setup board, repository, dan konvensi kerja
+│   ├── 1.1.2 Review dan retrospektif setiap siklus
+│   └── 1.1.3 Dokumentasi akhir dan panduan penggunaan
+├── 1.2 Fondasi sistem
+│   ├── 1.2.1 Setup Laravel, Livewire, Tailwind, dan Filament
+│   ├── 1.2.2 Migrasi database, model Eloquent, dan seeder
+│   ├── 1.2.3 Autentikasi dan middleware role
+│   └── 1.2.4 Layout dasar dan komponen UI mobile-first
+├── 1.3 Modul pembelajaran
+│   ├── 1.3.1 Peta belajar dan penguncian pelajaran
+│   ├── 1.3.2 MateriPlayer
+│   ├── 1.3.3 Empat komponen UI tipe soal
+│   ├── 1.3.4 PeriksaJawaban dan unit test
+│   ├── 1.3.5 Bantuan terjemahan bertingkat dan pencatatan
+│   └── 1.3.6 MateriCompletionService
+├── 1.4 Modul kamus dan pengulangan berjarak
+│   ├── 1.4.1 Kamus global dan penyimpanan istilah
+│   ├── 1.4.2 LeitnerService
+│   └── 1.4.3 UI sesi review
+├── 1.5 Modul gamifikasi dan progres
+│   ├── 1.5.1 XP dan level
+│   ├── 1.5.2 Target harian dan streak
+│   ├── 1.5.3 Delapan lencana
+│   └── 1.5.4 Dashboard dan profil
+├── 1.6 Panel admin dan konten
+│   ├── 1.6.1 Resource admin unit dan pelajaran
+│   ├── 1.6.2 Resource admin soal
+│   ├── 1.6.3 Resource admin istilah
+│   ├── 1.6.4 Statistik admin
+│   └── 1.6.5 Penulisan konten pembelajaran
+└── 1.7 Pengujian, deployment, dan evaluasi
+    ├── 1.7.1 Unit/feature test layanan
+    ├── 1.7.2 Black-box testing kebutuhan fungsional
+    ├── 1.7.3 Deployment VPS, HTTPS, dan backup
+    └── 1.7.4 Evaluasi pengguna dengan pre/post-test dan SUS
+```
+
+WBS dibuat minimal tiga tingkat dan dihubungkan dengan komponen arsitektur: autentikasi, modul belajar, checker, kamus/Leitner, gamifikasi, panel admin, database, pengujian, deployment, dan evaluasi.
+
+#### Estimasi effort
+
+Satuan: *person-hour* (PH).
+
+| ID WBS | Paket kerja | Owner | Effort (PH) | Dependency | Output |
+|---|---|---|--:|---|---|
+| 1.1.1 | Setup board, repo, dan konvensi kerja | A3 | 4 | - | Board GitHub Projects dan aturan branch |
+| 1.1.2 | Review dan retrospektif 4 siklus | Semua | 12 | - | Catatan review/retrospektif |
+| 1.1.3 | Dokumentasi akhir | A3 | 4 | 1.7.2 | Panduan penggunaan |
+| 1.2.1 | Setup proyek Laravel | A1 | 6 | 1.1.1 | Skeleton aplikasi berjalan |
+| 1.2.2 | Migrasi, model, dan seeder | A1 | 8 | 1.2.1 | Skema database sesuai ERD |
+| 1.2.3 | Autentikasi dan role | A1 | 6 | 1.2.2 | Register/login/logout dan middleware admin |
+| 1.2.4 | Layout dan komponen UI | A2 | 8 | 1.2.1 | Layout mobile-first dan komponen dasar |
+| 1.3.1 | Peta belajar | A2 | 6 | 1.2.2, 1.2.4 | Halaman `/belajar` |
+| 1.3.2 | MateriPlayer | A2 | 10 | 1.3.1 | Alur materi → soal → ringkasan |
+| 1.3.3 | UI empat tipe soal | A2 | 14 | 1.3.2 | Empat komponen soal Livewire |
+| 1.3.4 | PeriksaJawaban | A1 | 8 | 1.2.2 | Penilaian empat tipe soal dan unit test |
+| 1.3.5 | Bantuan terjemahan | A2 | 5 | 1.3.2 | Tampilan tier dan log pembukaan terjemahan |
+| 1.3.6 | MateriCompletionService | A1 | 6 | 1.3.4 | Akurasi, status lulus, dan unlock pelajaran |
+| 1.4.1 | Kamus global dan penyimpanan istilah | A2 | 6 | 1.2.4 | Halaman `/kamus` |
+| 1.4.2 | LeitnerService | A1 | 8 | 1.2.2 | Penjadwalan kotak dan unit test |
+| 1.4.3 | UI sesi review | A2 | 6 | 1.4.2 | Halaman `/review` |
+| 1.5.1 | XpService dan level | A1 | 4 | 1.3.6 | XP dan level terbarui |
+| 1.5.2 | StreakService | A1 | 6 | 1.3.6, 1.4.2 | Target harian dan streak |
+| 1.5.3 | BadgeService | A1 | 6 | 1.5.1, 1.5.2 | Delapan lencana diberikan otomatis |
+| 1.5.4 | Dashboard dan profil | A2 | 8 | 1.5.1–1.5.3 | Halaman `/dashboard` dan `/profile` |
+| 1.6.1 | Resource unit dan pelajaran | A3 | 6 | 1.2.2 | CRUD unit/pelajaran |
+| 1.6.2 | Resource soal | A3 | 8 | 1.6.1 | Form soal per tipe |
+| 1.6.3 | Resource istilah | A3 | 4 | 1.6.1 | CRUD istilah dan relasi pelajaran |
+| 1.6.4 | Statistik admin | A3 | 5 | 1.3.6 | Widget statistik ringkas |
+| 1.6.5 | Penulisan konten | A3 | 20 | 1.6.2, 1.6.3 | 12 pelajaran, ±96 soal, ±40 istilah |
+| 1.7.1 | Unit/feature test | A1 | 6 | 1.5.3 | Test suite layanan |
+| 1.7.2 | Black-box testing | A3 | 8 | 1.5.4, 1.6.5 | Laporan uji FR-01 sampai FR-19 |
+| 1.7.3 | Deployment VPS | A1 | 6 | 1.7.1 | Aplikasi live dengan HTTPS |
+| 1.7.4 | Evaluasi pengguna | A3 | 8 | 1.7.3 | Hasil pre/post-test dan SUS |
+| | **Subtotal pekerjaan** | | **212** | | |
+| | **Buffer integrasi, revisi, dan bug** | Semua | **28** | Seluruh paket kerja | Cadangan ±12% kapasitas |
+| | **Total kapasitas** | | **240** | | |
+
+**Distribusi awal** (termasuk 4 PH review/retro per orang): A1 = 74 PH, A2 = 67 PH, A3 = 71 PH. Angka effort adalah baseline perencanaan. Anggota perlu memeriksa kembali distribusi beban setelah tugas dipecah pada board. Sisa kapasitas A2 (±13 PH) dapat membantu penulisan konten dan black-box testing.
+
+#### Verification
+
+| Aspek | Metode | Target |
+|---|---|---|
+| Pemahaman Python dasar (G-01) | Pre-test dan post-test bagian A, 8 soal konsep Python | Rata-rata post-test naik ≥ 20% dibanding pre-test. |
+| Penguasaan bahasa Inggris teknis (G-02) | Pre-test dan post-test bagian B, 7 soal istilah atau kalimat dokumentasi | Rata-rata post-test naik ≥ 20%; jumlah istilah dikuasai tercatat. |
+| Usability (G-03) | Kuesioner SUS setelah penggunaan tujuh hari | Skor rata-rata SUS ≥ 68. |
+| Fungsionalitas (G-05) | Black-box testing FR-01 sampai FR-19 | Seluruh requirement prioritas Must lulus. |
+| Logika bisnis (NFR-06) | Unit test pada PeriksaJawaban, XP, streak, Leitner, dan lencana | Seluruh test yang direncanakan lulus. |
+| Responsivitas dan performa (NFR-01, NFR-02) | Uji pada lebar layar 360 px dan pengukuran waktu muat serta umpan balik jawaban | Halaman tanpa scroll horizontal; muat < 3 detik pada 4G; umpan balik < 1 detik, pada kondisi yang dicatat. |
+
+**Prosedur uji pengguna:** rekrut 10–15 peserta sesuai persona → pre-test 15 soal (8 Python + 7 istilah) → peserta memakai ChillCode selama tujuh hari (disarankan satu sesi per hari) → post-test dengan soal setara dan urutan berbeda → kuesioner SUS → analisis perubahan skor dan umpan balik. Bila jumlah sampel atau kepatuhan peserta rendah, keterbatasan itu harus dilaporkan dan tidak boleh disajikan sebagai dampak yang sudah terbukti.
+
+### Technical Risks
+
+| Risiko | Jenis | Dampak | Mitigasi |
+|---|---|---|---|
+| Penulisan ±96 soal lebih lama dari perkiraan | Ketergantungan konten | Konten belum siap saat uji pengguna | Mulai menulis konten pada siklus 1 dan 2; gunakan template per tipe; review silang. |
+| Drag-and-drop menyusun kode bermasalah di ponsel | Ketergantungan SortableJS | Satu tipe soal sulit dipakai pada layar 360 px | Prototipe SortableJS pada siklus 2; sediakan tombol naik/turun sebagai fallback. |
+| Anggota berhalangan karena ujian atau sakit | Kapasitas | Pekerjaan dan integrasi terlambat | Gunakan buffer 28 PH, code review silang, dan kurangi fitur Could lebih dahulu. |
+| VPS belum siap pada minggu keenam | Ketergantungan infrastruktur | Uji pengguna tujuh hari tertunda | Siapkan infrastruktur sejak siklus pertama dan tentukan alternatif hosting PHP. |
+| Latensi Livewire pada koneksi yang tidak memenuhi kondisi uji | Latensi | Umpan balik jawaban melewati target 1 detik atau halaman melewati target 3 detik | Catat perangkat, browser, dan jenis koneksi pada uji NFR-02. Jangan mengeksekusi kode pengguna di server. |
+| Biaya hosting tidak dianggarkan | Biaya | Deployment uji tidak tersedia | Anggaran mata uang tetap `TBD`. Yang terikat jadwal adalah VPS dengan HTTPS paling lambat 4 Desember 2026. |
+| Jumlah peserta uji kurang dari 10 | Evaluasi | G-01 sampai G-03 kurang kuat secara sampel | Rekrut peserta sejak minggu kelima; target 10–15 orang sesuai persona. Laporkan n yang benar-benar selesai. |
+| Latar belakang hanya memiliki bukti sekunder | Validitas masalah | Urgensi masalah dapat dipertanyakan | Lakukan wawancara atau observasi singkat dan dokumentasikan temuan tanpa menggeneralisasi berlebihan. |
+| Materi atau terjemahan kurang tepat | Kualitas konten | Peserta mempelajari konsep atau istilah yang keliru | Tinjauan silang konten oleh anggota lain dan uji coba soal sebelum rilis. |
+
+---
+
+## 6. Referensi
 
 Daftar mengikuti proposal.
 
@@ -1224,9 +1401,10 @@ Referensi pendukung khusus PRD (tidak tercantum di proposal): Leitner, S. (1972)
 
 ---
 
-## 13. Riwayat Revisi
+## 7. Riwayat Revisi
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 1.0 | 17 Okt 2026 | PRD awal hasil sesi grilling. |
-| 1.1 | 19 Okt 2026 | Diselaraskan dengan proposal PDF: identitas tim; penamaan domain berbahasa Indonesia (`Materi`, `Pertanyaan`, `PeriksaJawaban`, `MateriPlayer`, dst.) dan rute (`/belajar`, `/materi/{materi}`, `/kamus`); latar belakang ditulis ulang dengan data Guo (2018) dan EF EPI 2025 beserta batasannya; rumusan masalah dan tabel pemangku kepentingan; tujuan G-05; tabel benchmark pembanding dengan bahasa lebih hati-hati; jadwal dimulai 24 Okt 2026 (Gantt dihitung ulang); detail penerapan Scrumban (WIP, code review, DoD); risiko "materi/terjemahan kurang tepat"; penyesuaian NFR-01/02/03; baris uji responsivitas dan performa; referensi mengikuti proposal. |
+| 1.1 | 19 Okt 2026 | Diselaraskan dengan proposal PDF: identitas tim; penamaan domain berbahasa Indonesia; latar belakang dengan Guo (2018) dan EF EPI 2025 beserta batasannya; rumusan masalah; tujuan G-05; benchmark; jadwal mulai 24 Okt 2026; penerapan Scrumban; risiko materi/terjemahan; NFR; referensi mengikuti proposal. |
+| 1.2 | 1 Nov 2026 | Disusun ulang ke skema PRD lima bagian. Kebutuhan menjadi user story dengan acceptance criteria terukur. Bagian AI dinyatakan tidak berlaku. Non-goals dipetakan sebagai usulan MVP → v1.1 → v2.0. Anggaran biaya yang tidak ada di baseline ditandai `TBD`. Artefak UTS a–f, aturan bisnis, diagram, dan angka target tidak diubah. |
