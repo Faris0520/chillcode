@@ -37,13 +37,13 @@ Di luar cakupan: REST API publik, code runner, OAuth, pembayaran, aplikasi nativ
 | Kode | Dokumen | Lokasi |
 |------|--------------------------------------------------------|--------------------------------------|
 | R1 | Proposal UTS RPL Kelompok 7 ChillCode | `docs/UTS_RPL_R001_Kelompok 7_ChillCode.pdf` (repo) |
-| R2 | PRD ChillCode v1.1 (FR-01 sampai FR-19, NFR, BR-01 sampai BR-12, WBS, jadwal, risiko) | `docs/PRD.md` (repo) |
+| R2 | PRD ChillCode (versi file saat ini; FR-01 sampai FR-19, NFR, BR-01 sampai BR-12, WBS, jadwal, risiko) | `docs/PRD.md` (repo) |
 | R3 | Backend Schema Documentation (BSD) ChillCode v1.0 | `BSD_ChillCode.docx` (berkas pendamping) |
 | R4 | Issue GitHub #2 sampai #34 (spesifikasi teknis, acceptance criteria, estimasi) | `github.com/Faris0520/chillcode/issues` |
 | R5 | Panduan UTS RPL | `PANDUAN.md` (repo) |
-| R6 | Panduan kontribusi (branch, commit, PR, DoD) | `CONTRIBUTING.md` (spesifikasi di issue #2) |
+| R6 | Panduan kontribusi (branch, commit, PR, DoD) | `CONTRIBUTING.md` di `main` (aturan acuan di issue #2; perbedaan konvensi dicatat di 8.1) |
 
-Catatan: PRD v1.1 masih menulis stack Blade + Livewire, SortableJS, dan rute `/belajar`, `/materi/{materi}`, `/kamus`. Stack final yang dipakai IPD dan BSD adalah Laravel + Inertia.js + React sesuai issue #3, dengan rute `/learn`, `/lessons/{materi}`, `/dictionary`. PRD perlu diperbarui (Bagian 14).
+Catatan: stack final yang dipakai PRD, IPD, dan BSD adalah Laravel 12 + Inertia.js + React (TypeScript `.tsx`) sesuai issue #3 dan isi repo, dengan rute `/learn`, `/lessons/{lesson}`, `/dictionary`. Untuk detail teknis (nama tabel, kolom, route, service), issue GitHub dan BSD adalah acuan.
 
 # 2. Ringkasan Stack dan Struktur Direktori
 
@@ -52,8 +52,8 @@ Catatan: PRD v1.1 masih menulis stack Blade + Livewire, SortableJS, dan rute `/b
 | Lapisan | Teknologi | Catatan |
 |---------------|------------------------------------------------------------------|-------------------------|
 | Backend | Laravel (PHP), arsitektur *layered monolith* MVC + service layer | Controller tipis, aturan bisnis di `app/Services` |
-| UI pengguna | Inertia.js + React (Vite, `.jsx`), Tailwind CSS (+ `@tailwindcss/forms`, `@tailwindcss/typography`), `tightenco/ziggy` (helper `route()`), `axios`, `@dnd-kit/core` + `@dnd-kit/sortable` | Mobile-first, lebar minimum 360 px |
-| Panel admin | Filament, panel `admin` di `/admin` | Livewire hanya dependensi internal Filament |
+| UI pengguna | Inertia.js + React (Vite, TypeScript `.tsx`/`.ts`; tipe props Inertia di `resources/js/types`), Tailwind CSS (+ `@tailwindcss/forms`, `@tailwindcss/typography`), `tightenco/ziggy` (helper `route()`), `axios`, `@dnd-kit/core` + `@dnd-kit/sortable` | Mobile-first, lebar minimum 360 px |
+| Panel admin | Filament 5 (`filament/filament:^5.0`), panel `admin` di `/admin` | Livewire hanya dependensi internal Filament |
 | Database | MySQL 8 (produksi/lokal), SQLite in-memory (test) | `APP_TIMEZONE=Asia/Jakarta` |
 | Infrastruktur | VPS Ubuntu LTS, Nginx, PHP-FPM, HTTPS Let's Encrypt, cron backup DB mingguan | Domain chillcode.web.id |
 | Kualitas | PHPUnit/Pest, Laravel Pint, ESLint + Prettier, Vitest + React Testing Library (opsional) | Tanpa CI/CD otomatis |
@@ -65,55 +65,56 @@ Tidak ada REST API publik: endpoint JSON untuk sesi interaktif berada di `routes
 ```text
 chillcode/
 |-- app/
-|   |-- Console/Commands/EvaluasiEkspor.php        # php artisan evaluasi:ekspor (#32)
-|   |-- Enums/StatusMateri.php                     # terkunci | terbuka | lulus (#11)
+|   |-- Console/Commands/ExportEvaluation.php        # php artisan evaluation:export (#32)
+|   |-- Enums/LessonStatus.php                     # locked | unlocked | passed (#11)
 |   |-- Filament/
 |   |   |-- Resources/
 |   |   |   |-- UnitResource.php                   # (#7)
-|   |   |   |-- MateriResource.php                 # (#7)
+|   |   |   |-- LessonResource.php                 # (#7)
 |   |   |   |   `-- RelationManagers/
-|   |   |   |       |-- PertanyaansRelationManager.php   # (#7)
-|   |   |   |       `-- IstilahsRelationManager.php      # (#8)
-|   |   |   `-- IstilahResource.php                # (#8)
-|   |   `-- Widgets/StatistikRingkas.php, MateriTersulit.php   # (#27)
+|   |   |   |       |-- QuestionsRelationManager.php   # (#7)
+|   |   |   |       `-- TermsRelationManager.php      # (#8)
+|   |   |   `-- TermResource.php                # (#8)
+|   |   `-- Widgets/StatsSummary.php, HardestLessons.php   # (#27)
 |   |-- Http/
 |   |   |-- Controllers/
 |   |   |   |-- Auth/...                           # dari starter kit (#5)
-|   |   |   |-- BelajarController.php              # (#11)
-|   |   |   |-- MateriController.php               # (#12)
-|   |   |   |-- PercobaanMateriController.php      # (#12, #15)
-|   |   |   |-- KamusController.php                # (#19)
+|   |   |   |-- LearnController.php              # (#11)
+|   |   |   |-- LessonController.php               # (#12)
+|   |   |   |-- LessonAttemptController.php      # (#12, #15)
+|   |   |   |-- DictionaryController.php                # (#19)
 |   |   |   |-- ReviewController.php               # (#21)
 |   |   |   |-- DashboardController.php            # (#25)
 |   |   |   |-- ProfileController.php              # (#25)
 |   |   |   `-- PasswordController.php             # (#25)
 |   |   |-- Middleware/HandleInertiaRequests.php, EnsureLearner.php   # (#3, #5)
-|   |   |-- Requests/JawabSoalRequest.php, ...     # (#12)
-|   |   `-- Resources/PertanyaanResource.php       # tanpa kunci_jawaban (#12)
-|   |-- Models/User, Unit, Materi, Pertanyaan, PercobaanMateri, PercobaanJawaban,
-|   |          Istilah, UserIstilah, ReviewSession, AktivitasHarian, Badge, UserBadge
-|   |          (+ ReviewJawaban, LogTerjemahan: usulan BSD)
-|   |-- Policies/PercobaanMateriPolicy.php, ReviewSessionPolicy.php
-|   `-- Services/PeriksaJawaban, HasilPemeriksaan, MateriCompletionService, HasilPenyelesaian,
-|                XpService, StreakService, LeitnerService, BadgeService, ProgresService,
-|                TerjemahanService, StatistikAdminService
+|   |   |-- Requests/AnswerQuestionRequest.php, ...     # (#12)
+|   |   `-- Resources/QuestionResource.php       # tanpa answer_key (#12)
+|   |-- Models/User, Unit, Lesson, Question, LessonAttempt, AnswerAttempt,
+|   |          Term, UserTerm, ReviewSession, DailyActivity, Badge, UserBadge
+|   |          (+ ReviewAnswer, TranslationLog: usulan BSD)
+|   |-- Policies/LessonAttemptPolicy.php, ReviewSessionPolicy.php
+|   `-- Services/AnswerChecker, CheckResult, LessonCompletionService, CompletionResult,
+|                XpService, StreakService, LeitnerService, BadgeService, ProgressService,
+|                TranslationService, AdminStatisticsService
 |-- bootstrap/app.php                              # alias middleware 'learner', grup web
 |-- database/
 |   |-- factories/  migrations/
-|   `-- seeders/DatabaseSeeder, AdminSeeder, UnitSeeder, BadgeSeeder, ContohKontenSeeder,
-|               KontenSeeder, Konten/Unit1Seeder ... Unit4Seeder
+|   `-- seeders/DatabaseSeeder, AdminSeeder, UnitSeeder, BadgeSeeder, SampleContentSeeder,
+|               ContentSeeder, Content/Unit1Seeder ... Unit4Seeder
 |-- docs/PRD.md, arsitektur.md, konten/, review/, testing/, evaluasi/, deployment/, panduan/
 |-- resources/
 |   |-- css/app.css
 |   |-- views/app.blade.php                        # @vite, @inertia, @routes
 |   `-- js/
-|       |-- app.jsx                                # createInertiaApp, resolver ./Pages/**/*.jsx
-|       |-- Layouts/AppLayout.jsx, GuestLayout.jsx
-|       |-- Components/BottomNav, Button, Card, Pill, ProgressBar, Toast, Modal, CodeBlock,
-|       |              Terjemahan, BadgeGrid (.jsx)
-|       |   `-- Soal/QuestionRenderer, MultipleChoice, ArrangeCode, FillBlank, FindBug (.jsx)
-|       `-- Pages/Auth/Login, Auth/Register, Belajar/Peta, Materi/Show, Kamus/Index,
-|                 Review/Index, Dashboard, Profile/Edit, UiPreview (.jsx)
+|       |-- app.tsx                                # createInertiaApp, resolver ./pages/**/*.tsx
+|       |-- types/index.ts                         # interface SharedData, User, props halaman
+|       |-- layouts/AppLayout.tsx, GuestLayout.tsx
+|       |-- components/BottomNav, Button, Card, Pill, ProgressBar, Toast, Modal, CodeBlock,
+|       |              Translation, BadgeGrid (.tsx)
+|       |   `-- Question/QuestionRenderer, MultipleChoice, ArrangeCode, FillBlank, FindBug (.tsx)
+|       `-- pages/auth/login, auth/register, Learn/Map, Lessons/Show, Dictionary/Index,
+|                 Review/Index, Dashboard, Profile/Edit, UiPreview (.tsx)
 |-- routes/web.php                                 # semua route; routes/api.php tidak dipakai
 |-- tests/Unit/  tests/Feature/  tests/Feature/Filament/
 |-- .github/ISSUE_TEMPLATE/feature.md, bug.md, pull_request_template.md
@@ -125,20 +126,20 @@ chillcode/
 
 ## 3.1 Versi perangkat (sesuaikan dengan versi yang dipakai)
 
-Per November 2026, rilis Laravel terbaru adalah Laravel 13 (rilis 17 Maret 2026, minimum PHP 8.3). Issue #3 menulis "PHP >= 8.2" dan "Filament 3"; keduanya perlu diselaraskan dengan versi Laravel yang dipilih.
+Keputusan: Laravel 12 (sesuai `composer.json` di repo: `laravel/framework ^12.0`, `php ^8.2`). PHP mengikuti kebutuhan Laravel 12, minimal 8.2. Filament memakai versi stabil 5.x yang kompatibel dengan Laravel 12 (dokumentasi resmi Filament 5: PHP 8.2+, Laravel v11.28+, Tailwind CSS v4.1+).
 
 | Perangkat | Versi yang wajar | Status |
 |-----------|-------------------------------------------------------------|-----------------------------|
-| PHP | 8.3 atau 8.4, ekstensi `mbstring`, `pdo_mysql`, `pdo_sqlite`, `intl`, `bcmath`, `xml`, `zip`, `gd`, `curl` | Sesuaikan dengan versi yang dipakai |
+| PHP | Sesuai kebutuhan Laravel 12, minimal 8.2; ekstensi `mbstring`, `pdo_mysql`, `pdo_sqlite`, `intl`, `bcmath`, `xml`, `zip`, `gd`, `curl` | Samakan versi lokal dan server |
 | Composer | 2.x | Sesuaikan |
-| Laravel | 13.x (atau 12.x bila tim memilih PHP 8.2) | Sesuaikan, **Perlu dikonfirmasi** |
-| Filament | 4.x atau 5.x (keduanya mendukung Laravel 13 pada rilis minor terbaru). Filament 3 kini hanya menerima perbaikan keamanan | **Perlu dikonfirmasi** (issue #3 menulis Filament 3) |
+| Laravel | 12.x | Final |
+| Filament | 5.x (`composer require filament/filament:"^5.0"`) | Final; belum terpasang di `composer.json` |
 | Node.js / npm | Node 22 LTS atau 24 LTS, npm 10+ | Sesuaikan |
 | MySQL | 8.0 atau 8.4 LTS | Sesuaikan |
 | Git | 2.4x+ | - |
 | Browser uji | Chrome (termasuk Chrome Android), Firefox, Safari, Edge: dua versi terbaru (NFR-07) | - |
 
-Catatan starter kit: issue #3 dan #5 menyebut starter kit React Laravel atau Breeze React dengan file `.jsx`. Starter kit React resmi Laravel memakai TypeScript (`.tsx`), sedangkan Breeze tidak lagi menjadi starter kit utama sejak Laravel 12. Pilihan: (a) pasang Inertia + React secara manual dengan `.jsx` dan tulis halaman auth sendiri, atau (b) memakai starter kit resmi dan menerima `.tsx`. IPD mengikuti konvensi issue (`.jsx`, opsi a). **Perlu dikonfirmasi.**
+Catatan starter kit dan TypeScript: repo memakai starter kit React resmi Laravel dengan TypeScript (68 file `.tsx` di `resources/js`, folder huruf kecil `pages/`, `layouts/`, `components/`). Konvensi: semua halaman dan komponen baru ditulis `.tsx` (utilitas `.ts`); props halaman Inertia dan shared props diberi `interface`/`type` di `resources/js/types` dan dibaca dengan `usePage<SharedData>()`; payload soal/jawaban diberi tipe union per `type`. Test komponen frontend (Vitest + React Testing Library) bersifat opsional dan belum terpasang di `package.json`.
 
 ## 3.2 Langkah instalasi lokal
 
@@ -150,7 +151,7 @@ npm install
 cp .env.example .env            # isi DB_USERNAME, DB_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD lokal
 php artisan key:generate
 mysql -u root -p -e "CREATE DATABASE chillcode CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-php artisan migrate --seed       # AdminSeeder, UnitSeeder, BadgeSeeder, KontenSeeder (+ContohKontenSeeder di local)
+php artisan migrate --seed       # AdminSeeder, UnitSeeder, BadgeSeeder, ContentSeeder (+SampleContentSeeder di local)
 npm run dev                      # Vite dev server
 php artisan serve                # http://localhost:8000
 php artisan test                 # SQLite in-memory
@@ -209,7 +210,7 @@ Satu minggu dihitung Sabtu sampai Jumat. 24 Oktober 2026 jatuh pada hari Sabtu (
 
 ## 4.2 Sumber estimasi dan pemilik
 
-Estimasi PH diambil dari field **Estimate** pada issue GitHub. Owner diambil dari tabel WBS PRD v1.1 (A1 backend/domain, A2 frontend pengguna, A3 admin/konten/QA/evaluasi), karena issue #3 sampai #34 belum memiliki assignee. Pemetaan A1/A2/A3 ke nama anggota belum tercantum di sumber mana pun. **Perlu dikonfirmasi.**
+Estimasi PH diambil dari field **Estimate** pada issue GitHub. Owner diambil dari tabel WBS PRD (A1 backend/domain, A2 frontend pengguna, A3 admin/konten/QA/evaluasi), karena issue #3 sampai #34 belum memiliki assignee. Pemetaan A1/A2/A3 ke nama anggota belum tercantum di sumber mana pun. **Perlu dikonfirmasi.**
 
 Rekonsiliasi angka issue dengan WBS:
 
@@ -244,17 +245,17 @@ Tujuan: satu pelajaran dapat dituntaskan end-to-end: peta belajar -> materi -> 4
 
 | Urutan | Issue | Judul | PH | Owner | WBS |
 |--------|-------|----------------------------------------------------------|--------|-------|---------------|
-| 1 | #14 | Implementasikan AnswerChecker (`PeriksaJawaban`) dan unit test | 8 | A1 | 1.3.4 |
+| 1 | #14 | Implementasikan AnswerChecker (`AnswerChecker`) dan unit test | 8 | A1 | 1.3.4 |
 | 2 | #11 | Buat peta belajar dan penguncian konten | 6 | A2 | 1.3.1 |
 | 3 | #13 | Buat komponen UI empat tipe soal | 14 | A2 | 1.3.3 |
-| 4 | #12 | Implementasikan LessonPlayer (`Materi/Show`) | 10 | A2 | 1.3.2 |
-| 5 | #16 | Buat LessonCompletionService (`MateriCompletionService`) | 6 | A1 | 1.3.6 |
+| 4 | #12 | Implementasikan LessonPlayer (`Lessons/Show`) | 10 | A2 | 1.3.2 |
+| 5 | #16 | Buat LessonCompletionService (`LessonCompletionService`) | 6 | A1 | 1.3.6 |
 | 6 | #15 | Implementasikan bantuan terjemahan bertingkat | 5 | A2 | 1.3.5 |
 | 7 | #17 | Lanjutkan penulisan materi, soal, dan istilah (Unit 1-2) | 8 | A3 | 1.6.5 (sebagian) |
 | 8 | #18 | Review dan retrospektif siklus 2 | 3 | Semua | 1.1.2 |
 | | | **Subtotal Siklus 2** | **60** | | |
 
-Urutan: #14 dan #11 paralel di awal; #13 (prototipe `ArrangeCode` dengan @dnd-kit diuji di ponsel 360 px sedini mungkin); #12 dirakit dengan stub `MateriCompletionService`; #16 menggantikan stub; #15 setelah #12/#13 stabil; #17 berjalan sepanjang siklus.
+Urutan: #14 dan #11 paralel di awal; #13 (prototipe `ArrangeCode` dengan @dnd-kit diuji di ponsel 360 px sedini mungkin); #12 dirakit dengan stub `LessonCompletionService`; #16 menggantikan stub; #15 setelah #12/#13 stabil; #17 berjalan sepanjang siklus.
 
 ## 4.5 Siklus 3: Fitur Lengkap dan Deployment (21 Nov - 4 Des 2026)
 
@@ -361,12 +362,12 @@ Setiap modul mengikuti kontrak data dan route di BSD. Nama file dan class diambi
 
 | Langkah | Pekerjaan | File/class utama | Issue | Owner |
 |---------|--------------------------------------------------|-------------------------------------------|-------|-------|
-| 1 | Inisialisasi Laravel + Inertia React (.jsx), Ziggy, Filament panel `admin` di `/admin`, Tailwind, @dnd-kit, axios | `composer.json`, `package.json`, `resources/views/app.blade.php`, `resources/js/app.jsx`, `vite.config.js`, `app/Providers/Filament/AdminPanelProvider.php` | #3 | A1 |
-| 2 | Struktur folder `app/Services`, `app/Http/Requests`, `resources/js/{Pages,Components,Layouts}`, `tests/{Unit,Feature}`; `phpunit.xml` SQLite in-memory; `APP_TIMEZONE=Asia/Jakarta` | `config/app.php`, `phpunit.xml` | #3 | A1 |
-| 3 | 13 migration inti sesuai urutan BSD bagian 10 (+ 2 tabel usulan bila disetujui), model + relasi + cast JSON, factory | `database/migrations/*`, `app/Models/{User,Unit,Materi,Pertanyaan,PercobaanMateri,PercobaanJawaban,Istilah,UserIstilah,ReviewSession,AktivitasHarian,Badge,UserBadge}.php` | #4 | A1 |
-| 4 | Seeder `AdminSeeder` (env `ADMIN_EMAIL`/`ADMIN_PASSWORD`), `UnitSeeder` (4 unit dengan tingkat terjemahan), `BadgeSeeder` (8 lencana), `ContohKontenSeeder` | `database/seeders/*` | #4 | A1 |
-| 5 | Auth starter kit, middleware `learner` dan gate panel admin (`User::canAccessPanel()`), redirect sesuai role, throttle login | `app/Http/Middleware/EnsureLearner.php` (nama **Asumsi**), `app/Models/User.php`, `resources/js/Pages/Auth/{Login,Register}.jsx` | #5 | A1 |
-| 6 | `AppLayout` + `BottomNav` 5 item, `GuestLayout`, komponen dasar (`Card`, `ProgressBar`, `Pill`, `CodeBlock`, tombol), shared props `auth.user` dan `reviewDue` lewat `HandleInertiaRequests` | `resources/js/Layouts/*`, `resources/js/Components/*`, `app/Http/Middleware/HandleInertiaRequests.php`, `Pages/UiPreview.jsx` (local) | #6 | A2 |
+| 1 | Inisialisasi Laravel 12 + Inertia React (TypeScript `.tsx`), Ziggy, Filament 5 panel `admin` di `/admin`, Tailwind, @dnd-kit, axios | `composer.json`, `package.json`, `resources/views/app.blade.php`, `resources/js/app.tsx`, `vite.config.js`, `app/Providers/Filament/AdminPanelProvider.php` | #3 | A1 |
+| 2 | Struktur folder `app/Services`, `app/Http/Requests`, `resources/js/{pages,components,layouts,types}`, `tests/{Unit,Feature}`; `phpunit.xml` SQLite in-memory; `APP_TIMEZONE=Asia/Jakarta` | `config/app.php`, `phpunit.xml` | #3 | A1 |
+| 3 | 13 migration inti sesuai urutan BSD bagian 10 (+ 2 tabel usulan bila disetujui), model + relasi + cast JSON, factory | `database/migrations/*`, `app/Models/{User,Unit,Lesson,Question,LessonAttempt,AnswerAttempt,Term,UserTerm,ReviewSession,DailyActivity,Badge,UserBadge}.php` | #4 | A1 |
+| 4 | Seeder `AdminSeeder` (env `ADMIN_EMAIL`/`ADMIN_PASSWORD`), `UnitSeeder` (4 unit dengan tingkat terjemahan), `BadgeSeeder` (8 lencana), `SampleContentSeeder` | `database/seeders/*` | #4 | A1 |
+| 5 | Auth starter kit, middleware `learner` dan gate panel admin (`User::canAccessPanel()`), redirect sesuai role, throttle login | `app/Http/Middleware/EnsureLearner.php` (nama **Asumsi**), `app/Models/User.php`, `resources/js/pages/auth/{login,register}.tsx` | #5 | A1 |
+| 6 | `AppLayout` + `BottomNav` 5 item, `GuestLayout`, komponen dasar (`Card`, `ProgressBar`, `Pill`, `CodeBlock`, tombol), shared props `auth.user` dan `reviewDue` lewat `HandleInertiaRequests` | `resources/js/layouts/*`, `resources/js/components/*`, `app/Http/Middleware/HandleInertiaRequests.php`, `pages/UiPreview.tsx` (local) | #6 | A2 |
 
 Urutan: 1 -> 2 -> 3 -> 4 -> (5 dan 6 paralel).
 
@@ -376,36 +377,36 @@ DoD modul: `php artisan migrate:fresh --seed` berhasil di MySQL dan SQLite; `Sch
 
 | Langkah | Pekerjaan | File/class utama | Issue | Owner |
 |---------|---------------------------------------------|------------------------------------------|-------|-------------|
-| 1 | Penilai deterministik 4 tipe soal (normalisasi spasi/huruf untuk fill_blank sesuai payload BSD bagian 6) | `app/Services/PeriksaJawaban.php`, `tests/Unit/PeriksaJawabanTest.php` | #14 | A1 |
-| 2 | `ProgresService` (status materi, `bisaAkses`, `materiBerikutnya`) dan halaman peta | `app/Services/ProgresService.php`, `BelajarController`, `Pages/Belajar/Peta.jsx`, `tests/Unit/ProgresServiceTest.php`, `tests/Feature/BelajarTest.php` | #11 | A2 (service dapat dipasangkan dengan A1) |
-| 3 | Empat komponen soal + `QuestionRenderer`; `ArrangeCode` dengan @dnd-kit (pointer + touch) dan fallback tombol naik/turun | `resources/js/Components/Soal/{MultipleChoice,ArrangeCode,FillBlank,FindBug,QuestionRenderer}.jsx` | #13 | A2 |
-| 4 | LessonPlayer: tahap materi -> soal -> ringkasan; antrian ulangan sekali; route `materi.show`, `materi.mulai`, `percobaan.jawab`; `PertanyaanResource` tanpa `kunci_jawaban` | `MateriController`, `PercobaanMateriController`, `App\Http\Resources\PertanyaanResource`, `Pages/Materi/Show.jsx`, `tests/Feature/MateriPlayerTest.php` | #12 | A2 |
-| 5 | `MateriCompletionService::selesaikan()` dalam `DB::transaction`, idempoten, `BATAS_LULUS = 70`; route `percobaan.selesai` | `app/Services/MateriCompletionService.php`, `tests/Unit/MateriCompletionServiceTest.php` | #16 | A1 |
-| 6 | Terjemahan bertingkat: `TerjemahanService`, komponen `Terjemahan.jsx`, route `percobaan.terjemahan` (+ `log_terjemahans` bila disetujui) | `app/Services/TerjemahanService.php`, `Components/Terjemahan.jsx`, `tests/Unit/TerjemahanServiceTest.php`, `tests/Feature/TerjemahanBertingkatTest.php` | #15 | A2 |
+| 1 | Penilai deterministik 4 tipe soal (normalisasi spasi/huruf untuk fill_blank sesuai payload BSD bagian 6) | `app/Services/AnswerChecker.php`, `tests/Unit/AnswerCheckerTest.php` | #14 | A1 |
+| 2 | `ProgressService` (status materi, `canAccess`, `nextLesson`) dan halaman peta | `app/Services/ProgressService.php`, `LearnController`, `pages/Learn/Map.tsx`, `tests/Unit/ProgressServiceTest.php`, `tests/Feature/LearnTest.php` | #11 | A2 (service dapat dipasangkan dengan A1) |
+| 3 | Empat komponen soal + `QuestionRenderer`; `ArrangeCode` dengan @dnd-kit (pointer + touch) dan fallback tombol naik/turun | `resources/js/components/Question/{MultipleChoice,ArrangeCode,FillBlank,FindBug,QuestionRenderer}.tsx` | #13 | A2 |
+| 4 | LessonPlayer: tahap materi -> soal -> ringkasan; antrian ulangan sekali; route `lessons.show`, `lessons.start`, `attempts.answer`; `QuestionResource` tanpa `answer_key` | `LessonController`, `LessonAttemptController`, `App\Http\Resources\QuestionResource`, `pages/Lessons/Show.tsx`, `tests/Feature/LessonPlayerTest.php` | #12 | A2 |
+| 5 | `LessonCompletionService::complete()` dalam `DB::transaction`, idempoten, `PASSING_THRESHOLD = 70`; route `attempts.complete` | `app/Services/LessonCompletionService.php`, `tests/Unit/LessonCompletionServiceTest.php` | #16 | A1 |
+| 6 | Terjemahan bertingkat: `TranslationService`, komponen `Translation.tsx`, route `attempts.translation` (+ `translation_logs` bila disetujui) | `app/Services/TranslationService.php`, `components/Translation.tsx`, `tests/Unit/TranslationServiceTest.php`, `tests/Feature/TieredTranslationTest.php` | #15 | A2 |
 
 Urutan: 1 dan 2 paralel -> 3 -> 4 (dengan stub completion) -> 5 -> 6.
 
-DoD modul: learner baru menuntaskan Materi 1 Unit 1 di ponsel 360 px; 6/8 lulus, 5/8 tidak lulus; soal salah muncul ulang tepat sekali; materi terkunci lewat URL diarahkan ke `/learn`; props dan JSON tidak memuat `kunci_jawaban`; umpan balik jawaban < 1 detik (NFR); semua test modul lulus.
+DoD modul: learner baru menuntaskan Materi 1 Unit 1 di ponsel 360 px; 6/8 lulus, 5/8 tidak lulus; soal salah muncul ulang tepat sekali; materi terkunci lewat URL diarahkan ke `/learn`; props dan JSON tidak memuat `answer_key`; umpan balik jawaban < 1 detik (NFR); semua test modul lulus.
 
 ## 7.3 Modul Kamus dan Leitner (#19, #20, #21)
 
 | Langkah | Pekerjaan | File/class utama | Issue | Owner |
 |---------|--------------------------------------------------------|----------------------------------|---------|-------|
-| 1 | `LeitnerService`: `tambahkan`, `jatuhTempo` (maks 10), `jumlahJatuhTempo`, `catatJawaban`; `INTERVAL = [1, 2, 4, 7, 14]` | `app/Services/LeitnerService.php`, `tests/Unit/LeitnerServiceTest.php` | #20 | A1 |
-| 2 | Hook ke `MateriCompletionService` (istilah materi lulus masuk kamus, sumber `pelajaran`) | `MateriCompletionService` | #16/#20 | A1 |
-| 3 | Kamus global dan pribadi: cari dengan debounce 300 ms, tab "Semua"/"Kamus Saya", simpan/hapus manual | `KamusController`, `Pages/Kamus/Index.jsx`, `tests/Feature/KamusTest.php` | #19 | A2 |
-| 4 | Sesi review: kartu balik, "Saya tahu"/"Belum hafal", progres x/10, route `review.mulai`/`review.jawab`/`review.selesai` (+ `review_jawabans` bila disetujui) | `ReviewController`, `Pages/Review/Index.jsx`, `tests/Feature/ReviewSessionTest.php` | #21 | A2 |
+| 1 | `LeitnerService`: `add`, `due` (maks 10), `dueCount`, `recordAnswer`; `INTERVAL = [1, 2, 4, 7, 14]` | `app/Services/LeitnerService.php`, `tests/Unit/LeitnerServiceTest.php` | #20 | A1 |
+| 2 | Hook ke `LessonCompletionService` (istilah materi lulus masuk kamus, sumber `lesson`) | `LessonCompletionService` | #16/#20 | A1 |
+| 3 | Kamus global dan pribadi: cari dengan debounce 300 ms, tab "Semua"/"Kamus Saya", simpan/hapus manual | `DictionaryController`, `pages/Dictionary/Index.tsx`, `tests/Feature/DictionaryTest.php` | #19 | A2 |
+| 4 | Sesi review: kartu balik, "Saya tahu"/"Belum hafal", progres x/10, route `review.start`/`review.answer`/`review.complete` (+ `review_answers` bila disetujui) | `ReviewController`, `pages/Review/Index.tsx`, `tests/Feature/ReviewSessionTest.php` | #21 | A2 |
 
-Urutan: 1 -> 2 -> 3 -> 4. DoD: transisi kotak sesuai BR-09 teruji dengan waktu dibekukan (`Carbon::setTestNow` / `travelTo`); simpan dua kali tidak menduplikasi; istilah `pelajaran` tidak dapat dihapus (403); review +10 XP sekali; badge `reviewDue` di BottomNav akurat.
+Urutan: 1 -> 2 -> 3 -> 4. DoD: transisi kotak sesuai BR-09 teruji dengan waktu dibekukan (`Carbon::setTestNow` / `travelTo`); simpan dua kali tidak menduplikasi; istilah `lesson` tidak dapat dihapus (403); review +10 XP sekali; badge `reviewDue` di BottomNav akurat.
 
 ## 7.4 Modul Gamifikasi dan Dashboard (#22, #23, #24, #25)
 
 | Langkah | Pekerjaan | File/class utama | Issue | Owner |
 |---------|-------------------------------------------|-------------------------------------------------|-------|-------|
 | 1 | XP dan level: 20 / +2 per benar / +10 sempurna / 5 lulus ulang / 10 review; `level = floor(xp/100) + 1` | `app/Services/XpService.php`, `tests/Unit/XpServiceTest.php` | #22 | A1 |
-| 2 | Target harian dan streak WIB, `streakEfektif()` | `app/Services/StreakService.php`, `tests/Unit/StreakServiceTest.php` | #23 | A1 |
-| 3 | Delapan lencana tanpa duplikasi, `badges_baru` di respons | `app/Services/BadgeService.php`, `tests/Unit/BadgeServiceTest.php` | #24 | A1 |
-| 4 | Dashboard (progres, XP/level, streak + riwayat 7 hari, lencana, indikator bahasa BR-12) dan profil (nama, target harian, password) | `DashboardController`, `ProfileController`, `PasswordController`, `Pages/Dashboard.jsx`, `Pages/Profile/Edit.jsx`, `tests/Feature/{DashboardTest,ProfileTest}.php` | #25 | A2 |
+| 2 | Target harian (dihitung dari pelajaran lulus saja) dan streak WIB, `effectiveStreak()` | `app/Services/StreakService.php`, `tests/Unit/StreakServiceTest.php` | #23 | A1 |
+| 3 | Delapan lencana tanpa duplikasi, `new_badges` di respons | `app/Services/BadgeService.php`, `tests/Unit/BadgeServiceTest.php` | #24 | A1 |
+| 4 | Dashboard (progres, XP/level, streak + riwayat 7 hari, lencana, indikator bahasa BR-12) dan profil (nama, target harian, password) | `DashboardController`, `ProfileController`, `PasswordController`, `pages/Dashboard.tsx`, `pages/Profile/Edit.tsx`, `tests/Feature/{DashboardTest,ProfileTest}.php` | #25 | A2 |
 
 Urutan: 1 -> 2 -> 3 -> 4. DoD: 8/8 pada lulus pertama memberi +46 XP; streak diuji lintas tengah malam WIB; lencana tidak diberikan dua kali; dashboard tanpa N+1 (diperiksa dengan query log/Debugbar lokal); tampilan 360 px.
 
@@ -413,11 +414,11 @@ Urutan: 1 -> 2 -> 3 -> 4. DoD: 8/8 pada lulus pertama memberi +46 XP; streak diu
 
 | Langkah | Pekerjaan | File/class utama | Issue | Owner |
 |---------|-------------------------------------|--------------------------------------------------|--------|-------|
-| 1 | `UnitResource`, `MateriResource` (reorderable, filter unit) | `app/Filament/Resources/UnitResource.php`, `MateriResource.php`, `tests/Feature/Filament/{UnitResourceTest,MateriResourceTest}.php` | #7 | A3 |
-| 2 | `PertanyaansRelationManager` dengan field `kunci_jawaban` dinamis per tipe (format BSD bagian 6) | `MateriResource/RelationManagers/PertanyaansRelationManager.php` | #7 (WBS 1.6.2) | A3 |
-| 3 | `IstilahResource` + `IstilahsRelationManager` (attach/detach) | `app/Filament/Resources/IstilahResource.php`, `tests/Feature/Filament/IstilahResourceTest.php` | #8 | A3 |
-| 4 | Penulisan konten: 4 unit x 3 materi, 8 soal per materi (96 soal, 2 per tipe), istilah per materi | Data lewat panel admin; cadangan seeder konten (**Asumsi**: `database/seeders/KontenSeeder.php` agar konten dapat dipulihkan) | #9, #17, #26 | A3 |
-| 5 | Widget `StatistikRingkas` dan `MateriTersulit` | `app/Filament/Widgets/*`, `app/Services/StatistikAdminService.php`, `tests/Unit/StatistikAdminServiceTest.php` | #27 | A3 |
+| 1 | `UnitResource`, `LessonResource` (reorderable, filter unit) | `app/Filament/Resources/UnitResource.php`, `LessonResource.php`, `tests/Feature/Filament/{UnitResourceTest,LessonResourceTest}.php` | #7 | A3 |
+| 2 | `QuestionsRelationManager` dengan field `answer_key` dinamis per tipe (format BSD bagian 6) | `LessonResource/RelationManagers/QuestionsRelationManager.php` | #7 (WBS 1.6.2) | A3 |
+| 3 | `TermResource` + `TermsRelationManager` (attach/detach) | `app/Filament/Resources/TermResource.php`, `tests/Feature/Filament/TermResourceTest.php` | #8 | A3 |
+| 4 | Penulisan konten: 4 unit x 3 materi, 8 soal per materi (96 soal, 2 per tipe), istilah per materi | Data lewat panel admin; cadangan seeder konten (**Asumsi**: `database/seeders/ContentSeeder.php` agar konten dapat dipulihkan) | #9, #17, #26 | A3 |
+| 5 | Widget `StatsSummary` dan `HardestLessons` | `app/Filament/Widgets/*`, `app/Services/AdminStatisticsService.php`, `tests/Unit/AdminStatisticsServiceTest.php` | #27 | A3 |
 
 Urutan: 1 -> 2 -> 3 -> 4 (berkelanjutan sampai Siklus 3) -> 5. DoD: admin CRUD lengkap, learner ditolak; tiap soal diuji dengan menjawabnya di LessonPlayer; konten ditinjau anggota lain (ketepatan Python dan istilah); widget menampilkan angka yang cocok dengan query manual.
 
@@ -429,19 +430,19 @@ Urutan: 1 -> 2 -> 3 -> 4 (berkelanjutan sampai Siklus 3) -> 5. DoD: admin CRUD l
 | 2 | Provisioning VPS, Nginx, PHP-FPM, MySQL, HTTPS, `deploy.sh`, backup + uji restore | `deploy.sh`, `docs/deployment/nginx.conf`, `docs/deployment/README.md` (**Asumsi** nama) | #28 | A1 (usulan: A3 untuk bagian server) |
 | 3 | Black-box FR-01..FR-19 di produksi | `docs/testing/black-box.md` | #30 | A3 |
 | 4 | Perbaikan bug + regression | Branch `fix/*`, test reproduksi | #31 | Semua |
-| 5 | Evaluasi 7 hari dan ekspor anonim | `docs/evaluasi/*`, command `php artisan evaluasi:ekspor` (`app/Console/Commands/EksporEvaluasi.php`, nama class **Asumsi**) | #32 | A3 (command oleh A1) |
+| 5 | Evaluasi 7 hari dan ekspor anonim | `docs/evaluasi/*`, command `php artisan evaluation:export` (`app/Console/Commands/ExportEvaluation.php`, nama class **Asumsi**) | #32 | A3 (command oleh A1) |
 | 6 | Analisis dan laporan | `docs/evaluasi/laporan.md`, `docs/evaluasi/analisis/` | #33 | A3 |
 | 7 | README, panduan learner/admin, `docs/arsitektur.md`, tag `v1.0.0` | `README.md`, `docs/panduan/*`, `docs/arsitektur.md` | #34 | A3 |
 
-Catatan: command `evaluasi:ekspor` disebut di #32 tetapi pekerjaan kodenya tidak dianggarkan di issue mana pun (perkiraan 2-3 PH dari buffer). **Perlu dikonfirmasi** siapa yang mengerjakan dan kapan (harus siap sebelum Hari 8 evaluasi).
+Catatan: command `evaluation:export` disebut di #32 tetapi pekerjaan kodenya tidak dianggarkan di issue mana pun (perkiraan 2-3 PH dari buffer). **Perlu dikonfirmasi** siapa yang mengerjakan dan kapan (harus siap sebelum Hari 8 evaluasi).
 
 # 8. Strategi Git dan Definition of Done
 
 ## 8.1 Sumber aturan
 
-Aturan resmi adalah yang disepakati di issue #2 (closed). Pada branch `main` repo `Faris0520/chillcode` saat dokumen ini disusun **tidak terlihat** `CONTRIBUTING.md` maupun folder `.github/`, padahal acceptance criteria #2 sudah dicentang. Draf `CONTRIBUTING.md` di luar repo memakai konvensi berbeda (`feat/<n>-desc`, `feat(scope): ...`, squash merge). IPD mengikuti issue #2. **Perlu dikonfirmasi**: file dan proteksi branch benar-benar ada (mungkin di branch lain) dan draf disamakan dengan #2.
+Aturan acuan adalah yang disepakati di issue #2 (closed). Di branch `main` sudah ada `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, dan `.github/workflows/` (`lint.yml`, `tests.yml`). Isi `CONTRIBUTING.md` di repo memakai konvensi berbeda dari #2 (`feat/<n>-desc`, `feat(scope): ...`, `Refs #n`, squash merge, DoD 5 butir), dan proteksi branch `main` belum aktif. Penyelarasan **menunggu keputusan Faris**; sementara IPD mengikuti issue #2.
 
-| Aspek | Aturan (issue #2) | Draf CONTRIBUTING (di luar repo) |
+| Aspek | Aturan (issue #2) | `CONTRIBUTING.md` di `main` |
 |----------|------------------------------------------------------------|--------------------------------|
 | Branch utama | `main` dilindungi: wajib PR + minimal 1 approval, tanpa push langsung | Sama (tidak bertentangan) |
 | Nama branch | `feature/<nomor-issue>-<slug>`, `fix/<nomor-issue>-<slug>`, `docs/<nomor-issue>-<slug>` | `feat/<n>-desc` |
@@ -479,8 +480,8 @@ Tambahan IPD (**Usulan**): `php artisan test` dan `npm run build` lulus sebelum 
 
 | Lapisan | Alat | Cakupan | Kapan | Penanggung jawab |
 |------------|----------------------------|--------------------------------------------|--------------|---------------|
-| Unit test | PHPUnit (`php artisan test`), SQLite in-memory, `travelTo()` untuk waktu | `PeriksaJawaban`, `MateriCompletionService`, `XpService`, `StreakService`, `LeitnerService`, `BadgeService`, `ProgresService` (wajib, #28), `TerjemahanService`, `StatistikAdminService` | Bersamaan dengan issue service (DoD butir 3) | Pemilik issue |
-| Feature test | `assertInertia()` untuk halaman, `assertJson()`/`assertStatus()` untuk endpoint axios, helper test Filament | `AuthTest`, `SchemaTest`, `BelajarTest`, `MateriPlayerTest`, `TerjemahanBertingkatTest`, `KamusTest`, `ReviewSessionTest`, `DashboardTest`, `ProfileTest`, `Filament/*ResourceTest`, alur end-to-end | Bersamaan dengan issue fitur; dilengkapi di #28 | Pemilik issue |
+| Unit test | PHPUnit (`php artisan test`), SQLite in-memory, `travelTo()` untuk waktu | `AnswerChecker`, `LessonCompletionService`, `XpService`, `StreakService`, `LeitnerService`, `BadgeService`, `ProgressService` (wajib, #28), `TranslationService`, `AdminStatisticsService` | Bersamaan dengan issue service (DoD butir 3) | Pemilik issue |
+| Feature test | `assertInertia()` untuk halaman, `assertJson()`/`assertStatus()` untuk endpoint axios, helper test Filament | `AuthTest`, `SchemaTest`, `LearnTest`, `LessonPlayerTest`, `TieredTranslationTest`, `DictionaryTest`, `ReviewSessionTest`, `DashboardTest`, `ProfileTest`, `Filament/*ResourceTest`, alur end-to-end | Bersamaan dengan issue fitur; dilengkapi di #28 | Pemilik issue |
 | Uji UI manual | Ponsel Android 360 px + DevTools (360 x 800) | Tiap PR UI menyertakan screenshot 360 px | Saat review PR | Reviewer |
 | Black-box | `docs/testing/black-box.md` (`TC-FRxx-nn`) | FR-01 sampai FR-19, peran Guest/Learner/Admin | Siklus 4, minggu 7 (#30) | A3 |
 | Regression | `php artisan test` penuh + ulang TC terkait + alur end-to-end | Setelah tiap merge perbaikan | Siklus 4 (#31) | Pemilik perbaikan |
@@ -491,16 +492,16 @@ Target cakupan service >= 80% (`php artisan test --coverage` bila PCOV/Xdebug te
 ## 9.2 Contoh feature test Inertia
 
 ```php
-public function test_peta_belajar_learner_baru(): void
+public function test_learning_map_for_new_learner(): void
 {
-    $this->seed([UnitSeeder::class, ContohKontenSeeder::class]);
+    $this->seed([UnitSeeder::class, SampleContentSeeder::class]);
     $user = User::factory()->create(['role' => 'learner']);
 
     $this->actingAs($user)->get(route('learn'))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Belajar/Peta')
+            ->component('Learn/Map')
             ->has('units', 4)
-            ->where('units.0.materis.0.status', 'terbuka'));
+            ->where('units.0.lessons.0.status', 'unlocked'));
 }
 ```
 
@@ -513,15 +514,15 @@ Minimal 1 test case positif dan 1 negatif per FR, dijalankan di server produksi 
 | FR-01 | M | Registrasi nama, email baru, password 8 karakter | Password < 8 atau email duplikat ditolak |
 | FR-02 | M | Learner login -> `/learn`; admin -> `/admin` | Learner membuka `/admin` -> 403 |
 | FR-03 | M | User baru: hanya materi 1 Unit 1 terbuka | Materi terkunci dibuka lewat URL -> kembali ke `/learn` |
-| FR-04 | M | Materi, contoh kode, dan soal tampil | Respons soal tidak memuat `kunci_jawaban` |
+| FR-04 | M | Materi, contoh kode, dan soal tampil | Respons soal tidak memuat `answer_key` |
 | FR-05 | M | 4 tipe soal dinilai benar beserta penjelasan | Soal salah diulang tepat sekali; jawaban ketiga ditolak (422) |
-| FR-06 | M | Unit 1 penuh, Unit 2-3 tombol "Lihat terjemahan", Unit 4 minimal | Unit 4 tidak menerima `konten_terjemahan`; pembukaan manual tercatat |
+| FR-06 | M | Unit 1 penuh, Unit 2-3 tombol "Lihat terjemahan", Unit 4 minimal | Unit 4 tidak menerima `content_translation`; pembukaan manual tercatat |
 | FR-07 | M | 6/8 lulus, materi berikutnya terbuka | 5/8 tidak lulus, 0 XP, materi berikutnya tetap terkunci |
 | FR-08 | M | Istilah materi masuk kamus saat lulus | Tidak lulus: istilah tidak ditambahkan |
-| FR-09 | S | Cari istilah dan simpan manual | Simpan dua kali tidak menduplikasi; hapus istilah `pelajaran` ditolak |
+| FR-09 | S | Cari istilah dan simpan manual | Simpan dua kali tidak menduplikasi; hapus istilah `lesson` ditolak |
 | FR-10 | M | Sesi review maks 10 istilah jatuh tempo | Tidak ada jatuh tempo -> pesan kosong; jawaban ganda ditolak |
 | FR-11 | M | Lulus pertama 8/8 -> +46 XP; level naik di 100 XP | Pengulangan lulus +5, tidak lulus 0 |
-| FR-12 | M | Target harian tercapai -> streak +1 | Melewatkan satu hari -> streak tampil 0 |
+| FR-12 | M | Pelajaran lulus mencapai target harian -> streak +1 (review saja tidak menambah streak) | Melewatkan satu hari -> streak tampil 0 |
 | FR-13 | S | Lencana `hello_world` setelah materi pertama lulus | Lencana tidak diberikan dua kali |
 | FR-14 | M | Dashboard menampilkan progres, istilah, XP, streak, lencana, riwayat 7 hari | User baru: semua nilai nol tanpa error |
 | FR-15 | M | Admin membuat unit/materi dan mengubah urutan | Urutan duplikat atau judul kosong ditolak |
@@ -537,7 +538,7 @@ Kriteria: semua FR Must (15 FR) lulus. FR Should dan Could yang gagal dicatat se
 | NFR | Target | Cara uji | Kondisi dicatat |
 |--------|--------------------------|----------------------------------------------|------------------------|
 | NFR-01 | Halaman learner dapat dipakai di lebar 360 px tanpa scroll horizontal | Ponsel Android 360 px + Chrome DevTools 360 x 800 untuk `/learn`, `/lessons/{id}`, `/dictionary`, `/review`, `/dashboard`, `/profile`, login, register | Model ponsel, versi browser |
-| NFR-02 | Halaman termuat < 3 detik pada 4G; umpan balik jawaban < 1 detik | Chrome DevTools throttling "Fast 4G" (atau 4G nyata), cold load `/learn` dan `/lessons/{id}` 5 kali (median); waktu `POST percobaan.jawab` di tab Network | Throttling, lokasi server, waktu uji |
+| NFR-02 | Halaman termuat < 3 detik pada 4G; umpan balik jawaban < 1 detik | Chrome DevTools throttling "Fast 4G" (atau 4G nyata), cold load `/learn` dan `/lessons/{id}` 5 kali (median); waktu `POST attempts.answer` di tab Network | Throttling, lokasi server, waktu uji |
 | NFR-03 | Password hash, CSRF, admin hanya role admin | Feature test + cek manual POST tanpa token -> 419 | - |
 | NFR-04 | Data pribadi hanya nama dan email | Tinjau skema dan ekspor evaluasi (kode anonim) | - |
 | NFR-05 | Backup otomatis dan HTTPS | `curl -I http://...` redirect ke HTTPS; cek file backup terbaru; uji restore | Tanggal uji restore |
@@ -552,7 +553,7 @@ Kriteria: semua FR Must (15 FR) lulus. FR Should dan Could yang gagal dicatat se
 |-----------|------------------------------------------------------------------|-------------------------|
 | Server | VPS Ubuntu LTS (#28) | Penyedia, spesifikasi, dan biaya **Perlu dikonfirmasi** |
 | Web server | Nginx, root `public/`, `try_files $uri $uri/ /index.php?$query_string` | Rencana |
-| PHP | PHP-FPM dengan ekstensi `mbstring`, `pdo_mysql`, `intl`, `bcmath`, `xml`, `zip`, `gd`. Issue #28 menyebut PHP 8.2+, tetapi Laravel 13 memerlukan PHP 8.3+ | Versi **Perlu dikonfirmasi** (lihat 3) |
+| PHP | PHP-FPM sesuai kebutuhan Laravel 12 (minimal 8.2), ekstensi `mbstring`, `pdo_mysql`, `intl`, `bcmath`, `xml`, `zip`, `gd`; versi sama dengan lokal | Rencana |
 | Database | MySQL 8, user DB khusus dengan privilege hanya ke DB `chillcode` | Rencana |
 | Aset | Node LTS hanya untuk `npm ci && npm run build` (Vite) | Rencana |
 | Domain | Belum tercantum di sumber | **Perlu dikonfirmasi** |
@@ -621,9 +622,9 @@ php artisan up
 | Aspek | Rencana |
 |------------|----------------------------------------------------------------------------------------|
 | Perintah | `mysqldump --single-transaction chillcode` terkompresi gzip ke `/var/backups/chillcode/chillcode-YYYYMMDD.sql.gz` |
-| Jadwal | Issue #28: cron **harian** dengan retensi 7 hari (mis. `0 2 * * *`, 02:00 WIB). NFR-05 PRD: **mingguan** (`0 2 * * 0`). Jadwal harian memenuhi keduanya dan disarankan minimal selama evaluasi pengguna. **Perlu dikonfirmasi** |
+| Jadwal | Cron **mingguan** (NFR-05, issue #28): `0 2 * * 0` (Minggu 02:00 WIB). Sama dengan 2.1 |
 | Kredensial | Dibaca dari file opsi MySQL dengan izin 600 milik user cron, tidak ditulis di crontab |
-| Retensi | 7 file terbaru (`find ... -mtime +7 -delete`) |
+| Retensi | 4-8 salinan mingguan terakhir (**Usulan**, disepakati tim); salinan lebih lama dihapus otomatis (mis. `find ... -mtime +56 -delete`) |
 | Uji restore | Minimal sekali sebelum go-live ke database uji (acceptance #28) |
 | Salinan luar server | Tidak disebut di sumber; disarankan menyalin backup mingguan ke penyimpanan lain milik tim. **Perlu dikonfirmasi** |
 
@@ -661,7 +662,7 @@ Pencegahan: beri tag setiap rilis yang di-deploy ke produksi (mis. `v0.3.0` pada
 | Perlakuan | Memakai ChillCode 7 hari, anjuran minimal 1 pelajaran atau 1 sesi review per hari | #32 |
 | Post-test | Soal setara dengan urutan berbeda | PRD 10 |
 | Usability | SUS 10 item Likert 1-5 Bahasa Indonesia | #32 |
-| Data penggunaan | `php artisan evaluasi:ekspor` -> CSV anonim (P01, P02, ...) di `storage/app/evaluasi/`, tidak di-commit | #32 |
+| Data penggunaan | `php artisan evaluation:export` -> CSV anonim (P01, P02, ...) di `storage/app/evaluation/`, tidak di-commit | #32 |
 | Etika | Lembar persetujuan; data pribadi hanya nama dan email | #32, NFR-04 |
 
 ## 11.2 Jadwal usulan
@@ -699,13 +700,13 @@ Skala: Kemungkinan (K) dan Dampak (D) 1 rendah - 3 tinggi; Skor = K x D.
 | ID | Risiko | K | D | Skor | Pemicu/indikator | Mitigasi | Pemilik |
 |-----|-------------------------|---|---|------|-----------------|-------------------------------------------|----------|
 | R1 | Penulisan sekitar 96 soal lebih lama dari perkiraan | 3 | 3 | 9 | Akhir Siklus 2 < 48 soal (Unit 1-2) masuk admin | Mulai di Siklus 1 (#9); template per tipe; review silang; seeder konten sebagai cadangan; anggota lain membantu menulis soal saat beban turun | A3 |
-| R2 | Drag-and-drop menyusun kode bermasalah di ponsel | 2 | 2 | 4 | Spike `ArrangeCode` gagal di ponsel 360 px | Prototipe @dnd-kit (sensor touch) di akhir Siklus 1/awal Siklus 2; fallback tombol naik/turun wajib ada (#13). PRD menyebut SortableJS, issue memakai @dnd-kit | A2 |
+| R2 | Drag-and-drop menyusun kode bermasalah di ponsel | 2 | 2 | 4 | Spike `ArrangeCode` gagal di ponsel 360 px | Prototipe @dnd-kit (sensor touch) di akhir Siklus 1/awal Siklus 2; fallback tombol naik/turun wajib ada (#13). PRD dan issue memakai @dnd-kit | A2 |
 | R3 | Anggota berhalangan (ujian, sakit) | 2 | 3 | 6 | Kartu tidak bergerak > 3 hari | Buffer 28 PH; code review silang agar setiap modul dipahami 2 orang; kurangi fitur Could lebih dahulu | Semua |
 | R4 | VPS belum siap pada minggu 6 | 2 | 3 | 6 | Server belum tersedia Jumat 27 Nov | Provisioning dimulai Siklus 2 (usulan 6.3); tentukan alternatif hosting PHP sejak awal; uji deploy ke server staging sedini mungkin | A1 (usulan A3) |
 | R5 | Peserta evaluasi kurang dari target | 2 | 2 | 4 | < 10 pendaftar pada Jumat 4 Des | Rekrut mulai minggu 5 (21 Nov) dari lingkungan kampus/komunitas; jadwal alternatif Hari 0 = 7 Des; laporkan jumlah aktual | A3 |
 | R6 | Latar belakang hanya bukti sekunder; sampel evaluasi kecil | 3 | 1 | 3 | Pertanyaan penguji tentang urgensi/generalisasi | Wawancara/observasi singkat; tulis keterbatasan; klaim proporsional (#33) | A3 |
 | R7 | Materi/terjemahan kurang tepat | 2 | 3 | 6 | Temuan reviewer atau peserta | Tinjauan silang konten; uji coba setiap soal di LessonPlayer sebelum rilis | A3 + reviewer |
-| R8 | Ketidakcocokan versi (Laravel 13 vs PHP 8.2 di server, Filament 3 di issue vs versi terbaru) | 2 | 2 | 4 | `composer install` gagal di server | Kunci versi di #3 dan samakan PHP lokal dan server (bagian 3) | A1 |
+| R8 | Ketidakcocokan versi (PHP server di bawah kebutuhan Laravel 12/Filament 5, atau versi lokal dan server berbeda) | 2 | 2 | 4 | `composer install` gagal di server | Kunci versi di `composer.json` dan samakan PHP lokal dan server (bagian 3) | A1 |
 | R9 | Evaluasi bertabrakan dengan perbaikan bug | 2 | 2 | 4 | Deploy saat peserta aktif menyebabkan error | Aturan deploy selama Hari 1-7 (11.2); backup sebelum deploy | A1 |
 | R10 | Status awal terlambat: per 1 Nov hanya #2 selesai | 3 | 2 | 6 | #3/#4 belum di-merge Selasa 3 Nov | Prioritaskan #3 dan #4; A2 dan A3 menyiapkan UI statis dan draf konten paralel | A1 |
 
@@ -713,7 +714,7 @@ R1-R7 berasal dari PRD bagian 11. R8-R10 adalah tambahan IPD (**Usulan**).
 
 ## 12.2 Aturan buffer dan pemangkasan ruang lingkup
 
-- Buffer 28 PH dipakai untuk #31 (perbaikan bug dan regression), #33 (analisis; belum diestimasi), command `evaluasi:ekspor`, dan retro Siklus 4 bila belum dihitung.
+- Buffer 28 PH dipakai untuk #31 (perbaikan bug dan regression), #33 (analisis; belum diestimasi), command `evaluation:export`, dan retro Siklus 4 bila belum dihitung.
 - Bila sisa buffer < 10 PH sebelum Siklus 4 atau sebuah issue Must terancam terlambat, tunda dalam urutan: (1) FR-18 statistik admin (#27, Could, Priority Low), (2) FR-19 ubah nama/password di profil (Could, bagian #25), (3) Vitest opsional, (4) polesan animasi UI. FR Should (FR-09 simpan manual, FR-13 lencana) hanya ditunda dengan persetujuan tim pada review siklus.
 - Fitur yang ditunda dicatat sebagai rekomendasi lanjutan di laporan #33.
 
@@ -752,21 +753,21 @@ Target hasil evaluasi (G-01 sampai G-03: kenaikan >= 20% dan SUS >= 68) diukur d
 |----|-------------------------------------|--------------------------------|-------------------|--------------|
 | 1 | Pemetaan A1/A2/A3 ke nama anggota | PRD hanya memakai kode; issue #3-#34 tanpa assignee | Tetapkan di review Siklus 1 dan isi assignee di GitHub | Perlu dikonfirmasi |
 | 2 | Estimasi #26 | "Perlu disepakati" | 6 PH (turunan WBS 1.6.5) | Perlu dikonfirmasi |
-| 3 | Estimasi #33 dan command `evaluasi:ekspor` | Belum diestimasi / tidak dianggarkan | Diambil dari buffer | Perlu dikonfirmasi |
+| 3 | Estimasi #33 dan command `evaluation:export` | Belum diestimasi / tidak dianggarkan | Diambil dari buffer | Perlu dikonfirmasi |
 | 4 | Resource soal (WBS 1.6.2, 8 PH) | Tidak ada issue terpisah; tercakup di #7 | Dihitung di #7 | Asumsi |
 | 5 | Retro Siklus 4 | Tidak ada issue | Buat issue baru (oleh tim) | Perlu dikonfirmasi |
-| 6 | Versi Laravel/Filament/PHP | #3: PHP >= 8.2; Filament 3 disebut di issue; Laravel terbaru 13 (PHP 8.3+), Filament 3 hanya menerima perbaikan keamanan | Kunci versi saat #3; PHP server = lokal | Perlu dikonfirmasi |
-| 7 | Starter kit | Starter kit React resmi memakai TypeScript; konvensi repo `.jsx` | Konversi ke `.jsx` atau pakai starter kit komunitas/Breeze lama | Perlu dikonfirmasi |
-| 8 | CONTRIBUTING dan `.github/` | #2 closed, file tidak terlihat di `main`; draf lokal berbeda konvensi | Ikuti #2 | Perlu dikonfirmasi |
-| 9 | Frekuensi backup | NFR-05 mingguan vs #28 harian retensi 7 hari | Harian | Perlu dikonfirmasi |
+| 6 | Versi Laravel/Filament/PHP | Laravel 12; PHP sesuai kebutuhan Laravel 12 (min. 8.2); Filament 5.x | PHP server = lokal | Final (keputusan Faris); Filament belum terpasang |
+| 7 | Starter kit dan bahasa frontend | Repo memakai starter kit React resmi (TypeScript, 68 file `.tsx`) | `.tsx`/`.ts` | Final (keputusan Faris) |
+| 8 | CONTRIBUTING dan `.github/` | File ada di `main` tetapi konvensinya berbeda dari #2; proteksi `main` belum aktif | Ikuti #2 sementara | Menunggu keputusan Faris |
+| 9 | Frekuensi backup | NFR-05 dan #28: mingguan | Mingguan, retensi 4-8 salinan (usulan) | Final (keputusan Faris) |
 | 10 | Penyedia VPS, domain, biaya | Tidak tercantum | Ubuntu LTS (#28) | Perlu dikonfirmasi |
 | 11 | Queue worker | Tidak ada job asinkron di issue | `QUEUE_CONNECTION=sync`, tanpa Supervisor | Asumsi |
 | 12 | Jumlah soal pre/post-test | PRD 15 soal (8 + 7); #32 15-20 soal | 15 soal | Perlu dikonfirmasi |
 | 13 | Tanggal evaluasi | Tidak ditetapkan di sumber | Hari 0 Sabtu 5 Des, Hari 8 Minggu 13 Des | Usulan |
-| 14 | Library drag-and-drop | PRD: SortableJS; #13: @dnd-kit | @dnd-kit (mengikuti issue) | Asumsi |
-| 15 | Penamaan route | PRD v1.1: `/belajar`, `/materi/{materi}`, `/kamus`; issue: `/learn`, `/lessons/{materi}`, `/dictionary` | Mengikuti issue (BSD 9) | Perlu dikonfirmasi |
+| 14 | Library drag-and-drop | PRD dan #13: @dnd-kit | @dnd-kit | Final |
+| 15 | Penamaan route | PRD dan issue: `/learn`, `/lessons/{lesson}`, `/dictionary` | Mengikuti issue (BSD 9) | Final |
 | 16 | Penyeimbangan beban (6.3) | Baseline WBS menumpuk di Siklus 2-3 | Usulan rebalance | Perlu disepakati |
-| 17 | Ketidaksesuaian skema yang dicatat BSD bagian 14 (jatuh tempo Leitner hari ini vs besok, Word Collector 20 vs 10, tabel usulan `review_jawabans` dan `log_terjemahans`, dll.) | Lihat BSD | Diselesaikan sebelum #4 di-merge | Perlu dikonfirmasi |
+| 17 | Ketidaksesuaian skema yang dicatat BSD bagian 14 (jatuh tempo Leitner = besok dan Word Collector = 20 sudah final; tabel usulan `review_answers` dan `translation_logs`, dll.) | Lihat BSD | Diselesaikan sebelum #4 di-merge | Perlu dikonfirmasi |
 | 18 | Interpretasi kriteria penerimaan MVP terhadap target evaluasi | PRD G-01..G-05 | Lihat 13.3 | Perlu dikonfirmasi |
 
 # Lampiran A. Kode Mermaid Graf Dependensi
@@ -788,9 +789,9 @@ flowchart TB
         I11["#11 Peta belajar"]
         I12["#12 LessonPlayer"]
         I13["#13 UI 4 tipe soal"]
-        I14["#14 PeriksaJawaban"]
+        I14["#14 AnswerChecker"]
         I15["#15 Terjemahan"]
-        I16["#16 MateriCompletion"]
+        I16["#16 LessonCompletion"]
         I17["#17 Konten U1-2"]
         I18["#18 Retro S2"]
     end
@@ -884,7 +885,7 @@ gantt
     #10 Review & retro S1                  :milestone, m1, 2026-11-06, 0d
     section Siklus 2 Alur belajar
     #11-#13 Peta, LessonPlayer, 4 soal     :s2a, 2026-11-07, 14d
-    #14 #16 PeriksaJawaban, Completion     :s2b, 2026-11-07, 12d
+    #14 #16 AnswerChecker, Completion     :s2b, 2026-11-07, 12d
     #15 Terjemahan bertingkat              :s2c, 2026-11-14, 6d
     #17 Konten Unit 1-2                    :s2d, 2026-11-07, 14d
     #18 Review & retro S2                  :milestone, m2, 2026-11-20, 0d

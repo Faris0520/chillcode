@@ -6,12 +6,12 @@
 
 | Atribut | Nilai |
 |---|---|
-| Versi dokumen | 1.2 (skema PRD: Executive Summary → Risks & Roadmap) |
-| Tanggal | 1 November 2026 |
+| Versi dokumen | 1.3 (skema PRD: Executive Summary → Risks & Roadmap) |
+| Tanggal | 2 November 2026 |
 | Mata kuliah | Rekayasa Perangkat Lunak (INF153 / MK36), Program Studi Informatika, Universitas Jambi; format acuan GEMASTIK XIX 2026 |
 | Tim | Kelompok 7: Novindra Augustiar (F1E324002), M. Faris Daffarindra (F1E324003), Diky Bintang Pamungkas (F1E324025) |
 | Peran | Anggota 1 (A1): backend & domain logic · Anggota 2 (A2): frontend pengguna · Anggota 3 (A3): admin, konten, QA & evaluasi |
-| Status | Baseline proposal UTS; proposal PDF adalah sumber utama bila ada perbedaan |
+| Status | Baseline produk dari proposal UTS. Untuk detail teknis (stack, nama tabel/kolom, route, payload soal, service), **issue GitHub #2-#34 dan `docs/BSD.md` adalah acuan**; PRD ini diselaraskan dengan keduanya |
 | Anggaran biaya | Tidak ditetapkan di baseline (`TBD`). Kendala yang tercatat: 240 *person-hour* dan hosting VPS |
 
 Dokumen ini memakai skema PRD lima bagian. Artefak UTS poin a–f pada `PANDUAN.md` tetap utuh dan dipetakan di bawah. Angka pada tujuan dan evaluasi adalah **target yang direncanakan, bukan hasil yang sudah dicapai**. Klaim dampak belum dianggap terbukti sampai uji pengguna dilakukan.
@@ -246,7 +246,7 @@ Sebagai pengguna, saya ingin melihat peta unit dan pelajaran beserta status terk
 - Pelajaran pertama Unit 1 berstatus terbuka sejak registrasi (BR-01).
 - Pelajaran lain berstatus terkunci sampai pelajaran sebelumnya lulus.
 - Unit berikutnya terkunci sampai seluruh pelajaran unit sebelumnya lulus.
-- Pelajaran yang sudah punya percobaan `passed = true` tampil lulus.
+- Pelajaran yang sudah punya percobaan `passed = true` (tabel `lesson_attempts`) tampil lulus.
 
 #### US-04 Mengikuti pelajaran (FR-04, UC-04) — Must
 
@@ -257,7 +257,7 @@ Sebagai pengguna, saya ingin membaca materi singkat, contoh kode, dan kumpulan s
 - Hanya pelajaran berstatus terbuka yang dapat dibuka.
 - Satu pelajaran menampilkan konten bahasa Inggris, bantuan bahasa Indonesia sesuai tier unit, contoh kode, dan kumpulan soal.
 - Durasi target konten per pelajaran adalah 5–10 menit. MVP memuat 4 unit × 3 pelajaran = 12 pelajaran, masing-masing sekitar 8 soal.
-- Sistem membuat `PercobaanMateri` saat pelajaran dimulai.
+- Sistem membuat `LessonAttempt` saat pelajaran dimulai.
 
 #### US-05 Menjawab soal (FR-05, UC-05) — Must
 
@@ -280,7 +280,7 @@ Sebagai pengguna, saya ingin melihat bantuan bahasa Indonesia sesuai tingkat uni
 - Unit 1 (tier Penuh): teks Inggris dan terjemahan Indonesia tampil bersamaan.
 - Unit 2–3 (tier Sebagian): teks Inggris tampil; terjemahan muncul hanya setelah tombol "Lihat terjemahan".
 - Unit 4 (tier Minimal): teks Inggris tampil; bantuan yang dapat dibuka terbatas pada arti istilah kunci.
-- Setiap pembukaan manual tercatat pada jawaban (`translation_revealed`).
+- Setiap pembukaan manual tercatat pada percobaan (`lesson_attempts.translation_open_count`, issue #15; tabel `translation_logs` masih usulan).
 
 #### US-07 Menyelesaikan pelajaran (FR-07, FR-08, FR-11, FR-12, UC-04) — Must
 
@@ -293,7 +293,7 @@ Sebagai pengguna, saya ingin sistem menghitung kelulusan, memberi XP, membuka pe
 - Level = ⌊total XP ÷ 100⌋ + 1 (BR-05).
 - Bila lulus, pelajaran berikutnya terbuka dan istilah yang terhubung ke pelajaran masuk ke kamus pribadi pada kotak Leitner 1 (BR-01, BR-09).
 - Bila tidak lulus, sistem menampilkan ringkasan dan opsi mengulang; konten berikutnya tetap terkunci.
-- Satu kelulusan pada hari kalender WIB dapat memenuhi target harian (BR-06, BR-07).
+- Setiap pelajaran lulus pada hari kalender WIB dihitung untuk target harian (BR-06, BR-07); percobaan tidak lulus tidak dihitung.
 
 #### US-08 Mencari dan menyimpan istilah (FR-09, UC-07) — Should
 
@@ -303,8 +303,8 @@ Sebagai pengguna, saya ingin mencari kamus global dan menyimpan istilah secara m
 
 - Kamus global MVP memuat ±40 istilah.
 - Pencarian mengembalikan istilah yang cocok dengan kueri.
-- Menyimpan istilah manual membuat `UserIstilah` dengan `source = manual` bila pasangan pengguna–istilah belum ada.
-- Pasangan (`user_id`, `istilah_id`) unik.
+- Menyimpan istilah manual membuat `UserTerm` dengan `source = manual` bila pasangan pengguna–istilah belum ada.
+- Pasangan (`user_id`, `term_id`) unik.
 
 #### US-09 Review istilah (FR-10, UC-08) — Must
 
@@ -312,12 +312,12 @@ Sebagai pengguna, saya ingin mengulang istilah yang jatuh tempo agar istilah yan
 
 **Acceptance Criteria**
 
-- Satu sesi memuat maksimal 10 istilah dengan `next_review_at` ≤ hari ini, diurutkan dari kotak terendah (BR-10).
-- Bentuk latihan: EN→ID, ID→EN, dan melengkapi kalimat dokumentasi singkat.
+- Satu sesi memuat maksimal 10 istilah yang jatuh tempo (`next_review_at` ≤ tanggal WIB saat ini), diurutkan dari `next_review_at` terlama lalu kotak terendah (BR-10).
+- Bentuk latihan: kartu balik. Kartu depan menampilkan istilah (Inggris); tombol "Tampilkan arti" membalik kartu ke arti, definisi, dan contoh; pengguna menilai diri "Saya tahu" (benar) atau "Belum hafal" (salah). Progres `x/10` tampil di atas.
 - Jawaban benar menaikkan satu kotak; jawaban salah mengembalikan istilah ke kotak 1 dan menjadwalkan ulang besok (BR-09).
 - Jawaban benar pada kotak 5 menandai istilah dikuasai dan mengeluarkannya dari jadwal review.
 - Bila tidak ada istilah jatuh tempo, sistem menampilkan pesan itu dan jadwal review berikutnya.
-- Menyelesaikan satu sesi memberi +10 XP (BR-04) dan dapat memenuhi target harian (BR-06).
+- Menyelesaikan satu sesi memberi +10 XP (BR-04); sesi review tidak dihitung untuk target harian (BR-06).
 
 #### US-10 Melihat progres (FR-11, FR-12, FR-13, FR-14, UC-09) — Must, kecuali lencana Should
 
@@ -326,7 +326,7 @@ Sebagai pengguna, saya ingin melihat pelajaran, penguasaan istilah, XP, level, s
 **Acceptance Criteria**
 
 - Dashboard menampilkan progres pelajaran, persentase istilah dikuasai di kamus pribadi, rasio soal yang dijawab tanpa membuka terjemahan, XP, level, streak, lencana, dan riwayat aktivitas 7 hari (BR-12, FR-14).
-- Target harian tercapai bila pada hari kalender WIB pengguna menyelesaikan ≥ 1 pelajaran lulus atau ≥ 1 sesi review (BR-06).
+- Target harian tercapai bila pada hari kalender WIB jumlah pelajaran lulus ≥ `daily_goal` (default 1); sesi review tidak dihitung (BR-06).
 - Streak bertambah 1 bila target hari ini dan kemarin tercapai; menjadi 1 bila hanya hari ini; tampil 0 bila target kemarin dan hari ini belum tercapai. Tidak ada streak freeze (BR-07). Zona waktu: Asia/Jakarta.
 - Delapan lencana tetap dievaluasi setelah pelajaran lulus dan setelah sesi review, lalu tampil di profil (BR-11). Pemberian lencana adalah prioritas Should (FR-13).
 
@@ -357,7 +357,7 @@ Sebagai admin, saya ingin mengelola istilah, arti bahasa Indonesia, definisi bah
 **Acceptance Criteria**
 
 - Satu istilah punya `term` unik, `meaning_id`, `definition_en`, dan contoh.
-- Admin dapat menautkan istilah ke satu atau lebih pelajaran lewat `materi_istilah`.
+- Admin dapat menautkan istilah ke satu atau lebih pelajaran lewat `lesson_term`.
 - Istilah yang tertaut ditambahkan ke kamus pengguna saat pelajaran terkait lulus (US-07).
 
 #### US-14 Melihat statistik admin (FR-18, UC-13) — Could
@@ -388,12 +388,12 @@ Sebagai pengguna, saya ingin mengubah nama dan password agar data akun tetap ses
 | BR-03 XP pelajaran | Kelulusan pertama: +20 XP, +2 XP per jawaban benar, +10 XP bonus jika akurasi 100%. Pengulangan pelajaran yang sudah lulus: +5 XP. Pelajaran tidak lulus: 0 XP. |
 | BR-04 XP review | Menyelesaikan satu sesi review: +10 XP. |
 | BR-05 Level | Level = ⌊total XP ÷ 100⌋ + 1. |
-| BR-06 Target harian | Tercapai jika dalam hari kalender WIB pengguna menyelesaikan ≥ 1 pelajaran (lulus) **atau** ≥ 1 sesi review. |
+| BR-06 Target harian | Tercapai jika dalam hari kalender WIB jumlah pelajaran **lulus** ≥ `users.daily_goal` (default 1, dapat diubah 1-5 di profil). Sesi review tidak dihitung untuk target harian (tetap +10 XP). *Catatan: proposal PDF menghitung juga satu sesi review; keputusan tim saat ini hanya pelajaran lulus.* |
 | BR-07 Streak | Saat target harian pertama kali tercapai pada suatu hari: bila target juga tercapai kemarin, streak +1; bila tidak, streak = 1. Streak tampil 0 bila target kemarin dan hari ini belum tercapai. Tidak ada streak freeze. |
 | BR-08 Terjemahan | Unit 1 = tier **Penuh** (EN + terjemahan ID tampil bersamaan). Unit 2–3 = tier **Sebagian** (EN saja; tombol "Lihat terjemahan"). Unit 4 = tier **Minimal** (EN saja; arti istilah kunci dapat dibuka). Setiap pembukaan manual dicatat. |
 | BR-09 Leitner | Lima kotak dengan interval 1, 2, 4, 7, 14 hari. Istilah baru masuk kotak 1 dan jatuh tempo besok. Benar: naik satu kotak; salah: kembali ke kotak 1. Benar di kotak 5 = **dikuasai** (keluar dari jadwal review). |
-| BR-10 Sesi review | Maksimal 10 istilah jatuh tempo per sesi, diurutkan dari kotak terendah. Bentuk latihan: EN→ID/ID→EN dan melengkapi kalimat dokumentasi singkat. |
-| BR-11 Lencana | Delapan lencana tetap, dievaluasi setelah pelajaran lulus dan setelah sesi review: (1) *Hello World*: pelajaran pertama lulus; (2) *Perfect Run*: satu pelajaran akurasi 100%; (3) *On Fire*: streak 3 hari; (4) *Week Warrior*: streak 7 hari; (5) *Unit Clear*: satu unit selesai; (6) *Pythonista*: semua unit selesai; (7) *Word Collector*: 10 istilah dikuasai; (8) *XP 500*: total XP ≥ 500. (Syarat tiap lencana adalah rincian PRD; proposal hanya menyebut nama.) |
+| BR-10 Sesi review | Maksimal 10 istilah jatuh tempo per sesi, diurutkan dari `next_review_at` terlama lalu kotak terendah. Bentuk latihan: kartu balik dengan penilaian diri "Saya tahu"/"Belum hafal" (issue #21). |
+| BR-11 Lencana | Delapan lencana tetap, dievaluasi setelah pelajaran lulus dan setelah sesi review: (1) *Hello World*: pelajaran pertama lulus; (2) *Perfect Run*: satu pelajaran akurasi 100%; (3) *On Fire*: streak 3 hari; (4) *Week Warrior*: streak 7 hari; (5) *Unit Clear*: satu unit selesai; (6) *Pythonista*: semua unit selesai; (7) *Word Collector*: minimal 20 istilah di kamus pribadi; (8) *XP 500*: total XP ≥ 500. (Syarat tiap lencana mengikuti issue #24; proposal hanya menyebut nama.) |
 | BR-12 Indikator penguasaan bahasa | Dashboard menampilkan persentase istilah dikuasai di kamus pribadi dan rasio soal yang dijawab tanpa membuka terjemahan. |
 
 ### User Flows
@@ -462,13 +462,13 @@ Alur: pengguna memilih pelajaran terbuka; sistem menampilkan materi dan soal ses
 ```mermaid
 flowchart TD
     S([Mulai]) --> A[Pengguna memilih pelajaran terbuka di peta belajar]
-    A --> B[Sistem membuat PercobaanMateri dan menampilkan materi sesuai tier terjemahan unit]
+    A --> B[Sistem membuat LessonAttempt dan menampilkan materi sesuai tier terjemahan unit]
     B --> C[Sistem menampilkan soal berikutnya]
     C --> D{Pengguna membuka terjemahan?}
     D -- Ya --> E[Sistem menampilkan terjemahan dan mencatat pembukaan]
     D -- Tidak --> F[Pengguna mengirim jawaban]
     E --> F
-    F --> G[PeriksaJawaban menilai jawaban]
+    F --> G[AnswerChecker menilai jawaban]
     G --> H{Benar?}
     H -- Ya --> I[Tampilkan umpan balik benar]
     H -- Tidak --> J[Tampilkan penjelasan dan masukkan soal ke antrean ulang]
@@ -529,48 +529,51 @@ flowchart TD
 
 #### SD-01 Menjawab soal dan menyelesaikan pelajaran (UC-04, UC-05)
 
-Menggambarkan interaksi Pengguna, MateriPlayer, PeriksaJawaban, MateriCompletionService, service XP/Leitner/streak/lencana, dan MySQL. Diagram meringkas urutan utama; cabang dan aturan bisnis dijelaskan di BR-01 sampai BR-12.
+Menggambarkan interaksi Pengguna, halaman `Lessons/Show` (LessonPlayer), AnswerChecker, LessonCompletionService, service XP/Leitner/streak/lencana, dan MySQL. Diagram meringkas urutan utama; cabang dan aturan bisnis dijelaskan di BR-01 sampai BR-12.
 
 ```mermaid
 sequenceDiagram
     actor P as Pengguna
-    participant MP as MateriPlayer (Livewire)
-    participant PJ as PeriksaJawaban
-    participant MCS as MateriCompletionService
+    participant UI as Lessons/Show.tsx (React + Inertia)
+    participant PC as LessonAttemptController
+    participant PJ as AnswerChecker
+    participant MCS as LessonCompletionService
     participant XP as XpService
-    participant LS as LeitnerService
     participant SS as StreakService
+    participant LS as LeitnerService
     participant BS as BadgeService
     participant DB as MySQL
 
-    P->>MP: buka /materi/{materi}
-    MP->>DB: buat PercobaanMateri, ambil Materi + Pertanyaan
-    MP-->>P: materi + soal pertama (sesuai tier terjemahan)
+    P->>UI: buka /lessons/{lesson} (lessons.show)
+    UI->>PC: POST lessons.start
+    PC->>DB: insert lesson_attempts
+    PC-->>UI: attempt_id + questions (tanpa answer_key)
     loop setiap soal
         opt buka terjemahan
-            P->>MP: revealTranslation(pertanyaanId)
-            MP-->>P: teks terjemahan
+            UI->>PC: POST attempts.translation
+            PC->>DB: increment translation_open_count
         end
-        P->>MP: submitAnswer(pertanyaanId, jawaban)
-        MP->>PJ: check(pertanyaan, jawaban)
-        PJ-->>MP: isCorrect
-        MP->>DB: simpan PercobaanJawaban (is_correct, translation_revealed)
-        MP-->>P: umpan balik + penjelasan
+        P->>UI: jawab
+        UI->>PC: POST attempts.answer {question_id, answer}
+        PC->>PJ: check(question, answer)
+        PJ-->>PC: CheckResult
+        PC->>DB: insert answer_attempts (is_correct, is_retry)
+        PC-->>UI: is_correct, explanation, correct_answer, retry
     end
-    MP->>MCS: complete(percobaan)
-    MCS->>DB: hitung akurasi, set passed
-    alt lulus (akurasi >= 70%)
-        MCS->>XP: awardForMateri(user, percobaan)
-        XP->>DB: update xp_total, level
-        MCS->>LS: addIstilahFromMateri(user, materi)
-        LS->>DB: insert UserIstilah (kotak 1)
-        MCS->>SS: recordActivity(user, hari ini)
-        SS->>DB: upsert AktivitasHarian, update streak
-        MCS->>BS: evaluate(user)
-        BS->>DB: insert UserBadge baru
+    UI->>PC: POST attempts.complete
+    PC->>MCS: complete(attempt)
+    MCS->>DB: update lesson_attempts (accuracy, passed)
+    MCS->>XP: forLessonCompletion()
+    alt passed (accuracy >= 70%)
+        MCS->>SS: recordActivity(user, 'lesson')
+        SS->>DB: upsert daily_activities, update streak
+        MCS->>LS: add(user, term, 'lesson')
+        LS->>DB: insert user_terms (box = 1, next_review_at = besok)
     end
-    MCS-->>MP: hasil penyelesaian
-    MP-->>P: ringkasan (lulus/tidak, XP, streak, lencana)
+    MCS->>BS: evaluate(user)
+    BS->>DB: insert user_badges baru
+    MCS-->>PC: CompletionResult
+    PC-->>UI: ringkasan (lulus/tidak, XP, streak, lencana, materi berikutnya)
 ```
 
 #### SD-02 Review istilah (UC-08)
@@ -578,28 +581,32 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor P as Pengguna
-    participant RS as ReviewSession (Livewire)
+    participant UI as Review/Index.tsx (React + Inertia)
+    participant RC as ReviewController
     participant LS as LeitnerService
     participant XP as XpService
     participant SS as StreakService
     participant BS as BadgeService
     participant DB as MySQL
 
-    P->>RS: buka /review
-    RS->>LS: dueIstilah(user, limit 10)
-    LS->>DB: query UserIstilah next_review_at <= hari ini
-    LS-->>RS: daftar istilah
-    loop setiap istilah
-        RS-->>P: soal istilah
-        P->>RS: answer(userIstilahId, pilihan)
-        RS->>LS: recordAnswer(userIstilah, isCorrect)
-        LS->>DB: update box, next_review_at, mastered_at
+    P->>UI: buka /review (review)
+    UI->>RC: POST review.start
+    RC->>LS: due(user) (maks 10)
+    LS->>DB: query user_terms mastered = false, next_review_at <= tanggal WIB
+    RC->>DB: insert review_sessions
+    RC-->>UI: daftar kartu
+    loop setiap kartu
+        UI-->>P: kartu depan (istilah)
+        P->>UI: Tampilkan arti, lalu "Saya tahu" / "Belum hafal"
+        UI->>RC: POST review.answer {user_term_id, is_correct}
+        RC->>LS: recordAnswer(userTerm, is_correct)
+        LS->>DB: update box, next_review_at, mastered
     end
-    RS->>DB: simpan ReviewSession
-    RS->>XP: awardForReview(user)
-    RS->>SS: recordActivity(user, hari ini)
-    RS->>BS: evaluate(user)
-    RS-->>P: ringkasan sesi
+    UI->>RC: POST review.complete
+    RC->>XP: forReview() (+10 XP)
+    RC->>SS: recordActivity(user, 'review') (tidak menghitung target harian)
+    RC->>BS: evaluate(user)
+    RC-->>UI: ringkasan sesi
 ```
 
 #### SD-03 Admin menambah soal (UC-11)
@@ -607,18 +614,18 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor A as Admin
-    participant PR as PertanyaanResource (Filament)
+    participant PR as QuestionResource (Filament)
     participant PO as Policy/Role Middleware
     participant DB as MySQL
 
-    A->>PR: buka form Create Pertanyaan
+    A->>PR: buka form Create Question
     PR->>PO: authorize(admin)
     PO-->>PR: diizinkan
     PR-->>A: form sesuai tipe soal
     A->>PR: submit data soal
     PR->>PR: validasi (prompt, payload, answer)
     alt valid
-        PR->>DB: insert Pertanyaan
+        PR->>DB: insert Question
         PR-->>A: notifikasi berhasil
     else tidak valid
         PR-->>A: pesan kesalahan per field
@@ -681,30 +688,30 @@ Tidak ada metrik kualitas keluaran model, precision, atau benchmark prompt karen
 
 | Lapisan | Teknologi | Peran |
 |---|---|---|
-| Backend dan domain | Laravel (PHP) | Routing, autentikasi, validasi, model data, aturan bisnis. |
-| Antarmuka pengguna | Blade, Livewire 3, Alpine.js, Tailwind CSS | Halaman web, interaksi soal, layout responsif. |
-| Panel admin | Filament | CRUD konten dan statistik ringkas. |
+| Backend dan domain | Laravel 12 (PHP sesuai kebutuhan Laravel 12, minimal 8.2) | Routing, autentikasi, validasi, model data, aturan bisnis. |
+| Antarmuka pengguna | Inertia.js + React (TypeScript `.tsx`), Vite, Tailwind CSS, Ziggy, @dnd-kit | Halaman web, interaksi soal, layout responsif. |
+| Panel admin | Filament 5 (`filament/filament:^5.0`) | CRUD konten dan statistik ringkas. |
 | Database | MySQL | Akun, konten, percobaan, jawaban, istilah, review, aktivitas, XP, lencana. |
-| Deployment | VPS, Nginx, PHP-FPM, HTTPS, backup database | Lingkungan uji dan produksi awal. |
+| Deployment | VPS, Nginx, PHP-FPM, HTTPS, backup database mingguan | Lingkungan uji dan produksi awal. |
 
-Drag-and-drop menyusun kode memakai SortableJS (prototipe di siklus 2, dengan tombol naik/turun sebagai *fallback*).
+Drag-and-drop menyusun kode memakai `@dnd-kit/core` + `@dnd-kit/sortable` (sensor pointer dan touch), dengan tombol naik/turun sebagai *fallback* (issue #13).
 
-Proposal memakai nama domain berbahasa Indonesia. PRD ini mengikutinya.
+Proposal memakai nama domain berbahasa Indonesia. Sejak 2 Nov 2026 seluruh nama tabel, kolom, model, service, controller, parameter route, dan variabel di PRD, BSD, IPD, dan issue memakai bahasa Inggris (konvensi Laravel); teks UI, isi materi, dan prosa dokumen tetap berbahasa Indonesia. Pemetaan nama lama ke baru ada di `RENAME_MAPPING.md`.
 
 | Konsep | Nama di PRD dan kode |
 |---|---|
 | Aktor | Pengunjung (guest), Pengguna (learner), Admin |
-| Pelajaran | `Materi` (tabel `materis`) |
-| Soal | `Pertanyaan` (tabel `pertanyaans`) |
-| Istilah IT | `Istilah` (tabel `istilahs`); relasi ke materi: `materi_istilah` |
-| Istilah milik pengguna | `UserIstilah` (tabel `user_istilahs`) |
-| Percobaan pelajaran | `PercobaanMateri` (tabel `percobaan_materi`) |
-| Jawaban dalam percobaan | `PercobaanJawaban` (tabel `percobaan_jawaban`) |
-| Aktivitas harian | `AktivitasHarian` (tabel `aktivitas_harian`) |
-| Komponen UI | `PetaPembelajaran`, `MateriPlayer`, `Kamus`, `ReviewSession`, `Dashboard`, `Profile` |
-| Service | `PeriksaJawaban`, `MateriCompletionService`, `XpService`, `StreakService`, `LeitnerService`, `BadgeService` |
+| Pelajaran | `Lesson` (tabel `lessons`) |
+| Soal | `Question` (tabel `questions`) |
+| Istilah IT | `Term` (tabel `terms`); relasi ke materi: `lesson_term` |
+| Istilah milik pengguna | `UserTerm` (tabel `user_terms`) |
+| Percobaan pelajaran | `LessonAttempt` (tabel `lesson_attempts`) |
+| Jawaban dalam percobaan | `AnswerAttempt` (tabel `answer_attempts`) |
+| Aktivitas harian | `DailyActivity` (tabel `daily_activities`) |
+| Halaman Inertia (React `.tsx`) | `Learn/Map`, `Lessons/Show` (LessonPlayer), `Dictionary/Index`, `Review/Index`, `Dashboard`, `Profile/Edit` |
+| Service | `AnswerChecker`, `LessonCompletionService`, `XpService`, `StreakService`, `LeitnerService`, `BadgeService`, `ProgressService`, `TranslationService`, `AdminStatisticsService` |
 
-Browser mengakses aplikasi melalui HTTPS dan Nginx. Aplikasi Laravel menyediakan lapisan presentasi (Blade, Livewire, Filament), service layer mengelola aturan domain, Eloquent menangani akses data, dan MySQL menyimpan data persisten. Backup berkala berjalan melalui cron.
+Browser mengakses aplikasi melalui HTTPS dan Nginx. Aplikasi Laravel menyediakan lapisan presentasi (Inertia + React untuk pengguna, Filament untuk admin), service layer mengelola aturan domain, Eloquent menangani akses data, dan MySQL menyimpan data persisten. Backup mingguan berjalan melalui cron.
 
 ```mermaid
 flowchart TB
@@ -714,8 +721,8 @@ flowchart TB
     subgraph VPS
         N[Nginx + HTTPS]
         subgraph Laravel["Aplikasi Laravel (PHP-FPM)"]
-            P["Presentasi: Blade, Livewire, Filament"]
-            S["Service layer: PeriksaJawaban, MateriCompletionService, Xp, Streak, Leitner, Badge"]
+            P["Presentasi: Inertia + React (.tsx), Filament"]
+            S["Service layer: AnswerChecker, LessonCompletionService, Xp, Streak, Leitner, Badge"]
             M["Akses data: Eloquent"]
         end
         DB[(MySQL)]
@@ -729,7 +736,7 @@ flowchart TB
 | Keputusan | Alasan | Trade-off |
 |---|---|---|
 | Layered monolith Laravel | Satu codebase dan deployment; autentikasi dan CSRF terintegrasi; sesuai kapasitas tim tiga orang. | Skala tiap service tidak dipisah. Bila kelak perlu klien native atau API publik, endpoint API harus ditambahkan. |
-| Livewire untuk interaksi | Interaksi soal dapat dibuat tanpa membangun SPA terpisah. | Setiap aksi memerlukan request server; latensi naik bila koneksi buruk. Target: umpan balik jawaban < 1 detik pada kondisi uji yang dicatat. |
+| Inertia.js + React untuk interaksi | Halaman React tanpa membangun API/SPA terpisah; routing, auth, dan validasi tetap di Laravel. Jawaban soal dikirim via `axios` (JSON). | Membutuhkan build Vite dan TypeScript; setiap pemeriksaan jawaban tetap request ke server. Target: umpan balik jawaban < 1 detik pada kondisi uji yang dicatat. |
 | Filament untuk admin | CRUD siap pakai mengurangi jam pengembangan panel. | Penyesuaian UI admin mengikuti batasan framework. |
 | Service class untuk aturan bisnis | Logika dapat diuji terpisah dari komponen UI. | Menambah struktur class. |
 | Tidak ada code runner | Tidak perlu sandbox dan tidak mengeksekusi kode pengguna. | Pengguna tidak menjalankan kode bebas. Setiap soal punya kunci jawaban deterministik. |
@@ -751,18 +758,18 @@ flowchart TB
 ```mermaid
 flowchart LR
     subgraph Presentasi
-        AuthUI[Auth Views]
-        Peta[PetaPembelajaran]
-        MP[MateriPlayer]
-        QC[PertanyaanComponents x4]
-        Kamus[Kamus]
-        Rev[ReviewSession]
-        Dash[Dashboard dan Profile]
+        AuthUI["Auth pages (auth/*)"]
+        Peta["Learn/Map"]
+        MP["Lessons/Show (LessonPlayer)"]
+        QC["components/Question x4 + QuestionRenderer"]
+        Kamus["Dictionary/Index"]
+        Rev["Review/Index"]
+        Dash["Dashboard dan Profile/Edit"]
         Admin[Filament Admin]
     end
     subgraph Domain
-        PJ[PeriksaJawaban]
-        MCS[MateriCompletionService]
+        PJ[AnswerChecker]
+        MCS[LessonCompletionService]
         XPS[XpService]
         STS[StreakService]
         LTS[LeitnerService]
@@ -801,15 +808,15 @@ flowchart LR
 
 #### Model domain
 
-Model inti: `User`, `Unit`, `Materi`, `Pertanyaan`, `PercobaanMateri`, `PercobaanJawaban`, `Istilah`, `UserIstilah`, ditambah `ReviewSession`, `AktivitasHarian`, dan `Badge`. Service dipisahkan dari entitas domain agar logika bisnis terpusat dan tidak tercampur dengan pengelolaan data.
+Model inti (nama kolom final mengikuti issue #4 dan BSD bagian 5): `User`, `Unit`, `Lesson`, `Question`, `LessonAttempt`, `AnswerAttempt`, `Term`, `UserTerm`, ditambah `ReviewSession`, `DailyActivity`, dan `Badge`. Service dipisahkan dari entitas domain agar logika bisnis terpusat dan tidak tercampur dengan pengelolaan data.
 
 Hubungan antarmodel:
 
-- Unit 1:N Materi; Materi 1:N Pertanyaan.
-- User 1:N PercobaanMateri; setiap PercobaanMateri terhubung ke satu Materi.
-- PercobaanMateri 1:N PercobaanJawaban; Pertanyaan 1:N PercobaanJawaban.
-- User 1:N UserIstilah; Istilah 1:N UserIstilah.
-- Materi M:N Istilah (tabel `materi_istilah`); User M:N Badge.
+- Unit 1:N Lesson; Lesson 1:N Question.
+- User 1:N LessonAttempt; setiap LessonAttempt terhubung ke satu Lesson.
+- LessonAttempt 1:N AnswerAttempt; Question 1:N AnswerAttempt.
+- User 1:N UserTerm; Term 1:N UserTerm.
+- Lesson M:N Term (tabel `lesson_term`); User M:N Badge.
 
 ```mermaid
 classDiagram
@@ -818,301 +825,319 @@ classDiagram
         +string name
         +string email
         +string role
-        +int xp_total
+        +int xp
         +int level
         +int current_streak
         +int longest_streak
-        +date last_goal_date
-        +isAdmin() bool
+        +date last_streak_date
+        +int daily_goal
     }
     class Unit {
         +int id
-        +string title_en
-        +string title_id
-        +int sort_order
-        +string translation_tier
+        +string title
+        +int position
+        +string translation_level
     }
-    class Materi {
+    class Lesson {
         +int id
-        +string title_en
-        +string title_id
-        +text content_en
-        +text content_id
+        +string title
+        +text content
+        +text content_translation
         +text code_example
-        +int sort_order
-        +isUnlockedFor(User) bool
+        +int position
     }
-    class Pertanyaan {
+    class Question {
         +int id
         +string type
-        +text prompt_en
-        +text prompt_id
-        +json payload
-        +json answer
-        +text explanation_en
-        +text explanation_id
+        +text question
+        +text question_translation
+        +json options
+        +json answer_key
+        +text explanation
+        +text explanation_translation
     }
-    class Istilah {
+    class Term {
         +int id
         +string term
-        +string meaning_id
-        +text definition_en
+        +string meaning
+        +text definition
         +text example
     }
-    class PercobaanMateri {
-        +int id
-        +int correct_count
+    class LessonAttempt {
+        +int attempt_number
         +int total_questions
+        +int correct_count
         +decimal accuracy
         +bool passed
         +int xp_earned
+        +int translation_open_count
     }
-    class PercobaanJawaban {
-        +json user_answer
+    class AnswerAttempt {
+        +json answer
         +bool is_correct
-        +bool translation_revealed
         +bool is_retry
     }
-    class UserIstilah {
+    class UserTerm {
         +int box
-        +date next_review_at
+        +bool mastered
         +string source
-        +datetime mastered_at
+        +date next_review_at
     }
     class ReviewSession {
-        +int total
-        +int correct
+        +int total_terms
+        +int correct_count
         +int xp_earned
     }
-    class AktivitasHarian {
-        +date activity_date
+    class DailyActivity {
+        +date date
         +int lessons_passed
         +int reviews_completed
-        +bool goal_met
+        +int xp_earned
+        +bool goal_reached
     }
     class Badge {
         +string code
         +string name
-        +string rule_type
-        +int threshold
+        +string description
     }
 
-    class PeriksaJawaban {
-        +check(Pertanyaan, mixed jawaban) bool
+    class AnswerChecker {
+        +check(Question, array answer) CheckResult
     }
-    class MateriCompletionService {
-        +complete(PercobaanMateri) CompletionResult
+    class LessonCompletionService {
+        +complete(LessonAttempt) CompletionResult
     }
     class XpService {
-        +awardForMateri(User, PercobaanMateri) int
-        +awardForReview(User) int
-        +levelFor(int xp) int
+        +forLessonCompletion(LessonAttempt) int
+        +forReview(ReviewSession) int
+        +level(int xp) int
     }
     class StreakService {
-        +recordActivity(User, date) void
-        +currentStreak(User) int
+        +recordActivity(User, string type) DailyActivity
+        +effectiveStreak(User) int
     }
     class LeitnerService {
-        +addIstilahFromMateri(User, Materi) void
-        +saveManual(User, Istilah) void
-        +dueIstilah(User, int limit) Collection
-        +recordAnswer(UserIstilah, bool correct) void
+        +add(User, Term, string source) UserTerm
+        +due(User) Collection
+        +recordAnswer(UserTerm, bool is_correct) UserTerm
     }
     class BadgeService {
         +evaluate(User) Collection
     }
 
-    Unit "1" --> "*" Materi
-    Materi "1" --> "*" Pertanyaan
-    Materi "*" --> "*" Istilah
-    User "1" --> "*" PercobaanMateri
-    PercobaanMateri "*" --> "1" Materi
-    PercobaanMateri "1" --> "*" PercobaanJawaban
-    PercobaanJawaban "*" --> "1" Pertanyaan
-    User "1" --> "*" UserIstilah
-    UserIstilah "*" --> "1" Istilah
+    Unit "1" --> "*" Lesson
+    Lesson "1" --> "*" Question
+    Lesson "*" --> "*" Term
+    User "1" --> "*" LessonAttempt
+    LessonAttempt "*" --> "1" Lesson
+    LessonAttempt "1" --> "*" AnswerAttempt
+    AnswerAttempt "*" --> "1" Question
+    User "1" --> "*" UserTerm
+    UserTerm "*" --> "1" Term
     User "1" --> "*" ReviewSession
-    User "1" --> "*" AktivitasHarian
+    User "1" --> "*" DailyActivity
     User "*" --> "*" Badge
 
-    MateriCompletionService ..> PeriksaJawaban
-    MateriCompletionService ..> XpService
-    MateriCompletionService ..> LeitnerService
-    MateriCompletionService ..> StreakService
-    MateriCompletionService ..> BadgeService
+    LessonCompletionService ..> XpService
+    LessonCompletionService ..> LeitnerService
+    LessonCompletionService ..> StreakService
+    LessonCompletionService ..> BadgeService
 ```
 
 #### ERD
 
 ```mermaid
 erDiagram
+    users ||--o{ lesson_attempts : melakukan
+    users ||--o{ user_terms : menyimpan
+    users ||--o{ review_sessions : menjalani
+    users ||--o{ daily_activities : mencatat
+    users ||--o{ user_badges : memperoleh
+    badges ||--o{ user_badges : diberikan
+    units ||--o{ lessons : memiliki
+    lessons ||--o{ questions : memiliki
+    lessons ||--o{ lesson_term : menautkan
+    terms ||--o{ lesson_term : ditautkan
+    lessons ||--o{ lesson_attempts : dicoba
+    lesson_attempts ||--o{ answer_attempts : berisi
+    questions ||--o{ answer_attempts : dijawab
+    terms ||--o{ user_terms : dipelajari
+    review_sessions ||--o{ review_answers : berisi
+    user_terms ||--o{ review_answers : direview
+    lesson_attempts ||--o{ translation_logs : mencatat
+    questions |o--o{ translation_logs : konteks
+    terms |o--o{ translation_logs : popover
+
     users {
         bigint id PK
         varchar name
         varchar email UK
         varchar password
         enum role "learner|admin"
-        int xp_total
+        int xp
         int level
         int current_streak
         int longest_streak
-        date last_goal_date
-        timestamp created_at
+        date last_streak_date
+        tinyint daily_goal
     }
     units {
         bigint id PK
-        varchar title_en
-        varchar title_id
-        int sort_order
-        enum translation_tier "full|partial|minimal"
+        varchar title
+        text description
+        int position UK
+        enum translation_level "full|partial|minimal"
     }
-    materis {
+    lessons {
         bigint id PK
         bigint unit_id FK
-        varchar title_en
-        varchar title_id
-        text content_en
-        text content_id
+        varchar title
+        longtext content
+        longtext content_translation
         text code_example
-        int sort_order
-        tinyint estimated_minutes
+        int position "UK(unit_id,position)"
     }
-    pertanyaans {
+    questions {
         bigint id PK
-        bigint materi_id FK
-        enum type "multiple_choice|arrange_code|fill_blank|find_bug"
-        text prompt_en
-        text prompt_id
-        json payload
-        json answer
-        text explanation_en
-        text explanation_id
-        int sort_order
+        bigint lesson_id FK
+        enum type
+        text question
+        text question_translation
+        json options
+        json answer_key
+        text explanation
+        text explanation_translation
+        int position
     }
-    istilahs {
-        bigint id PK
-        varchar term UK
-        varchar meaning_id
-        text definition_en
-        text example
-    }
-    materi_istilah {
-        bigint materi_id PK, FK
-        bigint istilah_id PK, FK
-    }
-    percobaan_materi {
+    lesson_attempts {
         bigint id PK
         bigint user_id FK
-        bigint materi_id FK
-        int correct_count
+        bigint lesson_id FK
+        int attempt_number
         int total_questions
+        int correct_count
         decimal accuracy
         boolean passed
         int xp_earned
+        int translation_open_count
         timestamp started_at
         timestamp completed_at
     }
-    percobaan_jawaban {
+    answer_attempts {
         bigint id PK
-        bigint percobaan_materi_id FK
-        bigint pertanyaan_id FK
-        json user_answer
+        bigint lesson_attempt_id FK
+        bigint question_id FK
+        json answer
         boolean is_correct
-        boolean translation_revealed
         boolean is_retry
     }
-    user_istilahs {
+    terms {
+        bigint id PK
+        varchar term UK
+        varchar slug UK
+        varchar meaning
+        text definition
+        text example
+    }
+    lesson_term {
+        bigint lesson_id PK, FK
+        bigint term_id PK, FK
+    }
+    user_terms {
         bigint id PK
         bigint user_id FK
-        bigint istilah_id FK
+        bigint term_id FK
         tinyint box
+        boolean mastered
+        enum source "manual|lesson"
         date next_review_at
-        enum source "materi|manual"
-        timestamp mastered_at
+        datetime last_reviewed_at
+        timestamp mastered_at "usulan"
     }
     review_sessions {
         bigint id PK
         bigint user_id FK
-        int total
-        int correct
+        int total_terms
+        int correct_count
         int xp_earned
+        timestamp started_at
         timestamp completed_at
     }
-    aktivitas_harian {
+    review_answers {
+        bigint id PK
+        bigint review_session_id FK
+        bigint user_term_id FK
+        boolean is_correct
+        tinyint box_before
+        tinyint box_after
+    }
+    daily_activities {
         bigint id PK
         bigint user_id FK
-        date activity_date
+        date date "UK(user_id,date)"
         int lessons_passed
         int reviews_completed
         int xp_earned
-        boolean goal_met
+        boolean goal_reached
     }
     badges {
         bigint id PK
         varchar code UK
         varchar name
         varchar description
-        varchar rule_type
-        int threshold
+        varchar icon
     }
     user_badges {
-        bigint user_id PK, FK
-        bigint badge_id PK, FK
-        timestamp awarded_at
+        bigint id PK
+        bigint user_id FK
+        bigint badge_id FK
+        timestamp earned_at
     }
-
-    units ||--o{ materis : memiliki
-    materis ||--o{ pertanyaans : memiliki
-    materis ||--o{ materi_istilah : menautkan
-    istilahs ||--o{ materi_istilah : ditautkan
-    users ||--o{ percobaan_materi : melakukan
-    materis ||--o{ percobaan_materi : dicoba
-    percobaan_materi ||--o{ percobaan_jawaban : berisi
-    pertanyaans ||--o{ percobaan_jawaban : dijawab
-    users ||--o{ user_istilahs : menyimpan
-    istilahs ||--o{ user_istilahs : disimpan
-    users ||--o{ review_sessions : menjalani
-    users ||--o{ aktivitas_harian : mencatat
-    users ||--o{ user_badges : memperoleh
-    badges ||--o{ user_badges : diberikan
+    translation_logs {
+        bigint id PK
+        bigint lesson_attempt_id FK
+        bigint question_id FK
+        bigint term_id FK
+        enum context
+        timestamp created_at
+    }
 ```
 
 Keputusan data utama:
 
-- **Indeks unik:** (`user_id`, `istilah_id`) pada `user_istilahs`; (`user_id`, `activity_date`) pada `aktivitas_harian`; `email` pada `users`; `code` pada `badges`.
-- **Status lulus** pelajaran diturunkan dari `percobaan_materi` dengan `passed = true`, sehingga tabel progres terpisah tidak diperlukan pada MVP.
-- **Payload soal per tipe:**
-  - `multiple_choice`: `payload.options[]`, `answer.index`
-  - `arrange_code`: `payload.blocks[]` (diacak saat tampil), `answer.order[]`
-  - `fill_blank`: `payload.code_with_blanks`, `answer.blanks[]`
-  - `find_bug`: `payload.code_lines[]`, `answer.line_index`
-- `user_istilahs` menyimpan kotak Leitner, jadwal review, sumber penambahan istilah, dan waktu istilah dikuasai.
+- **Indeks unik:** (`user_id`, `term_id`) pada `user_terms`; (`user_id`, `date`) pada `daily_activities`; `email` pada `users`; `code` pada `badges`.
+- **Status lulus** pelajaran diturunkan dari `lesson_attempts` dengan `passed = true`, sehingga tabel progres terpisah tidak diperlukan pada MVP.
+- **Payload soal per tipe** (kolom `questions.options` dan `questions.answer_key`, JSON; rincian di BSD bagian 6):
+  - `multiple_choice`: `options` = daftar pilihan; kunci/jawaban `{"index": n}` (0-based)
+  - `arrange_code`: `options` = baris kode (diacak saat tampil); kunci/jawaban `{"position": [...]}`
+  - `fill_blank`: `question` memuat penanda `___`, `options` = `null`; kunci `{"answer": [[variants...], ...]}` (satu array variasi per blank); jawaban `{"answer": ["..."]}`
+  - `find_bug`: `options` = baris kode bernomor; kunci/jawaban `{"line": n}` (1-based)
+- `user_terms` menyimpan kotak Leitner (`box`), jadwal review (`next_review_at`, istilah baru jatuh tempo besok), sumber penambahan (`source`: `lesson`/`manual`), dan status `mastered`.
 
 #### Rute web
 
-MVP berupa monolith web, sehingga rancangan memakai route web dan aksi Livewire, bukan REST API publik.
+MVP berupa monolith web. Halaman dirender dengan Inertia (`Inertia::render`), sedangkan aksi soal dan review memakai endpoint JSON internal (`axios`), bukan REST API publik. Daftar lengkap beserta kontrak ada di BSD bagian 9.
 
-| Method | Route | Komponen/tujuan | Akses | Requirement |
-|---|---|---|---|---|
-| GET | `/` | Landing page | Publik | - |
-| GET/POST | `/register` | Registrasi | Pengunjung | FR-01 |
-| GET/POST | `/login` | Login | Pengunjung | FR-02 |
-| POST | `/logout` | Logout | Pengguna login | FR-02 |
-| GET | `/belajar` | `PetaPembelajaran` | Pengguna | FR-03 |
-| GET | `/materi/{materi}` | `MateriPlayer` (materi dan soal) | Pengguna; pelajaran harus terbuka | FR-04–FR-08 |
-| GET | `/kamus` | `Kamus` | Pengguna | FR-09 |
-| GET | `/review` | `ReviewSession` | Pengguna | FR-10 |
-| GET | `/dashboard` | `Dashboard` | Pengguna | FR-14 |
-| GET/PUT | `/profile` | `Profile` | Pengguna | FR-19 (Could) |
-| * | `/admin/*` | Resource Filament | Admin | FR-15–FR-18 |
-
-| Komponen Livewire | Aksi | Efek |
-|---|---|---|
-| `MateriPlayer` | `revealTranslation(pertanyaanId)` | Tampilkan terjemahan, tandai `translation_revealed`. |
-| `MateriPlayer` | `submitAnswer(pertanyaanId, jawaban)` | Nilai jawaban, simpan `PercobaanJawaban`, kembalikan umpan balik. |
-| `MateriPlayer` | `finish()` | Panggil `MateriCompletionService::complete`. |
-| `Kamus` | `search(query)`, `save(istilahId)` | Cari istilah; simpan manual ke `user_istilahs`. |
-| `ReviewSession` | `answer(userIstilahId, pilihan)`, `finish()` | Perbarui kotak Leitner; beri XP dan streak. |
+| Method | Route | Nama route | Halaman/tujuan | Akses | Requirement |
+|---|---|---|---|---|---|
+| GET | `/` | - | Landing page | Publik | - |
+| GET/POST | `/register` | `register` | `auth/register` | Pengunjung | FR-01 |
+| GET/POST | `/login` | `login` | `auth/login` | Pengunjung | FR-02 |
+| POST | `/logout` | `logout` | Logout | Pengguna login | FR-02 |
+| GET | `/learn` | `learn` | `Learn/Map` | Pengguna | FR-03 |
+| GET | `/lessons/{lesson}` | `lessons.show` | `Lessons/Show` (materi dan soal) | Pengguna; pelajaran harus terbuka | FR-04–FR-08 |
+| POST | `/lessons/{lesson}/attempts` | `lessons.start` | Mulai percobaan (JSON) | Pengguna | FR-04 |
+| POST | `/attempts/{attempt}/answers` | `attempts.answer` | Periksa jawaban (JSON) | Pemilik percobaan | FR-05 |
+| POST | `/attempts/{attempt}/translation-views` | `attempts.translation` | Catat pembukaan terjemahan | Pemilik percobaan | FR-06 |
+| POST | `/attempts/{attempt}/complete` | `attempts.complete` | Selesaikan percobaan (JSON) | Pemilik percobaan | FR-07, FR-08 |
+| GET | `/dictionary` | `dictionary` | `Dictionary/Index` | Pengguna | FR-09 |
+| POST/DELETE | `/dictionary/{term}` | `dictionary.store` / `dictionary.destroy` | Simpan/hapus istilah manual | Pengguna | FR-09 |
+| GET | `/review` | `review` | `Review/Index` | Pengguna | FR-10 |
+| POST | `/review/sessions`, `/review/sessions/{session}/answers`, `/review/sessions/{session}/complete` | `review.start`, `review.answer`, `review.complete` | Sesi review (JSON) | Pengguna / pemilik sesi | FR-10 |
+| GET | `/dashboard` | `dashboard` | `Dashboard` | Pengguna | FR-14 |
+| GET/PATCH | `/profile` | `profile` / `profile.update` | `Profile/Edit` | Pengguna | FR-19 (Could) |
+| PUT | `/password` | `password.update` | Ubah password | Pengguna | FR-19 |
+| * | `/admin/*` | `filament.admin.*` | Resource Filament | Admin | FR-15–FR-18 |
 
 #### Traceability
 
@@ -1120,27 +1145,27 @@ ID diagram (AD/SD) adalah penamaan internal dan dapat diperinci saat diagram UML
 
 | Requirement | Use case | Activity/Sequence | Entitas/class utama | Tabel data | Komponen utama |
 |---|---|---|---|---|---|
-| FR-01 | UC-01 | Alur autentikasi | User | users | Auth Views |
-| FR-02 | UC-02 | Alur autentikasi | User, Role | users | Auth Views, Role Middleware |
-| FR-03 | UC-03 | AD-01 (awal) | Unit, Materi | units, materis, percobaan_materi | PetaPembelajaran |
-| FR-04 | UC-04 | AD-01, SD-01 | Materi, PercobaanMateri | materis, percobaan_materi | MateriPlayer |
-| FR-05 | UC-05 | AD-01, SD-01 | Pertanyaan, PercobaanJawaban, PeriksaJawaban | pertanyaans, percobaan_jawaban | PertanyaanComponents, PeriksaJawaban |
-| FR-06 | UC-06 | AD-01, SD-01 | Unit, PercobaanJawaban | units, percobaan_jawaban | MateriPlayer |
-| FR-07 | UC-04 | AD-01, SD-01 | MateriCompletionService, PercobaanMateri | percobaan_materi | MateriCompletionService |
-| FR-08 | UC-04 | AD-01, SD-01 | Istilah, UserIstilah, LeitnerService | istilahs, materi_istilah, user_istilahs | LeitnerService |
-| FR-09 | UC-07 | Alur kamus | Istilah, UserIstilah | istilahs, user_istilahs | Kamus |
-| FR-10 | UC-08 | AD-02, SD-02 | UserIstilah, ReviewSession, LeitnerService | user_istilahs, review_sessions | ReviewSession, LeitnerService |
+| FR-01 | UC-01 | Alur autentikasi | User | users | `auth/register` |
+| FR-02 | UC-02 | Alur autentikasi | User, Role | users | `auth/login`, middleware `learner` |
+| FR-03 | UC-03 | AD-01 (awal) | Unit, Lesson | units, lessons, lesson_attempts | `Learn/Map` |
+| FR-04 | UC-04 | AD-01, SD-01 | Lesson, LessonAttempt | lessons, lesson_attempts | `Lessons/Show` |
+| FR-05 | UC-05 | AD-01, SD-01 | Question, AnswerAttempt, AnswerChecker | questions, answer_attempts | `components/Question/*`, AnswerChecker |
+| FR-06 | UC-06 | AD-01, SD-01 | Unit, AnswerAttempt | units, answer_attempts | `Lessons/Show` |
+| FR-07 | UC-04 | AD-01, SD-01 | LessonCompletionService, LessonAttempt | lesson_attempts | LessonCompletionService |
+| FR-08 | UC-04 | AD-01, SD-01 | Term, UserTerm, LeitnerService | terms, lesson_term, user_terms | LeitnerService |
+| FR-09 | UC-07 | Alur kamus | Term, UserTerm | terms, user_terms | `Dictionary/Index` |
+| FR-10 | UC-08 | AD-02, SD-02 | UserTerm, `Review/Index`, LeitnerService | user_terms, review_sessions | `Review/Index`, LeitnerService |
 | FR-11 | UC-04, UC-08 | AD-01/AD-02 | User, XpService | users, review_sessions | XpService |
-| FR-12 | UC-04, UC-08 | AD-01/AD-02 | User, AktivitasHarian, StreakService | users, aktivitas_harian | StreakService |
+| FR-12 | UC-04, UC-08 | AD-01/AD-02 | User, DailyActivity, StreakService | users, daily_activities | StreakService |
 | FR-13 | UC-04, UC-08 | AD-01/AD-02 | Badge, UserBadge, BadgeService | badges, user_badges | BadgeService |
-| FR-14 | UC-09 | - | User, AktivitasHarian, UserIstilah | users, aktivitas_harian, user_istilahs | Dashboard |
-| FR-15 | UC-10 | Aktivitas admin | Unit, Materi | units, materis | Filament Admin |
-| FR-16 | UC-11 | AD-03, SD-03 | Pertanyaan | pertanyaans | Filament Admin, Role Middleware |
-| FR-17 | UC-12 | Aktivitas admin | Istilah | istilahs, materi_istilah | Filament Admin |
-| FR-18 | UC-13 | Statistik admin | PercobaanMateri | percobaan_materi | Filament Admin |
-| FR-19 | UC-09 | Alur profil | User | users | Profile |
+| FR-14 | UC-09 | - | User, DailyActivity, UserTerm | users, daily_activities, user_terms | `Dashboard` |
+| FR-15 | UC-10 | Aktivitas admin | Unit, Lesson | units, lessons | Filament Admin |
+| FR-16 | UC-11 | AD-03, SD-03 | Question | questions | Filament Admin, Role Middleware |
+| FR-17 | UC-12 | Aktivitas admin | Term | terms, lesson_term | Filament Admin |
+| FR-18 | UC-13 | Statistik admin | LessonAttempt | lesson_attempts | Filament Admin |
+| FR-19 | UC-09 | Alur profil | User | users | `Profile/Edit` |
 
-**Alur end-to-end baseline validasi desain:** FR-05 → UC-05 → AD-01 → SD-01 → `Pertanyaan`, `PercobaanJawaban`, `PeriksaJawaban` → tabel `pertanyaans` dan `percobaan_jawaban` → `PertanyaanComponents` dan `PeriksaJawaban` → MySQL.
+**Alur end-to-end baseline validasi desain:** FR-05 → UC-05 → AD-01 → SD-01 → `Question`, `AnswerAttempt`, `AnswerChecker` → tabel `questions` dan `answer_attempts` → `components/Question/*` dan `AnswerChecker` → MySQL.
 
 ### Integration Points
 
@@ -1149,7 +1174,7 @@ ID diagram (AD/SD) adalah penamaan internal dan dapat diperinci saat diagram UML
 | MySQL | Penyimpanan akun, konten, percobaan, jawaban, istilah, review, aktivitas, XP, dan lencana. | Tidak. Database dikelola di VPS. |
 | Autentikasi sesi Laravel | Registrasi, login, logout, CSRF, dan pemisahan role `learner` / `admin`. | Tidak. Bukan OAuth. |
 | Filament `/admin/*` | CRUD unit, pelajaran, soal, istilah, dan statistik Could. | Library di dalam aplikasi, bukan API eksternal. |
-| SortableJS | Menyusun blok kode di klien, dengan tombol naik/turun sebagai fallback. | Library front-end. Lisensi paket aktual wajib diperiksa saat implementasi. |
+| @dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`) | Menyusun blok kode di klien, dengan tombol naik/turun sebagai fallback. | Library front-end open-source (MIT). |
 | Nginx, PHP-FPM, cron backup | HTTPS dan dump database mingguan. | Infrastruktur milik deployment, bukan API produk. |
 
 MVP tidak menggunakan API pihak ketiga. Dependensi utama berupa *library* open-source.
@@ -1225,7 +1250,7 @@ Scrumban menggabungkan papan alur kerja dengan evaluasi berkala. Pekerjaan dikel
 | Siklus | Minggu | Periode | Fokus | Milestone |
 |---|---|---|---|---|
 | 1 | 1–2 | 24 Okt – 6 Nov | Fondasi aplikasi, autentikasi, model data, layout dasar, resource admin awal, mulai konten | Login berfungsi; admin dapat memasukkan unit, pelajaran, dan istilah. |
-| 2 | 3–4 | 7 – 20 Nov | Peta belajar, MateriPlayer, empat tipe soal, PeriksaJawaban, terjemahan, resource soal | Pengguna dapat menuntaskan satu pelajaran dari awal sampai akhir. |
+| 2 | 3–4 | 7 – 20 Nov | Peta belajar, LessonPlayer, empat tipe soal, AnswerChecker, terjemahan, resource soal | Pengguna dapat menuntaskan satu pelajaran dari awal sampai akhir. |
 | 3 | 5–6 | 21 Nov – 4 Des | Kamus, XP, streak, lencana, dashboard, pengujian awal, deployment | Konten inti selesai; **feature freeze akhir minggu 6 (4 Des)**; aplikasi tersedia di VPS. |
 | 4 | 7–8 | 5 – 18 Des | Uji fungsional menyeluruh, uji pengguna 7 hari, analisis hasil, perbaikan bug, dokumentasi | Laporan evaluasi, perbaikan prioritas, dan panduan penggunaan selesai. |
 
@@ -1239,8 +1264,8 @@ gantt
     Migrasi, model, auth        :a2, after a1, 7d
     Layout dan UI dasar         :a3, after a1, 7d
     section Pembelajaran
-    Peta belajar dan MateriPlayer :b1, 2026-11-07, 7d
-    UI 4 tipe soal dan PeriksaJawaban :b2, after b1, 7d
+    Peta belajar dan LessonPlayer :b1, 2026-11-07, 7d
+    UI 4 tipe soal dan AnswerChecker :b2, after b1, 7d
     Terjemahan dan completion   :b3, 2026-11-14, 7d
     section Kamus dan Gamifikasi
     Leitner dan sesi review     :c1, 2026-11-21, 10d
@@ -1257,8 +1282,8 @@ gantt
 
 **Ketergantungan**
 
-- Peta belajar dan MateriPlayer bergantung pada fondasi data, autentikasi, dan layout dasar.
-- Penilaian soal bergantung pada definisi tipe soal dan model Pertanyaan.
+- Peta belajar dan LessonPlayer bergantung pada fondasi data, autentikasi, dan layout dasar.
+- Penilaian soal bergantung pada definisi tipe soal dan model `Question`.
 - Progres pelajaran, XP, streak, dan lencana bergantung pada penyelesaian percobaan pelajaran dan data aktivitas.
 - Review istilah bergantung pada kamus, relasi istilah–pelajaran, dan LeitnerService.
 - Uji pengguna tujuh hari bergantung pada deployment yang stabil paling lambat minggu keenam.
@@ -1281,17 +1306,17 @@ Usulan untuk perubahan platform, pihak ketiga, atau peran baru: code runner, apl
 │   ├── 1.1.2 Review dan retrospektif setiap siklus
 │   └── 1.1.3 Dokumentasi akhir dan panduan penggunaan
 ├── 1.2 Fondasi sistem
-│   ├── 1.2.1 Setup Laravel, Livewire, Tailwind, dan Filament
+│   ├── 1.2.1 Setup Laravel 12, Inertia + React (TypeScript), Tailwind, dan Filament 5
 │   ├── 1.2.2 Migrasi database, model Eloquent, dan seeder
 │   ├── 1.2.3 Autentikasi dan middleware role
 │   └── 1.2.4 Layout dasar dan komponen UI mobile-first
 ├── 1.3 Modul pembelajaran
 │   ├── 1.3.1 Peta belajar dan penguncian pelajaran
-│   ├── 1.3.2 MateriPlayer
+│   ├── 1.3.2 LessonPlayer (`Lessons/Show`)
 │   ├── 1.3.3 Empat komponen UI tipe soal
-│   ├── 1.3.4 PeriksaJawaban dan unit test
+│   ├── 1.3.4 AnswerChecker dan unit test
 │   ├── 1.3.5 Bantuan terjemahan bertingkat dan pencatatan
-│   └── 1.3.6 MateriCompletionService
+│   └── 1.3.6 LessonCompletionService
 ├── 1.4 Modul kamus dan pengulangan berjarak
 │   ├── 1.4.1 Kamus global dan penyimpanan istilah
 │   ├── 1.4.2 LeitnerService
@@ -1329,13 +1354,13 @@ Satuan: *person-hour* (PH).
 | 1.2.2 | Migrasi, model, dan seeder | A1 | 8 | 1.2.1 | Skema database sesuai ERD |
 | 1.2.3 | Autentikasi dan role | A1 | 6 | 1.2.2 | Register/login/logout dan middleware admin |
 | 1.2.4 | Layout dan komponen UI | A2 | 8 | 1.2.1 | Layout mobile-first dan komponen dasar |
-| 1.3.1 | Peta belajar | A2 | 6 | 1.2.2, 1.2.4 | Halaman `/belajar` |
-| 1.3.2 | MateriPlayer | A2 | 10 | 1.3.1 | Alur materi → soal → ringkasan |
-| 1.3.3 | UI empat tipe soal | A2 | 14 | 1.3.2 | Empat komponen soal Livewire |
-| 1.3.4 | PeriksaJawaban | A1 | 8 | 1.2.2 | Penilaian empat tipe soal dan unit test |
+| 1.3.1 | Peta belajar | A2 | 6 | 1.2.2, 1.2.4 | Halaman `/learn` |
+| 1.3.2 | LessonPlayer (`Lessons/Show`) | A2 | 10 | 1.3.1 | Alur materi → soal → ringkasan |
+| 1.3.3 | UI empat tipe soal | A2 | 14 | 1.3.2 | Empat komponen soal React (`.tsx`) |
+| 1.3.4 | AnswerChecker | A1 | 8 | 1.2.2 | Penilaian empat tipe soal dan unit test |
 | 1.3.5 | Bantuan terjemahan | A2 | 5 | 1.3.2 | Tampilan tier dan log pembukaan terjemahan |
-| 1.3.6 | MateriCompletionService | A1 | 6 | 1.3.4 | Akurasi, status lulus, dan unlock pelajaran |
-| 1.4.1 | Kamus global dan penyimpanan istilah | A2 | 6 | 1.2.4 | Halaman `/kamus` |
+| 1.3.6 | LessonCompletionService | A1 | 6 | 1.3.4 | Akurasi, status lulus, dan unlock pelajaran |
+| 1.4.1 | Kamus global dan penyimpanan istilah | A2 | 6 | 1.2.4 | Halaman `/dictionary` |
 | 1.4.2 | LeitnerService | A1 | 8 | 1.2.2 | Penjadwalan kotak dan unit test |
 | 1.4.3 | UI sesi review | A2 | 6 | 1.4.2 | Halaman `/review` |
 | 1.5.1 | XpService dan level | A1 | 4 | 1.3.6 | XP dan level terbarui |
@@ -1365,7 +1390,7 @@ Satuan: *person-hour* (PH).
 | Penguasaan bahasa Inggris teknis (G-02) | Pre-test dan post-test bagian B, 7 soal istilah atau kalimat dokumentasi | Rata-rata post-test naik ≥ 20%; jumlah istilah dikuasai tercatat. |
 | Usability (G-03) | Kuesioner SUS setelah penggunaan tujuh hari | Skor rata-rata SUS ≥ 68. |
 | Fungsionalitas (G-05) | Black-box testing FR-01 sampai FR-19 | Seluruh requirement prioritas Must lulus. |
-| Logika bisnis (NFR-06) | Unit test pada PeriksaJawaban, XP, streak, Leitner, dan lencana | Seluruh test yang direncanakan lulus. |
+| Logika bisnis (NFR-06) | Unit test pada AnswerChecker, XP, streak, Leitner, dan lencana | Seluruh test yang direncanakan lulus. |
 | Responsivitas dan performa (NFR-01, NFR-02) | Uji pada lebar layar 360 px dan pengukuran waktu muat serta umpan balik jawaban | Halaman tanpa scroll horizontal; muat < 3 detik pada 4G; umpan balik < 1 detik, pada kondisi yang dicatat. |
 
 **Prosedur uji pengguna:** rekrut 10–15 peserta sesuai persona → pre-test 15 soal (8 Python + 7 istilah) → peserta memakai ChillCode selama tujuh hari (disarankan satu sesi per hari) → post-test dengan soal setara dan urutan berbeda → kuesioner SUS → analisis perubahan skor dan umpan balik. Bila jumlah sampel atau kepatuhan peserta rendah, keterbatasan itu harus dilaporkan dan tidak boleh disajikan sebagai dampak yang sudah terbukti.
@@ -1375,10 +1400,10 @@ Satuan: *person-hour* (PH).
 | Risiko | Jenis | Dampak | Mitigasi |
 |---|---|---|---|
 | Penulisan ±96 soal lebih lama dari perkiraan | Ketergantungan konten | Konten belum siap saat uji pengguna | Mulai menulis konten pada siklus 1 dan 2; gunakan template per tipe; review silang. |
-| Drag-and-drop menyusun kode bermasalah di ponsel | Ketergantungan SortableJS | Satu tipe soal sulit dipakai pada layar 360 px | Prototipe SortableJS pada siklus 2; sediakan tombol naik/turun sebagai fallback. |
+| Drag-and-drop menyusun kode bermasalah di ponsel | Ketergantungan @dnd-kit (sensor touch) | Satu tipe soal sulit dipakai pada layar 360 px | Prototipe @dnd-kit pada siklus 2; sediakan tombol naik/turun sebagai fallback. |
 | Anggota berhalangan karena ujian atau sakit | Kapasitas | Pekerjaan dan integrasi terlambat | Gunakan buffer 28 PH, code review silang, dan kurangi fitur Could lebih dahulu. |
 | VPS belum siap pada minggu keenam | Ketergantungan infrastruktur | Uji pengguna tujuh hari tertunda | Siapkan infrastruktur sejak siklus pertama dan tentukan alternatif hosting PHP. |
-| Latensi Livewire pada koneksi yang tidak memenuhi kondisi uji | Latensi | Umpan balik jawaban melewati target 1 detik atau halaman melewati target 3 detik | Catat perangkat, browser, dan jenis koneksi pada uji NFR-02. Jangan mengeksekusi kode pengguna di server. |
+| Latensi request jawaban (Inertia/axios) pada koneksi yang tidak memenuhi kondisi uji | Latensi | Umpan balik jawaban melewati target 1 detik atau halaman melewati target 3 detik | Catat perangkat, browser, dan jenis koneksi pada uji NFR-02. Jangan mengeksekusi kode pengguna di server. |
 | Biaya hosting tidak dianggarkan | Biaya | Deployment uji tidak tersedia | Anggaran mata uang tetap `TBD`. Yang terikat jadwal adalah VPS dengan HTTPS paling lambat 4 Desember 2026. |
 | Jumlah peserta uji kurang dari 10 | Evaluasi | G-01 sampai G-03 kurang kuat secara sampel | Rekrut peserta sejak minggu kelima; target 10–15 orang sesuai persona. Laporkan n yang benar-benar selesai. |
 | Latar belakang hanya memiliki bukti sekunder | Validitas masalah | Urgensi masalah dapat dipertanyakan | Lakukan wawancara atau observasi singkat dan dokumentasikan temuan tanpa menggeneralisasi berlebihan. |
@@ -1408,3 +1433,4 @@ Referensi pendukung khusus PRD (tidak tercantum di proposal): Leitner, S. (1972)
 | 1.0 | 17 Okt 2026 | PRD awal hasil sesi grilling. |
 | 1.1 | 19 Okt 2026 | Diselaraskan dengan proposal PDF: identitas tim; penamaan domain berbahasa Indonesia; latar belakang dengan Guo (2018) dan EF EPI 2025 beserta batasannya; rumusan masalah; tujuan G-05; benchmark; jadwal mulai 24 Okt 2026; penerapan Scrumban; risiko materi/terjemahan; NFR; referensi mengikuti proposal. |
 | 1.2 | 1 Nov 2026 | Disusun ulang ke skema PRD lima bagian. Kebutuhan menjadi user story dengan acceptance criteria terukur. Bagian AI dinyatakan tidak berlaku. Non-goals dipetakan sebagai usulan MVP → v1.1 → v2.0. Anggaran biaya yang tidak ada di baseline ditandai `TBD`. Artefak UTS a–f, aturan bisnis, diagram, dan angka target tidak diubah. |
+| 1.3 | 2 Nov 2026 | Diselaraskan dengan issue GitHub dan BSD: stack Laravel 12 + Inertia + React (TypeScript `.tsx`) + @dnd-kit + Filament 5; route `/learn`, `/lessons/{lesson}`, `/dictionary`; nama tabel/kolom (`lesson_attempts`, `answer_attempts`, `xp`, `title`, `box`, `passed`, dst.); payload soal; nama method service; ERD dan class diagram; Word Collector 20 istilah; sesi review kartu balik; target harian dari pelajaran lulus saja; istilah baru jatuh tempo besok; backup mingguan. |
