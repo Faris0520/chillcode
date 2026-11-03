@@ -17,6 +17,13 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('role', ['learner', 'admin'])->default('learner')->index();
+            $table->unsignedInteger('xp')->default(0);
+            $table->unsignedInteger('level')->default(1);
+            $table->unsignedInteger('current_streak')->default(0);
+            $table->unsignedInteger('longest_streak')->default(0);
+            $table->date('last_streak_date')->nullable();
+            $table->unsignedTinyInteger('daily_goal')->default(1);
             $table->rememberToken();
             $table->timestamps();
         });
