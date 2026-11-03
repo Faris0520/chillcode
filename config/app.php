@@ -123,4 +123,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Seeded administrator
+    |--------------------------------------------------------------------------
+    |
+    | AdminSeeder creates one admin from these values. Leave them empty in
+    | the repository; set them in the environment before seeding.
+    |
+    */
+
+    'admin_email' => env('ADMIN_EMAIL'),
+    'admin_password' => env('ADMIN_PASSWORD'),
+
 ];
