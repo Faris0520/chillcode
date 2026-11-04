@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRole;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
@@ -21,6 +24,13 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'xp',
+        'level',
+        'current_streak',
+        'longest_streak',
+        'last_streak_date',
+        'daily_goal',
     ];
 
     /**
@@ -43,6 +53,55 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
+            'xp' => 'integer',
+            'level' => 'integer',
+            'current_streak' => 'integer',
+            'longest_streak' => 'integer',
+            'last_streak_date' => 'date',
+            'daily_goal' => 'integer',
         ];
+    }
+
+    /**
+     * @return HasMany<LessonAttempt, $this>
+     */
+    public function lessonAttempts(): HasMany
+    {
+        return $this->hasMany(LessonAttempt::class);
+    }
+
+    /**
+     * @return HasMany<UserTerm, $this>
+     */
+    public function userTerms(): HasMany
+    {
+        return $this->hasMany(UserTerm::class);
+    }
+
+    /**
+     * @return HasMany<DailyActivity, $this>
+     */
+    public function dailyActivities(): HasMany
+    {
+        return $this->hasMany(DailyActivity::class);
+    }
+
+    /**
+     * @return HasMany<ReviewSession, $this>
+     */
+    public function reviewSessions(): HasMany
+    {
+        return $this->hasMany(ReviewSession::class);
+    }
+
+    /**
+     * @return BelongsToMany<Badge, $this>
+     */
+    public function badges(): BelongsToMany
+    {
+        return $this->belongsToMany(Badge::class, 'user_badges')
+            ->withPivot('earned_at')
+            ->withTimestamps();
     }
 }
