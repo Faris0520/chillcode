@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -27,7 +28,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request): HttpResponse
     {
         $request->authenticate();
 
@@ -36,8 +37,12 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
 
         if ($user !== null && $user->isAdmin()) {
-            return redirect()->intended('/admin');
+            $request->session()->forget('url.intended');
+
+            return Inertia::location(url('/admin'));
         }
+
+        $this->forgetIntendedAdminUrl($request);
 
         return redirect()->intended(route('learn', absolute: false));
     }
@@ -53,5 +58,35 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    /**
+     * Drop a stored login destination that points at the admin panel.
+     */
+    private function forgetIntendedAdminUrl(Request $request): void
+    {
+        $intended = $request->session()->get('url.intended');
+
+        if (is_string($intended) && $this->pathTargetsAdmin($intended)) {
+            $request->session()->forget('url.intended');
+        }
+    }
+
+    /**
+     * Determine whether a URL points at the admin panel.
+     */
+    private function pathTargetsAdmin(string $url): bool
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+        $adminPath = parse_url(url('/admin'), PHP_URL_PATH);
+
+        if (! is_string($path) || ! is_string($adminPath)) {
+            return false;
+        }
+
+        $path = rtrim($path, '/') ?: '/';
+        $adminPath = rtrim($adminPath, '/') ?: '/';
+
+        return $path === $adminPath || str_starts_with($path, $adminPath.'/');
     }
 }

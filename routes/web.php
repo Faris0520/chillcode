@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LessonController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -32,15 +33,16 @@ Route::middleware(['auth', 'learner'])->group(function () {
     })->name('profile');
 });
 
-Route::middleware(['auth'])->prefix('admin')->group(function () {
-    Route::get('/{any?}', function () {
-        if (! auth()->user()->isAdmin()) {
-            abort(403);
-        }
+// Placeholder until the Filament panel is registered at /admin.
+Route::middleware(['auth'])->get('admin', function () {
+    $user = auth()->user();
 
-        return 'Admin Panel';
-    })->where('any', '.*')->name('admin');
-});
+    if (! $user instanceof User || ! $user->canAccessPanel()) {
+        abort(403);
+    }
+
+    return 'Admin Panel';
+})->name('admin');
 
 Route::get('/hello', function () {
     return Inertia::render('hello');
