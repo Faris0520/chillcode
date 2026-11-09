@@ -45,6 +45,7 @@ export default function Register() {
                             autoFocus
                             tabIndex={1}
                             autoComplete="name"
+                            maxLength={100}
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                             disabled={processing}
@@ -77,6 +78,7 @@ export default function Register() {
                             required
                             tabIndex={3}
                             autoComplete="new-password"
+                            minLength={8}
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
                             disabled={processing}
@@ -93,6 +95,7 @@ export default function Register() {
                             required
                             tabIndex={4}
                             autoComplete="new-password"
+                            minLength={8}
                             value={data.password_confirmation}
                             onChange={(e) => setData('password_confirmation', e.target.value)}
                             disabled={processing}

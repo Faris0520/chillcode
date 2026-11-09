@@ -65,6 +65,30 @@ class User extends Authenticatable
     }
 
     /**
+     * Determine whether the user is an administrator.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
+    /**
+     * Determine whether the user is a learner.
+     */
+    public function isLearner(): bool
+    {
+        return $this->role === UserRole::Learner;
+    }
+
+    /**
+     * Determine whether the user can access administrative panels.
+     */
+    public function canAccessPanel(): bool
+    {
+        return $this->isAdmin();
+    }
+
+    /**
      * Unmastered dictionary terms that are due for review.
      *
      * This is shared with the client and is not a users-table column.
