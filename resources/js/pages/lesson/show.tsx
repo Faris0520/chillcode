@@ -9,7 +9,6 @@ import {
     ArrowRight,
     BookOpen,
     Bug,
-    Check,
     CheckCircle2,
     Clock,
     Languages,
@@ -67,6 +66,12 @@ interface LessonShowProps {
     lesson: LessonData;
 }
 
+type LessonAnswer = number | string[];
+
+function answerLines(answer: LessonAnswer | undefined): string[] {
+    return Array.isArray(answer) ? answer : [];
+}
+
 export default function LessonShow({ lesson }: LessonShowProps) {
     // Stage state: 'material' | 'quiz' | 'result'
     const [stage, setStage] = useState<'material' | 'quiz' | 'result'>('material');
@@ -79,10 +84,9 @@ export default function LessonShow({ lesson }: LessonShowProps) {
     // Quiz State
     const [questionQueue, setQuestionQueue] = useState<QuestionItem[]>([]);
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [userAnswers, setUserAnswers] = useState<Record<number, any>>({});
+    const [userAnswers, setUserAnswers] = useState<Record<number, LessonAnswer>>({});
     const [isReviewed, setIsReviewed] = useState(false);
     const [isCurrentCorrect, setIsCurrentCorrect] = useState(false);
-    const [correctCount, setCorrectCount] = useState(0);
     const [firstAttemptCorrect, setFirstAttemptCorrect] = useState(0);
     const [startTime] = useState<string>(new Date().toISOString());
 
@@ -110,7 +114,7 @@ export default function LessonShow({ lesson }: LessonShowProps) {
     // Current Answer state for active question
     const currentAnswer = currentQuestion ? userAnswers[currentQuestion.id] : undefined;
 
-    const setAnswer = (val: any) => {
+    const setAnswer = (val: LessonAnswer) => {
         if (isReviewed || !currentQuestion) return;
         setUserAnswers((prev) => ({ ...prev, [currentQuestion.id]: val }));
     };
@@ -119,10 +123,13 @@ export default function LessonShow({ lesson }: LessonShowProps) {
     useEffect(() => {
         if (stage !== 'quiz' || isReviewed || currentType !== 'multiple_choice' || !currentQuestion?.options) return;
 
+        const questionId = currentQuestion.id;
+        const optionCount = currentQuestion.options.length;
+
         function handleKeyDown(e: KeyboardEvent) {
             const num = parseInt(e.key, 10);
-            if (num >= 1 && num <= (currentQuestion?.options?.length || 0)) {
-                setAnswer(num - 1);
+            if (num >= 1 && num <= optionCount) {
+                setUserAnswers((prev) => ({ ...prev, [questionId]: num - 1 }));
             }
         }
 
@@ -160,12 +167,9 @@ export default function LessonShow({ lesson }: LessonShowProps) {
         setIsCurrentCorrect(correct);
         setIsReviewed(true);
 
-        if (correct) {
-            setCorrectCount((prev) => prev + 1);
-            if (!isRepeatQuestion) {
-                setFirstAttemptCorrect((prev) => prev + 1);
-            }
-        } else {
+        if (correct && !isRepeatQuestion) {
+            setFirstAttemptCorrect((prev) => prev + 1);
+        } else if (!correct) {
             // Re-queue the wrong question to be repeated at the end of the session
             setQuestionQueue((prev) => [...prev, currentQuestion]);
         }
@@ -496,20 +500,19 @@ export default function LessonShow({ lesson }: LessonShowProps) {
                                             # Susun baris kode di sini (ketuk untuk mengembalikan)
                                         </div>
                                         <div className="min-h-[90px] space-y-2">
-                                            {(currentAnswer || []).map((line: string, idx: number) => (
+                                            {answerLines(currentAnswer).map((line: string, idx: number) => (
                                                 <button
                                                     key={idx}
                                                     onClick={() => {
                                                         if (isReviewed) return;
-                                                        // Remove from answer
-                                                        setAnswer((currentAnswer || []).filter((_: any, i: number) => i !== idx));
+                                                        setAnswer(answerLines(currentAnswer).filter((_, index) => index !== idx));
                                                     }}
                                                     className="w-full text-left rounded-xl bg-[#1B2550] border border-[#2C3666] px-3 py-2 text-sm font-mono text-[#E6E9F5] shadow-xs active:scale-[0.98]"
                                                 >
                                                     {line}
                                                 </button>
                                             ))}
-                                            {(currentAnswer || []).length === 0 && (
+                                            {answerLines(currentAnswer).length === 0 && (
                                                 <div className="flex h-16 items-center justify-center rounded-xl border border-dashed border-[#2C3666] text-xs font-mono text-[#9AA3C7]">
                                                     Ketuk balok di bawah untuk menambahkan
                                                 </div>
@@ -524,14 +527,14 @@ export default function LessonShow({ lesson }: LessonShowProps) {
                                         </span>
                                         <div className="flex flex-wrap gap-2">
                                             {currentQuestion.options.map((line, idx) => {
-                                                const isUsed = (currentAnswer || []).includes(line);
+                                                const isUsed = answerLines(currentAnswer).includes(line);
 
                                                 return (
                                                     <button
                                                         key={idx}
                                                         disabled={isUsed || isReviewed}
                                                         onClick={() => {
-                                                            const arr = currentAnswer || [];
+                                                            const arr = answerLines(currentAnswer);
                                                             setAnswer([...arr, line]);
                                                         }}
                                                         className={cn(
@@ -561,10 +564,10 @@ export default function LessonShow({ lesson }: LessonShowProps) {
                                                     <span className="text-xs text-[#9AA3C7]">Kosong {idx + 1}:</span>
                                                     <input
                                                         type="text"
-                                                        value={(currentAnswer || [])[idx] || ''}
+                                                        value={answerLines(currentAnswer)[idx] || ''}
                                                         disabled={isReviewed}
                                                         onChange={(e) => {
-                                                            const arr = [...(currentAnswer || [])];
+                                                            const arr = [...answerLines(currentAnswer)];
                                                             arr[idx] = e.target.value;
                                                             setAnswer(arr);
                                                         }}

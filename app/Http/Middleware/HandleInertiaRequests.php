@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -39,11 +40,8 @@ class HandleInertiaRequests extends Middleware
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
         $user = $request->user();
 
-        if ($user) {
-            $user->review_due = $user->userTerms()
-                ->where('mastered', false)
-                ->whereDate('next_review_at', '<=', now())
-                ->count();
+        if ($user instanceof User) {
+            $user->append('review_due');
         }
 
         return array_merge(parent::share($request), [
