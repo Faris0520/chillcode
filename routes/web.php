@@ -9,7 +9,7 @@ Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'learner'])->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
@@ -30,6 +30,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('profile', function () {
         return Inertia::render('profile');
     })->name('profile');
+});
+
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+    Route::get('/{any?}', function () {
+        if (! auth()->user()->isAdmin()) {
+            abort(403);
+        }
+
+        return 'Admin Panel';
+    })->where('any', '.*')->name('admin');
 });
 
 Route::get('/hello', function () {
