@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -61,6 +62,19 @@ class User extends Authenticatable
             'last_streak_date' => 'date',
             'daily_goal' => 'integer',
         ];
+    }
+
+    /**
+     * Unmastered dictionary terms that are due for review.
+     *
+     * This is shared with the client and is not a users-table column.
+     */
+    protected function reviewDue(): Attribute
+    {
+        return Attribute::get(fn (): int => $this->userTerms()
+            ->where('mastered', false)
+            ->whereDate('next_review_at', '<=', now())
+            ->count());
     }
 
     /**

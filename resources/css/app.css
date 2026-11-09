@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
 @import 'tailwindcss';
 
 @plugin 'tailwindcss-animate';
@@ -8,7 +10,39 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        'Nunito', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono:
+        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-brand: #891BFA;
+    --color-brand-hover: #7C12F0;
+    --color-brand-dark: #6A0FD0;
+    --color-brand-light: #C99BFF;
+    --color-brand-soft: #F3EAFF;
+
+    --color-ink: #111A3A;
+    --color-body: #3F4562;
+    --color-muted: #5B6180;
+
+    --color-line: #E7E5F0;
+    --color-line-strong: #D3D0E0;
+    --color-snow: #F7F5FC;
+
+    --color-forest: #1F7A0A;
+    --color-forest-dark: #17600A;
+    --color-forest-soft: #E9FBD8;
+
+    --color-cherry: #C62828;
+    --color-cherry-dark: #8F1C1C;
+    --color-cherry-soft: #FFF0F0;
+
+    --color-flame: #FF9600;
+    --color-sun: #FFC800;
+    --color-focus: #1D4FB8;
+
+    --color-editor: #111A3A;
+    --color-editor-raised: #1B2550;
+    --color-editor-line: #2C3666;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -28,9 +62,6 @@
 
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
-
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
 
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
@@ -58,44 +89,26 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-    *,
-    ::after,
-    ::before,
-    ::backdrop,
-    ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
-    }
-}
-
 :root {
     --background: hsl(0, 0%, 100%);
-    --foreground: hsl(0, 0%, 3.9%);
+    --foreground: #111A3A;
     --card: hsl(0, 0%, 100%);
-    --card-foreground: hsl(0, 0%, 3.9%);
+    --card-foreground: #111A3A;
     --popover: hsl(0, 0%, 100%);
-    --popover-foreground: hsl(0, 0%, 3.9%);
-    --primary: hsl(0, 0%, 9%);
-    --primary-foreground: hsl(0, 0%, 98%);
-    --secondary: hsl(0, 0%, 96.1%);
-    --secondary-foreground: hsl(0, 0%, 9%);
-    --muted: hsl(0, 0%, 96.1%);
-    --muted-foreground: hsl(0, 0%, 45.1%);
-    --accent: hsl(0, 0%, 96.1%);
-    --accent-foreground: hsl(0, 0%, 9%);
-    --destructive: hsl(0, 84.2%, 60.2%);
-    --destructive-foreground: hsl(0, 0%, 98%);
-    --border: hsl(0, 0%, 92.8%);
-    --input: hsl(0, 0%, 89.8%);
-    --ring: hsl(0, 0%, 3.9%);
+    --popover-foreground: #111A3A;
+    --primary: #891BFA;
+    --primary-foreground: #FFFFFF;
+    --secondary: hsl(240, 4.8%, 95.9%);
+    --secondary-foreground: #111A3A;
+    --muted: hsl(240, 4.8%, 95.9%);
+    --muted-foreground: #5B6180;
+    --accent: #F3EAFF;
+    --accent-foreground: #891BFA;
+    --destructive: #C62828;
+    --destructive-foreground: #FFFFFF;
+    --border: #E7E5F0;
+    --input: #E7E5F0;
+    --ring: #891BFA;
     --chart-1: hsl(12, 76%, 61%);
     --chart-2: hsl(173, 58%, 39%);
     --chart-3: hsl(197, 37%, 24%);
@@ -104,12 +117,12 @@
     --radius: 0.5rem;
     --sidebar-background: hsl(0, 0%, 98%);
     --sidebar-foreground: hsl(240, 5.3%, 30%);
-    --sidebar-primary: hsl(0, 0%, 10%);
-    --sidebar-primary-foreground: hsl(0, 0%, 98%);
-    --sidebar-accent: hsl(0, 0%, 94%);
-    --sidebar-accent-foreground: hsl(0, 0%, 30%);
-    --sidebar-border: hsl(0, 0%, 91%);
-    --sidebar-ring: hsl(217.2, 91.2%, 59.8%);
+    --sidebar-primary: #891BFA;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #F3EAFF;
+    --sidebar-accent-foreground: #891BFA;
+    --sidebar-border: #E7E5F0;
+    --sidebar-ring: #891BFA;
 }
 
 .dark {
@@ -119,8 +132,8 @@
     --card-foreground: hsl(0, 0%, 98%);
     --popover: hsl(0, 0%, 3.9%);
     --popover-foreground: hsl(0, 0%, 98%);
-    --primary: hsl(0, 0%, 98%);
-    --primary-foreground: hsl(0, 0%, 9%);
+    --primary: #C99BFF;
+    --primary-foreground: #111A3A;
     --secondary: hsl(0, 0%, 14.9%);
     --secondary-foreground: hsl(0, 0%, 98%);
     --muted: hsl(0, 0%, 6.9%);
@@ -148,11 +161,21 @@
 }
 
 @layer base {
+    html {
+        font-size: 16px;
+        overflow-x: hidden;
+    }
+
     * {
         @apply border-border;
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-white text-body antialiased;
     }
+}
+
+.font-mono {
+    font-variant-ligatures: none;
+    font-feature-settings: 'calt' 0, 'liga' 0;
 }
