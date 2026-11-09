@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureLearner
@@ -18,7 +19,7 @@ class EnsureLearner
         $user = $request->user();
 
         if ($user !== null && $user->isAdmin()) {
-            return redirect('/admin');
+            return Inertia::location(url('/admin'));
         }
 
         return $next($request);
