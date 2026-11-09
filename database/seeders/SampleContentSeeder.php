@@ -61,6 +61,34 @@ MD,
             );
         }
 
+        // Lesson 2: if and else
+        Lesson::query()->updateOrCreate(
+            [
+                'unit_id' => $unit->id,
+                'position' => 2,
+            ],
+            [
+                'title' => 'if and else',
+                'content' => "# if and else\n\nUse `if` to make decisions in code.",
+                'content_translation' => "# if dan else\n\nGunakan `if` untuk membuat keputusan dalam kode.",
+                'code_example' => "age = 20\nif age >= 18:\n    print('Adult')\n",
+            ],
+        );
+
+        // Lesson 3: Data Types
+        Lesson::query()->updateOrCreate(
+            [
+                'unit_id' => $unit->id,
+                'position' => 3,
+            ],
+            [
+                'title' => 'Data Types',
+                'content' => "# Data Types\n\nIntegers, floats, and strings.",
+                'content_translation' => "# Tipe Data\n\nBilangan bulat, desimal, dan teks.",
+                'code_example' => "x = 10\npi = 3.14\ngreeting = 'Halo'\n",
+            ],
+        );
+
         $term = Term::query()->updateOrCreate(
             ['term' => 'variable'],
             [

@@ -113,7 +113,7 @@
             "ziggy-js": ["./vendor/tightenco/ziggy"]
         },
         "jsx": "react-jsx",
-        "ignoreDeprecations": "6.0"
+        "ignoreDeprecations": "5.0"
     },
     "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx"]
 }

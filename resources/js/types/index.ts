@@ -25,6 +25,11 @@ export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
+    flash?: {
+        success?: string;
+        error?: string;
+        info?: string;
+    };
     [key: string]: unknown;
 }
 
@@ -36,5 +41,11 @@ export interface User {
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+    xp: number;
+    level: number;
+    current_streak: number;
+    longest_streak: number;
+    daily_goal: number;
+    review_due?: number;
+    [key: string]: unknown;
 }
