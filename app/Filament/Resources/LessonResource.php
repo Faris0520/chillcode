@@ -6,6 +6,7 @@ use App\Filament\Resources\LessonResource\Pages\CreateLesson;
 use App\Filament\Resources\LessonResource\Pages\EditLesson;
 use App\Filament\Resources\LessonResource\Pages\ListLessons;
 use App\Filament\Resources\LessonResource\RelationManagers\QuestionsRelationManager;
+use App\Filament\Resources\LessonResource\RelationManagers\TermsRelationManager;
 use App\Models\Lesson;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -111,6 +112,7 @@ class LessonResource extends Resource
     {
         return [
             QuestionsRelationManager::class,
+            TermsRelationManager::class,
         ];
     }
 
