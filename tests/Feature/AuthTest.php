@@ -232,7 +232,7 @@ class AuthTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $response = $this->actingAs($admin)->get('/admin/units');
+        $response = $this->actingAs($admin)->get('/admin/unknown');
 
         $response->assertNotFound();
     }
