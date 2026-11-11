@@ -222,6 +222,80 @@ class TermResourceTest extends TestCase
             ]);
     }
 
+    public function test_term_form_rejects_a_term_whose_generated_slug_is_already_used(): void
+    {
+        $admin = User::factory()->admin()->create();
+        Term::factory()->create([
+            'term' => 'variable',
+            'slug' => 'variable',
+            'meaning' => 'variabel',
+            'definition' => 'A name that stores a value.',
+        ]);
+        $other = Term::factory()->create([
+            'term' => 'loop',
+            'slug' => 'loop',
+            'meaning' => 'perulangan',
+            'definition' => 'Repeats code.',
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(CreateTerm::class)
+            ->fillForm([
+                'term' => 'Variable',
+                'slug' => '',
+                'meaning' => 'Variabel',
+                'definition' => 'A named storage location.',
+            ])
+            ->set('data.slug', '')
+            ->call('create')
+            ->assertHasFormErrors([
+                'term' => 'Slug dari istilah ini sudah dipakai.',
+            ]);
+
+        $this->assertDatabaseMissing('terms', [
+            'term' => 'Variable',
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(EditTerm::class, ['record' => $other->getRouteKey()])
+            ->fillForm([
+                'term' => 'Variable',
+                'meaning' => 'Variabel',
+                'definition' => 'A named storage location.',
+            ])
+            ->set('data.slug', 'loop')
+            ->call('save')
+            ->assertHasFormErrors([
+                'term' => 'Slug dari istilah ini sudah dipakai.',
+            ]);
+
+        $other->refresh();
+
+        $this->assertSame('loop', $other->term);
+        $this->assertSame('loop', $other->slug);
+    }
+
+    public function test_term_form_rejects_a_term_that_does_not_generate_a_slug(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        Livewire::actingAs($admin)
+            ->test(CreateTerm::class)
+            ->fillForm([
+                'term' => '???',
+                'meaning' => 'Tanda tanya',
+                'definition' => 'Punctuation only.',
+            ])
+            ->call('create')
+            ->assertHasFormErrors([
+                'term' => 'Istilah ini tidak menghasilkan slug yang valid.',
+            ]);
+
+        $this->assertDatabaseMissing('terms', [
+            'term' => '???',
+        ]);
+    }
+
     public function test_admin_can_attach_and_detach_terms_via_lesson_terms_relation_manager(): void
     {
         $admin = User::factory()->admin()->create();

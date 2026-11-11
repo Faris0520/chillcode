@@ -7,6 +7,7 @@ use App\Filament\Resources\TermResource\Pages\EditTerm;
 use App\Filament\Resources\TermResource\Pages\ListTerms;
 use App\Models\Term;
 use BackedEnum;
+use Closure;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -41,21 +42,19 @@ class TermResource extends Resource
                     ->maxLength(100)
                     ->unique(ignoreRecord: true)
                     ->live(onBlur: true)
-                    ->afterStateUpdated(static fn (?string $state, Set $set): mixed => $set('slug', Str::slug((string) $state))),
+                    ->afterStateUpdated(static fn (?string $state, Set $set): mixed => $set('slug', Str::slug((string) $state)))
+                    ->rule(static function (?Term $record): Closure {
+                        return static function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                            self::ensureGeneratedSlugIsAvailable((string) $value, $record, $fail);
+                        };
+                    }),
                 TextInput::make('slug')
                     ->label('Slug')
                     ->readOnly()
                     ->maxLength(120)
-                    ->unique(ignoreRecord: true)
                     ->dehydrated()
-                    ->beforeStateDehydrated(static function (TextInput $component, ?string $state, Get $get, ?Term $record): void {
-                        $term = (string) $get('term');
-
-                        if (blank($state) || ($record !== null && $state === $record->slug && $term !== $record->term)) {
-                            $component->state(Str::slug($term));
-                        }
-                    }, shouldUpdateValidatedStateAfter: true)
-                    ->dehydrateStateUsing(static fn (?string $state, Get $get): string => filled($state) ? Str::slug($state) : Str::slug((string) $get('term'))),
+                    ->mutateStateForValidationUsing(static fn (Get $get): string => Str::slug((string) $get('term')))
+                    ->dehydrateStateUsing(static fn (Get $get): string => Str::slug((string) $get('term'))),
                 TextInput::make('meaning')
                     ->label('Arti (Indonesia)')
                     ->required()
@@ -121,5 +120,32 @@ class TermResource extends Resource
             'create' => CreateTerm::route('/create'),
             'edit' => EditTerm::route('/{record}/edit'),
         ];
+    }
+
+    private static function ensureGeneratedSlugIsAvailable(string $term, ?Term $record, Closure $fail): void
+    {
+        if (blank($term)) {
+            return;
+        }
+
+        $slug = Str::slug($term);
+
+        if ($slug === '') {
+            $fail('Istilah ini tidak menghasilkan slug yang valid.');
+
+            return;
+        }
+
+        $query = Term::query()->where('slug', $slug);
+
+        if ($record instanceof Term && $record->exists) {
+            $query->whereKeyNot($record->getKey());
+        }
+
+        $slugIsTaken = $query->exists();
+
+        if ($slugIsTaken) {
+            $fail('Slug dari istilah ini sudah dipakai.');
+        }
     }
 }
