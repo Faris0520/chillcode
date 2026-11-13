@@ -49,3 +49,24 @@ export interface User {
     review_due?: number;
     [key: string]: unknown;
 }
+
+export type LessonStatusValue = 'locked' | 'unlocked' | 'passed';
+
+export interface LearnLesson {
+    id: number;
+    title: string;
+    position: number;
+    status: LessonStatusValue;
+}
+
+export interface LearnUnit {
+    id: number;
+    title: string;
+    description?: string | null;
+    position: number;
+    translation_level?: 'full' | 'partial' | 'minimal';
+    passed_count: number;
+    lesson_count: number;
+    lessons: LearnLesson[];
+}
+

@@ -1,4 +1,4 @@
-<?php
+ <?php
 
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LessonController;
