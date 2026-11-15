@@ -15,37 +15,37 @@ Tujuan: memakai `+ - * / // %` dan perbandingan `== != < >`. `True` dan `False` 
 ```md
 # Operators
 
-An operator is a symbol that works on values. + adds. - subtracts. * multiplies. An expression is the piece of code that uses an operator and gives a value. 2 + 3 is an expression. Its value is 5.
+Numbers are more fun once you can do something with them. An operator is the symbol that does the work. + adds. - subtracts. * multiplies. An expression is the little piece of code that uses an operator and hands you a value. 2 + 3 is an expression. Its value is 5.
 
-/ divides and gives a float. 5 / 2 is 2.5, not 2. // divides and keeps the whole number only. 5 // 2 is 2. The leftover part is dropped. % gives the remainder, the part left over after whole division. 5 % 2 is 1, because 2 goes into 5 twice and 1 is left.
+/ divides and gives a float. 5 / 2 is 2.5, not 2. People expect 2. Python gives you the leftover half as well. // keeps only the whole number. 5 // 2 is 2. The fraction is dropped. % gives the remainder, the piece left after that whole division. 5 % 2 is 1, because 2 fits into 5 twice and 1 is left over.
 
-A comparison compares two values. == asks if they are the same. != asks if they are not the same. < asks if the left value is smaller. > asks if the left value is larger. One = stores a value. Two = signs compare values. Do not swap them.
+A comparison asks a yes-or-no question. == asks if two values are the same. != asks if they are not. < asks if the left one is smaller. > asks if the left one is larger. One = stores a value. Two equal signs compare. Swap them and the line means something else.
 
     print(5 > 2)
 
-The output is True. 5 > 2 is a comparison, and the answer is True. If the comparison is not true, Python shows False. print(2 > 5) shows False.
+The output is True. 5 > 2 is a comparison, and the answer is yes. When the answer is no, Python shows False. print(2 > 5) shows False.
 
-The example prints a sum, a float division, a whole division, a remainder, and one comparison. Read each operator before you start the practice.
+The example prints a sum, a float division, a whole division, a remainder, and one comparison. Say each result before you check the practice.
 ```
 
-Jumlah kata: 203
+Jumlah kata: 227
 
 ## Terjemahan materi (`content_translation`)
 
 ```md
 # Operator
 
-Operator adalah simbol yang bekerja pada nilai. + menjumlahkan. - mengurangi. * mengalikan. Expression adalah potongan kode yang memakai operator dan menghasilkan nilai. 2 + 3 adalah expression. Nilainya 5.
+Angka jadi lebih seru begitu kamu bisa mengerjakannya. Operator adalah simbol yang melakukan kerja itu. + menjumlahkan. - mengurangi. * mengalikan. Expression adalah potongan kecil kode yang memakai operator dan memberimu nilai. 2 + 3 adalah expression. Nilainya 5.
 
-/ membagi dan menghasilkan float. 5 / 2 adalah 2.5, bukan 2. // membagi dan menyisakan bilangan bulat saja. 5 // 2 adalah 2. Bagian pecahan dibuang. % memberi sisa, yaitu bagian yang tersisa setelah pembagian bulat. 5 % 2 adalah 1, karena 2 muat dua kali di dalam 5 dan sisanya 1.
+/ membagi dan menghasilkan float. 5 / 2 adalah 2.5, bukan 2. Orang sering mengira hasilnya 2. Python juga memberikan setengah sisanya. // hanya menyimpan bilangan bulat. 5 // 2 adalah 2. Pecahannya dibuang. % memberi sisa, potongan yang tertinggal setelah pembagian bulat. 5 % 2 adalah 1, karena 2 muat dua kali di dalam 5 dan sisanya 1.
 
-Comparison membandingkan dua nilai. == bertanya apakah keduanya sama. != bertanya apakah keduanya tidak sama. < bertanya apakah nilai kiri lebih kecil. > bertanya apakah nilai kiri lebih besar. Satu tanda = menyimpan nilai. Dua tanda = membandingkan nilai. Jangan ditukar.
+Comparison mengajukan pertanyaan ya atau tidak. == bertanya apakah dua nilai sama. != bertanya apakah tidak sama. < bertanya apakah yang kiri lebih kecil. > bertanya apakah yang kiri lebih besar. Satu tanda = menyimpan nilai. Dua tanda sama dengan membandingkan. Tertukar, artinya berubah.
 
     print(5 > 2)
 
-Output-nya True. 5 > 2 adalah comparison, dan jawabannya True. Bila comparison tidak benar, Python menampilkan False. print(2 > 5) menampilkan False.
+Output-nya True. 5 > 2 adalah comparison, dan jawabannya ya. Bila jawabannya tidak, Python menampilkan False. print(2 > 5) menampilkan False.
 
-Contoh menampilkan jumlah, pembagian float, pembagian bulat, sisa, dan satu comparison. Baca tiap operator sebelum latihan dimulai.
+Contoh menampilkan jumlah, pembagian float, pembagian bulat, sisa, dan satu comparison. Ucapkan tiap hasil sebelum kamu memeriksa latihannya.
 ```
 
 ## Contoh kode (`code_example`)

@@ -15,11 +15,11 @@ Tujuan: menulis `if` dan `else`, menjorokkan badan 4 spasi, dan memakai conditio
 ```md
 # if and else
 
-A condition is a comparison. It is either True or False. True and False are boolean values. A boolean has only those two values.
+Some lines should run only when the news is good. A condition is a comparison, and it is either True or False. Those two words are boolean values. A boolean has no maybe.
 
-if runs a block when the condition is True. else runs a block when the condition is False. Put a colon at the end of the if line and the else line.
+if runs its block when the condition is True. else runs its block when the condition is False. End the if line and the else line with a colon.
 
-The lines that belong to if or else must sit further to the right. That shift is the indent. Use four spaces. The indent shows Python which lines are inside the block.
+The lines inside the block step to the right. That step is the indent. Use four spaces. The indent tells Python, "these lines belong together."
 
     score = 80
     if score >= 70:
@@ -27,25 +27,25 @@ The lines that belong to if or else must sit further to the right. That shift is
     else:
         print("Try again")
 
-score is 80, and 80 >= 70 is True, so the output is Pass. The else block does not run. If score were 60, the condition would be False and the output would be Try again.
+score is 80, and 80 >= 70 is True, so the output is Pass. The else block stays quiet. If score were 60, the condition would be False and you would see Try again.
 
-A line that should be inside the block, but has no indent, is an error. A missing colon is also an error. The program stops before it can print.
+A line that belongs in the block but has no indent is an error. A missing colon is an error too. The program stops before it can cheer or warn you.
 
-The example uses one condition and two branches. Read the indent before you start the practice.
+The example has one condition and two paths. Watch the indent, then try the practice.
 ```
 
-Jumlah kata: 180
+Jumlah kata: 178
 
 ## Terjemahan materi (`content_translation`)
 
 ```md
 # if dan else
 
-Condition adalah comparison. Nilainya True atau False. True dan False adalah nilai boolean. Boolean hanya punya dua nilai itu.
+Ada baris yang sebaiknya jalan hanya kalau kabarnya baik. Condition adalah comparison, dan nilainya True atau False. Dua kata itu adalah nilai boolean. Boolean tidak punya "mungkin".
 
-if menjalankan blok bila condition bernilai True. else menjalankan blok bila condition bernilai False. Tulis titik dua di akhir baris if dan baris else.
+if menjalankan bloknya bila condition bernilai True. else menjalankan bloknya bila condition bernilai False. Akhiri baris if dan baris else dengan titik dua.
 
-Baris yang milik if atau else harus lebih ke kanan. Geseran itu disebut indent. Pakai empat spasi. Indent menunjukkan pada Python baris mana yang berada di dalam blok.
+Baris di dalam blok bergeser ke kanan. Geseran itu adalah indent. Pakai empat spasi. Indent memberi tahu Python, "baris-baris ini satu kelompok."
 
     score = 80
     if score >= 70:
@@ -53,11 +53,11 @@ Baris yang milik if atau else harus lebih ke kanan. Geseran itu disebut indent. 
     else:
         print("Try again")
 
-score adalah 80, dan 80 >= 70 bernilai True, jadi output-nya Pass. Blok else tidak jalan. Bila score 60, condition bernilai False dan output-nya Try again.
+score adalah 80, dan 80 >= 70 bernilai True, jadi output-nya Pass. Blok else diam. Bila score 60, condition bernilai False dan yang muncul adalah Try again.
 
-Baris yang seharusnya di dalam blok, tetapi tidak punya indent, adalah error. Titik dua yang hilang juga error. Program berhenti sebelum bisa menampilkan apa pun.
+Baris yang seharusnya di dalam blok tetapi tidak punya indent adalah error. Titik dua yang hilang juga error. Program berhenti sebelum sempat memberi selamat atau peringatan.
 
-Contoh memakai satu condition dan dua cabang. Baca indent-nya sebelum latihan dimulai.
+Contoh punya satu condition dan dua jalur. Perhatikan indent-nya, lalu coba latihannya.
 ```
 
 ## Contoh kode (`code_example`)

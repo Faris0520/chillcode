@@ -15,47 +15,47 @@ Tujuan: menulis `while` yang berhenti, dan mengubah counter setiap putaran. Jang
 ```md
 # while loops
 
-while repeats a block as long as a condition is True. When the condition becomes False, the loop stops. The line ends with a colon, and the body uses an indent of four spaces.
+for is great when you know the number of trips. while is the loop you use when you know the stopping rule instead. while keeps going as long as a condition is True. When the condition turns False, it stops. End the line with a colon, and indent the body four spaces.
 
-A counter is a variable that tracks how many times the loop has run. You usually start the counter at 0. Inside the loop you increment the counter. Increment means add 1.
+A counter is the variable that remembers how far you have gone. Start the counter at 0. Inside the loop, increment it. Increment means add 1, so the story can move forward.
 
     count = 0
     while count < 3:
         print(count)
         count = count + 1
 
-On the first iteration, count is 0, so 0 is printed, then count becomes 1. The next iteration prints 1. The next prints 2 and then count becomes 3. Now count < 3 is False, so the loop stops. The output is 0, then 1, then 2.
+First iteration: count is 0, so you see 0, then count becomes 1. Next you see 1. Then you see 2, and count becomes 3. count < 3 is now False. The loop stops. Output: 0, then 1, then 2.
 
-If the body never changes count, the condition stays True. The loop would run forever. Do not write a while loop that never changes its counter. Every example in this lesson reaches a False condition.
+If the body never changes count, the condition stays True forever. That loop does not end. Do not write a while that forgets its counter. Every example here reaches a False condition and stops.
 
-The update can sit after the print. If you increment before the print, the first number you see is 1, not 0. Put the lines in the order that matches the output you want.
+Put the update after the print if you want 0 first. Increment before the print, and the first number you see is 1. Order is the whole trick.
 
-The example prints 0, 1, and 2, and then stops. Check that the counter changes on every iteration before you start the practice.
+The example prints 0, 1, and 2, then rests. Make sure the counter changes on every iteration before you practice.
 ```
 
-Jumlah kata: 218
+Jumlah kata: 219
 
 ## Terjemahan materi (`content_translation`)
 
 ```md
 # while
 
-while mengulang sebuah blok selama condition bernilai True. Bila condition menjadi False, loop berhenti. Barisnya diakhiri titik dua, dan badannya memakai indent empat spasi.
+for enak dipakai kalau jumlah putaran sudah kamu tahu. while adalah loop untuk saat kamu tahu aturan berhentinya. while terus jalan selama condition bernilai True. Begitu condition menjadi False, ia berhenti. Akhiri baris dengan titik dua, dan indent badan empat spasi.
 
-Counter adalah variable yang mencatat berapa kali loop sudah berjalan. Counter biasanya mulai dari 0. Di dalam loop, counter di-increment. Increment berarti ditambah 1.
+Counter adalah variable yang mengingat sudah sejauh mana. Mulai counter dari 0. Di dalam loop, increment counter itu. Increment berarti tambah 1, supaya ceritanya maju.
 
     count = 0
     while count < 3:
         print(count)
         count = count + 1
 
-Pada iteration pertama, count adalah 0, jadi 0 ditampilkan, lalu count menjadi 1. Iteration berikutnya menampilkan 1. Berikutnya menampilkan 2, lalu count menjadi 3. Sekarang count < 3 bernilai False, jadi loop berhenti. Output-nya 0, lalu 1, lalu 2.
+Iteration pertama: count adalah 0, jadi kamu melihat 0, lalu count menjadi 1. Berikutnya kamu melihat 1. Lalu 2, dan count menjadi 3. count < 3 sekarang False. Loop berhenti. Output: 0, lalu 1, lalu 2.
 
-Bila badan tidak pernah mengubah count, condition tetap True. Loop akan berjalan terus. Jangan menulis while yang tidak pernah mengubah counter-nya. Setiap contoh di pelajaran ini mencapai condition yang False.
+Bila badan tidak pernah mengubah count, condition tetap True selamanya. Loop itu tidak selesai. Jangan menulis while yang melupakan counter-nya. Setiap contoh di sini mencapai condition False dan berhenti.
 
-Perubahan boleh diletakkan setelah print. Bila increment terjadi sebelum print, angka pertama yang terlihat adalah 1, bukan 0. Letakkan baris sesuai output yang diinginkan.
+Letakkan pembaruan setelah print bila kamu ingin 0 lebih dulu. Increment sebelum print, angka pertama yang terlihat adalah 1. Urutan adalah triknya.
 
-Contoh menampilkan 0, 1, dan 2, lalu berhenti. Pastikan counter berubah pada setiap iteration sebelum latihan dimulai.
+Contoh menampilkan 0, 1, dan 2, lalu berhenti. Pastikan counter berubah pada setiap iteration sebelum latihan.
 ```
 
 ## Contoh kode (`code_example`)

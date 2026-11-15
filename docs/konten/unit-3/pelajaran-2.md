@@ -15,43 +15,43 @@ Tujuan: menulis `for`, memakai `range`, dan menjelaskan bahwa `range(3)` memberi
 ```md
 # for and range
 
-A loop repeats a block of code. One trip through the loop is an iteration. If the block runs three times, there are three iterations.
+Typing the same print three times is dull. A loop repeats a block for you. One trip through the loop is an iteration. Three trips, three iterations. You write the body once.
 
-for uses a name and a sequence. range builds a sequence of integers. range(3) gives 0, then 1, then 2. It does not give 3. The count starts at 0, and it stops before the number in the parentheses.
+for pairs a name with a sequence. range builds that sequence from integers. range(3) hands you 0, then 1, then 2. It stops before 3. The count starts at 0. That surprise catches almost everyone once.
 
     for i in range(3):
         print(i)
 
-The output is three lines: 0, then 1, then 2. i is the name for the current integer. On the first iteration, i is 0. On the next iteration, i is 1.
+Three lines of output: 0, then 1, then 2. i is the name of the integer on this trip. On the first iteration, i is 0. On the next iteration, i is 1.
 
-The print line is indented four spaces. That indent is the body of the loop. A missing colon after range(3) is an error. A body with no indent is also an error.
+The print line sits four spaces to the right. That indent is the body of the loop. Forget the colon after range(3), and Python stops. Leave the body with no indent, and it stops again.
 
-range(n) repeats n times when n is a whole number. range(1) prints only 0. range(0) prints nothing, because the sequence is empty.
+range(n) repeats n times when n is a whole number. range(1) prints only 0. range(0) prints nothing, because the sequence is empty. A quiet loop is still a correct loop.
 
-The example loops three times and prints i on each iteration. Count the lines of output before you start the practice.
+The example runs three times and prints i on each iteration. Count the lines before you practice.
 ```
 
-Jumlah kata: 176
+Jumlah kata: 188
 
 ## Terjemahan materi (`content_translation`)
 
 ```md
 # for dan range
 
-Loop mengulang sebuah blok kode. Satu putaran loop disebut iteration. Bila blok berjalan tiga kali, ada tiga iteration.
+Mengetik print yang sama tiga kali itu membosankan. Loop mengulang sebuah blok untukmu. Satu putaran adalah iteration. Tiga putaran, tiga iteration. Badannya kamu tulis sekali.
 
-for memakai sebuah nama dan sebuah deretan nilai. range membuat deretan integer. range(3) memberi 0, lalu 1, lalu 2. range(3) tidak memberi 3. Hitungan mulai dari 0, dan berhenti sebelum angka di dalam tanda kurung.
+for memasangkan sebuah nama dengan sebuah deretan. range membangun deretan itu dari integer. range(3) memberimu 0, lalu 1, lalu 2. Ia berhenti sebelum 3. Hitungan mulai dari 0. Kejutan ini mengenai hampir semua orang, sekali.
 
     for i in range(3):
         print(i)
 
-Output-nya tiga baris: 0, lalu 1, lalu 2. i adalah nama untuk integer yang sedang dipakai. Pada iteration pertama, i adalah 0. Pada iteration berikutnya, i adalah 1.
+Tiga baris output: 0, lalu 1, lalu 2. i adalah nama integer pada putaran ini. Pada iteration pertama, i adalah 0. Pada iteration berikutnya, i adalah 1.
 
-Baris print menjorok empat spasi. Indent itu adalah badan loop. Titik dua yang hilang setelah range(3) adalah error. Badan tanpa indent juga error.
+Baris print berada empat spasi ke kanan. Indent itu adalah badan loop. Lupa titik dua setelah range(3), Python berhenti. Badan tanpa indent, Python berhenti lagi.
 
-range(n) mengulang n kali bila n bilangan bulat. range(1) hanya menampilkan 0. range(0) tidak menampilkan apa pun, karena deretannya kosong.
+range(n) mengulang n kali bila n bilangan bulat. range(1) hanya menampilkan 0. range(0) tidak menampilkan apa pun, karena deretannya kosong. Loop yang diam tetap loop yang benar.
 
-Contoh mengulang tiga kali dan menampilkan i pada tiap iteration. Hitung baris output sebelum latihan dimulai.
+Contoh berjalan tiga kali dan menampilkan i pada tiap iteration. Hitung barisnya sebelum latihan.
 ```
 
 ## Contoh kode (`code_example`)

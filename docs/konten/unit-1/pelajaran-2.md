@@ -15,55 +15,55 @@ Tujuan: menulis komentar dengan `#`, menjelaskan bahwa komentar tidak dijalankan
 ```md
 # Writing Comments
 
-Code is easier to read when you leave a short note. In Python that note is a comment. A comment starts with a hash symbol: #. Python does not run a comment. It skips the note and moves to the next statement.
+Tomorrow you may forget why a line is there. Leave yourself a note. In Python that note is a comment. A comment starts with a hash symbol: #. Python does not run a comment. It skips the note and moves on to the next statement.
 
-A statement is one instruction that Python runs. In the lines below, the first line is a comment and the second line is a statement.
+A statement is one instruction that Python really runs. In the lines below, the first line is a comment and the second line is a statement.
 
     # This line is only a note
     print("Hello")
 
-Only the statement runs, so the output is Hello. The words after the hash never appear on the screen.
+Only the statement runs, so the output is Hello. The words after the hash stay off the screen. The note is for you, not for the user.
 
-You can put a comment after code on the same line. Python runs the statement and ignores the words after the hash. Use this when the note is about that one line.
+You can tuck a comment after code on the same line. Python runs the statement and ignores everything after the hash.
 
     print("Ready")  # start of the lesson
 
-Comments do not change the output. They help the next reader. Write them in simple English. A useful comment says why a line is there.
+Comments do not change the output. They help the next reader, and that reader is often future you. Write them in simple English. A useful comment says why the line is there.
 
-A comment is not a string. A string uses quotes and can be printed. A comment uses a hash and is never printed. If you forget the hash, Python tries to run the words as code and the program stops with an error.
+A comment is not a string. A string uses quotes and can be printed. A comment uses a hash and is never printed. Forget the hash, and Python tries to run your note as code. The program stops.
 
-Syntax is the set of rules for how code must be written. One syntax rule is simple: only a hash starts a comment. A slash or another symbol does not. Spaces before the hash are allowed.
+Syntax is the set of rules for writing code. One syntax rule is easy to keep: only a hash starts a comment. A slash does not. Spaces before the hash are fine.
 
-The example starts with a comment, prints a greeting and a number, then ends with a short note on the last line. Nothing in the comments is shown as output.
+The example opens with a comment, prints a greeting and a number, then ends with a short note. None of those notes appear as output.
 ```
 
-Jumlah kata: 266
+Jumlah kata: 260
 
 ## Terjemahan materi (`content_translation`)
 
 ```md
 # Menulis Komentar
 
-Kode lebih mudah dibaca bila ada catatan pendek. Di Python, catatan itu disebut comment. Comment diawali simbol hash: #. Python tidak menjalankan comment. Catatan itu dilewati, lalu Python pindah ke statement berikutnya.
+Besok kamu bisa lupa mengapa sebuah baris ada. Tinggalkan catatan untuk dirimu sendiri. Di Python, catatan itu disebut comment. Comment diawali simbol hash: #. Python tidak menjalankan comment. Catatan itu dilewati, lalu Python lanjut ke statement berikutnya.
 
-Statement adalah satu instruksi yang dijalankan Python. Pada baris di bawah, baris pertama adalah comment dan baris kedua adalah statement.
+Statement adalah satu instruksi yang benar-benar dijalankan Python. Pada baris di bawah, baris pertama adalah comment dan baris kedua adalah statement.
 
     # This line is only a note
     print("Hello")
 
-Hanya statement yang jalan, jadi output-nya Hello. Kata-kata setelah hash tidak pernah muncul di layar.
+Hanya statement yang jalan, jadi output-nya Hello. Kata setelah hash tidak muncul di layar. Catatan itu untuk kamu, bukan untuk pengguna.
 
-Comment boleh diletakkan setelah kode pada baris yang sama. Python menjalankan statement dan mengabaikan kata-kata setelah hash. Pakai cara ini bila catatan itu tentang baris tersebut.
+Comment boleh menempel setelah kode pada baris yang sama. Python menjalankan statement dan mengabaikan semua yang ada setelah hash.
 
     print("Ready")  # start of the lesson
 
-Comment tidak mengubah output. Comment membantu pembaca berikutnya. Tulis comment dalam bahasa Inggris yang sederhana. Comment yang berguna menjelaskan mengapa sebuah baris ada.
+Comment tidak mengubah output. Comment menolong pembaca berikutnya, dan pembaca itu sering kali adalah kamu di kemudian hari. Tulis dalam bahasa Inggris yang sederhana. Comment yang berguna menjelaskan mengapa baris itu ada.
 
-Comment bukan string. String memakai tanda kutip dan dapat ditampilkan. Comment memakai hash dan tidak pernah ditampilkan. Bila hash terlupa, Python mencoba menjalankan kata-kata itu sebagai kode dan program berhenti karena error.
+Comment bukan string. String memakai tanda kutip dan bisa ditampilkan. Comment memakai hash dan tidak pernah ditampilkan. Lupa hash, Python mencoba menjalankan catatanmu sebagai kode. Program berhenti.
 
-Syntax adalah aturan penulisan kode. Satu aturan syntax sederhana: hanya hash yang mengawali comment. Garis miring atau simbol lain tidak mengawalinya. Spasi sebelum hash diperbolehkan.
+Syntax adalah aturan menulis kode. Satu aturan syntax yang mudah diingat: hanya hash yang mengawali comment. Garis miring tidak. Spasi sebelum hash tidak masalah.
 
-Contoh diawali comment, menampilkan sapaan dan sebuah angka, lalu diakhiri catatan pendek pada baris terakhir. Tidak ada comment yang muncul sebagai output.
+Contoh dibuka dengan comment, menampilkan sapaan dan sebuah angka, lalu ditutup catatan pendek. Tidak satu pun catatan itu muncul sebagai output.
 ```
 
 ## Contoh kode (`code_example`)

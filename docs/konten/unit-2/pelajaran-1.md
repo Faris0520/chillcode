@@ -15,9 +15,9 @@ Tujuan: membedakan integer dan float, menulis keduanya, dan memakai keduanya di 
 ```md
 # Integers and Floats
 
-An integer is a whole number. It has no decimal point. 10, 0, and -3 are integers. A float is a number with a decimal point. 9.5, 0.5, and 3.14 are floats. The word type means the kind of value. The type of 10 is integer. The type of 9.5 is float.
+Scores are whole. Prices often are not. Python keeps those two kinds of number apart, and you will too. An integer is a whole number, with no decimal point. 10, 0, and -3 are each an integer. A float is a number with a decimal point. 9.5, 0.5, and 3.14 are floats. The word type means the kind of value. The type of 10 is integer. The type of 9.5 is float.
 
-You can store each type in a variable and show it with print.
+Store each type in a variable and show it with print. It feels like labeling two jars.
 
     score = 10
     price = 9.5
@@ -26,25 +26,25 @@ You can store each type in a variable and show it with print.
 
 The first line of output is 10. The second line is 9.5.
 
-You can add an integer and a float. 10 + 0.5 gives 10.5. The result is a float, because one number has a decimal point.
+You can add an integer and a float. 10 + 0.5 gives 10.5. The result is a float, because one of the numbers has a decimal point.
 
-A float uses a dot, not a comma. 3.14 is a float. A second dot is an error. 9.5 is valid. 9.5.0 is not valid, and the program stops.
+A float uses a dot, not a comma. 3.14 is a float. A second dot is a stumble. 9.5 is valid. 9.5.0 is not, and the program stops.
 
-A minus sign before a number makes it negative. -3 is an integer. -1.5 is a float. The sign does not change the type.
+A minus sign in front makes a number negative. -3 is an integer. -1.5 is a float. The sign changes the direction, not the type.
 
-Read the example from top to bottom. It stores a whole score and a decimal price, prints both, then prints their sum. Think about the type of each printed line before you start the practice.
+The example stores a whole score and a decimal price, prints both, then prints their sum. Guess the type of each line before you practice.
 ```
 
-Jumlah kata: 198
+Jumlah kata: 214
 
 ## Terjemahan materi (`content_translation`)
 
 ```md
 # Bilangan Bulat dan Desimal
 
-Integer adalah bilangan bulat. Integer tidak punya titik desimal. 10, 0, dan -3 adalah integer. Float adalah bilangan dengan titik desimal. 9.5, 0.5, dan 3.14 adalah float. Kata type berarti jenis nilai. Type dari 10 adalah integer. Type dari 9.5 adalah float.
+Skor biasanya bulat. Harga sering tidak. Python memisahkan dua jenis angka itu, dan kamu juga akan bisa. Integer adalah bilangan bulat, tanpa titik desimal. 10, 0, dan -3 masing-masing integer. Float adalah angka dengan titik desimal. 9.5, 0.5, dan 3.14 adalah float. Kata type berarti jenis nilai. Type dari 10 adalah integer. Type dari 9.5 adalah float.
 
-Setiap type bisa disimpan di variable dan ditampilkan dengan print.
+Simpan tiap type di variable dan tampilkan dengan print. Rasanya seperti memberi label pada dua toples.
 
     score = 10
     price = 9.5
@@ -53,13 +53,13 @@ Setiap type bisa disimpan di variable dan ditampilkan dengan print.
 
 Baris output pertama adalah 10. Baris kedua adalah 9.5.
 
-Integer dan float bisa dijumlahkan. 10 + 0.5 menghasilkan 10.5. Hasilnya float, karena salah satu angka punya titik desimal.
+Integer dan float bisa dijumlahkan. 10 + 0.5 menghasilkan 10.5. Hasilnya float, karena salah satu angka membawa titik desimal.
 
-Float memakai titik, bukan koma. 3.14 adalah float. Titik kedua adalah error. 9.5 valid. 9.5.0 tidak valid, dan program berhenti.
+Float memakai titik, bukan koma. 3.14 adalah float. Titik kedua membuat program tersandung. 9.5 valid. 9.5.0 tidak, dan program berhenti.
 
-Tanda minus di depan angka membuatnya negatif. -3 adalah integer. -1.5 adalah float. Tanda itu tidak mengubah type.
+Tanda minus di depan membuat angka menjadi negatif. -3 adalah integer. -1.5 adalah float. Tanda itu mengubah arah, bukan type.
 
-Baca contoh dari atas ke bawah. Contoh menyimpan score bulat dan price desimal, menampilkan keduanya, lalu menampilkan jumlahnya. Pikirkan type tiap baris yang tampil sebelum latihan dimulai.
+Contoh menyimpan score bulat dan price desimal, menampilkan keduanya, lalu menampilkan jumlahnya. Tebak type tiap baris sebelum latihan.
 ```
 
 ## Contoh kode (`code_example`)

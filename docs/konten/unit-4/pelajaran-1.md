@@ -15,27 +15,27 @@ Tujuan: menulis `def`, memanggil function, dan menjorokkan badan function. Istil
 ```md
 # Defining a Function
 
-You already know one function: print. You can also define your own. define means write the function with def. The name comes next, then parentheses, then a colon.
+print has been doing the talking. Now you get to name your own action. You define a function with def. define means "here is a new action." The name comes next, then parentheses, then a colon.
 
     def greet():
         print("Hello, ChillCode")
 
-The indented line is the body. The body is the work the function does. It sits four spaces to the right, the same indent you used for if and for.
+The indented line is the body. The body is the work. It sits four spaces to the right, the same indent you used for if and for.
 
-Writing def does not run the body. You call the function to run it. A call is the name plus parentheses.
+Writing def does not run the body yet. You call the function when you want the work to happen. A call is the name plus parentheses.
 
     greet()
 
-That call runs the body, so the output is Hello, ChillCode. A second call runs the body again.
+That call runs the body, so you see Hello, ChillCode. Call it again and the same body runs again.
 
-Define the function before you call it. If the call comes first, Python does not know the name yet and the program stops.
+Define the function before you call it. A call that arrives first meets a name Python does not know, and the program stops.
 
-The name after def must match the name in the call. greet and Greet are different names. Capital letters matter here, just as they do for a variable.
+The name after def must match the call. greet and Greet are strangers. Capital letters matter, just as they did for a variable.
 
-The example defines greet and calls it twice. Each call prints one line. Read the indent of the body before you start the practice.
+The example defines greet and calls it twice. Each call prints one line. Check the indent of the body, then practice.
 ```
 
-Jumlah kata: 177
+Jumlah kata: 180
 
 ## Terjemahan
 

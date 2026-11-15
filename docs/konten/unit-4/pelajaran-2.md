@@ -15,27 +15,27 @@ Tujuan: menambah parameter, mengirim argument, dan mengembalikan nilai dengan `r
 ```md
 # Parameters and return
 
-A function can receive a value. The name inside the parentheses of def is a parameter. It is a variable that exists inside the function.
+A greeting that always says the same thing gets old. Let the function take a value. The name in the parentheses of def is a parameter. It is a variable that lives inside the function.
 
     def add(a, b):
         return a + b
 
-a and b are parameters. When you call add(2, 3), the value 2 and the value 3 are arguments. An argument is the value you pass in a call. The first argument goes to the first parameter. 2 is stored in a. 3 is stored in b.
+a and b are parameters. When you call add(2, 3), the value 2 and the value 3 are arguments. An argument is what you hand over in the call. The first argument fills the first parameter. 2 lands in a. 3 lands in b.
 
-return sends a value back to the caller. return a + b sends 5. The call itself becomes that value, so you can print it.
+return sends a value back. return a + b sends 5. The call becomes that value, so print can show it.
 
     print(add(2, 3))
 
-The output is 5. print(add(10, 1)) shows 11. The same function works with new arguments.
+You see 5. print(add(10, 1)) shows 11. Same function, new arguments, new result. That is the fun part.
 
-A call must pass one argument for each parameter. add(2) is an error when add has two parameters, because b has no argument.
+One argument per parameter. add(2) fails when add expects two, because b is left empty.
 
-return is not the same as print. print shows a value on the screen. return gives a value back so later code can use it. A function can return a number, a string, or another value you already know.
+return is not print. print puts a value on the screen. return hands a value back so the next line can use it. A function can return a number, a string, or any value you already know.
 
-The example defines add with two parameters and prints two calls. Trace each argument into its parameter before you start the practice.
+The example defines add and prints two calls. Follow each argument into its parameter before you practice.
 ```
 
-Jumlah kata: 205
+Jumlah kata: 196
 
 ## Terjemahan
 

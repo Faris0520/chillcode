@@ -15,26 +15,26 @@ Tujuan: membuat list, membaca item dengan index mulai dari 0, dan menambah item 
 ```md
 # Lists
 
-A list stores several values in one variable. You write it with square brackets. A comma separates the items.
+One variable, one value, was enough for a name. A class of names needs a list. A list keeps several values in order. Write it with square brackets, and separate the items with commas.
 
     names = ["Budi", "Ana", "Citra"]
 
-Each item in the list is an element. This list has three elements. The first element is "Budi".
+Each item is an element. This list has three of them. The first element is "Budi".
 
-You read one element with an index. The index is the position, and it starts at 0, not 1. names[0] is "Budi". names[1] is "Ana". names[2] is "Citra". An index past the last element is an error. names[3] does not exist in this list, and the program stops.
+You pick one element with an index. The index is the seat number, and the front seat is 0, not 1. names[0] is "Budi". names[1] is "Ana". names[2] is "Citra". Ask for an index that is not there, and the program stops. names[3] has no seat yet.
 
 append adds one element at the end.
 
     names.append("Dika")
 
-After that call, the list has four elements, and names[3] is "Dika". append is a call on the list. The argument is the new element.
+Now there are four elements, and names[3] is "Dika". append is a call on the list. The argument is the new element.
 
-The brackets of a list are not the parentheses of a function. ["Budi"] is a list with one element. print is still a function call.
+Square brackets are not the parentheses of a function. ["Budi"] is a list with one element. print is still a function call.
 
-The example starts with two names, prints the element at index 0, appends one more name, and prints the new last element. Count from 0 before you start the practice.
+The example starts with two names, prints the element at index 0, appends one more, and prints the new last element. Count from 0, then practice.
 ```
 
-Jumlah kata: 178
+Jumlah kata: 180
 
 ## Terjemahan
 

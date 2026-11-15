@@ -15,57 +15,57 @@ Tujuan: menyimpan nilai dengan `=`, menampilkan variabel, dan memakai identifier
 ```md
 # Using Variables
 
-A variable is a name that stores a value. You create one by writing the name, an equals sign, and the value. You assign the value with =. The equals sign stores the value under that name.
+You do not want to type "Budi" again and again. Give the text a name, then reuse the name. That name is a variable. A variable stores a value. You assign the value with =. The equals sign means "keep this under this name."
 
     name = "Budi"
 
-The variable is name. The value is the string "Budi". The name itself is an identifier. An identifier uses letters, digits, and underscores. It must start with a letter. user_name is a valid identifier. my name is not valid, because it has a space. 2score is not valid, because it starts with a digit. The - sign is not allowed, so user-name is not valid either.
+The variable is name. The value is the string "Budi". The name itself is an identifier. An identifier uses letters, digits, and underscores, and it starts with a letter. user_name is a good identifier. my name is not, because of the space. 2score is not, because it starts with a digit. The - sign is not allowed, so user-name is not valid either.
 
-Capital letters matter. name and Name are two different variables. If you assign a value to name and later write Name, Python does not find it.
+Capital letters matter. name and Name are two different variables. Assign a value to name, then write Name, and Python looks for a box that is not there.
 
-To show a variable, pass the identifier to print without quotes.
+To show a variable, pass the identifier to print with no quotes.
 
     print(name)
 
-This shows Budi, the value stored in name. print("name") shows the word name, because the quotes make a string.
+You see Budi, the value inside name. print("name") shows the word name, because the quotes build a string. The quotes decide what you get.
 
-You can assign a new value to the same variable. A variable holds one value at a time. The new value replaces the old one.
+You can assign a new value to the same variable. A variable holds one value at a time. The new value replaces the old one, like swapping the note in a labeled jar.
 
     score = 10
     score = 12
     print(score)
 
-The program shows 12. Assign a variable before you use it. If you print a name that was never stored, the program stops with an error. The example assigns a name and a score, prints both values, then assigns a new score and prints that value.
+The program shows 12. Assign a variable before you use it. Print a name that was never stored, and the program stops. The example stores a name and a score, prints both values, then stores a new score and prints it.
 ```
 
-Jumlah kata: 241
+Jumlah kata: 256
 
 ## Terjemahan materi (`content_translation`)
 
 ```md
 # Memakai Variabel
 
-Variable adalah nama yang menyimpan value. Variable dibuat dengan menulis nama, tanda sama dengan, dan value. Tanda = dipakai untuk assign, yaitu menyimpan value di bawah nama itu.
+Kamu tidak ingin mengetik "Budi" berkali-kali. Beri teks itu sebuah nama, lalu pakai nama itu lagi. Nama itu adalah variable. Variable menyimpan value. Kamu assign value dengan =. Tanda sama dengan berarti "simpan ini di bawah nama ini."
 
     name = "Budi"
 
-Variable pada contoh itu adalah name. Value-nya adalah string "Budi". Nama itu disebut identifier. Identifier memakai huruf, angka, dan garis bawah, dan harus diawali huruf. user_name valid. my name tidak valid karena berisi spasi. 2score tidak valid karena diawali angka. Tanda hubung tidak boleh, jadi user-name tidak valid.
+Variable-nya name. Value-nya string "Budi". Nama itu sendiri disebut identifier. Identifier memakai huruf, angka, dan garis bawah, dan diawali huruf. user_name adalah identifier yang baik. my name tidak, karena ada spasi. 2score tidak, karena diawali angka. Tanda - tidak boleh, jadi user-name tidak valid.
 
-Identifier membedakan huruf besar dan huruf kecil. name dan Name adalah dua variable yang berbeda. Bila value di-assign ke name, menulis Name tidak menemukan variable itu.
+Huruf besar berpengaruh. name dan Name adalah dua variable yang berbeda. Assign value ke name, lalu tulis Name, dan Python mencari kotak yang tidak ada.
 
-Untuk menampilkan variable, tulis identifier di dalam print tanpa tanda kutip.
+Untuk menampilkan variable, kirim identifier ke print tanpa tanda kutip.
 
     print(name)
 
-Baris itu menampilkan Budi, yaitu value yang tersimpan di name. print("name") menampilkan kata name, karena tanda kutip membuat string.
+Yang muncul adalah Budi, yaitu value di dalam name. print("name") menampilkan kata name, karena tanda kutip membuat string. Tanda kutip yang menentukan hasilnya.
 
-Variable yang sama bisa di-assign lagi. Satu variable menyimpan satu value pada satu waktu. Value yang baru mengganti value yang lama.
+Variable yang sama bisa di-assign dengan value baru. Satu variable menyimpan satu value pada satu waktu. Value baru menggantikan yang lama, seperti mengganti catatan di dalam toples berlabel.
 
     score = 10
     score = 12
     print(score)
 
-Program menampilkan 12. Assign dulu, baru pakai. print pada nama yang belum disimpan membuat program berhenti karena error. Contoh menyimpan name dan score, menampilkan keduanya, lalu menyimpan score yang baru dan menampilkannya lagi.
+Program menampilkan 12. Assign dulu, baru pakai. print pada nama yang belum pernah disimpan membuat program berhenti. Contoh menyimpan name dan score, menampilkan keduanya, lalu menyimpan score baru dan menampilkannya.
 ```
 
 ## Contoh kode (`code_example`)

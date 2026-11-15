@@ -15,59 +15,59 @@ Tujuan: menulis string dengan quote yang berpasangan, dan menggabungkan dua stri
 ```md
 # Working with Strings
 
-A string is text inside quotes. You already used a string with print. This lesson looks at the text itself.
+Names, greetings, and little labels are all text. In Python that text is a string, the same kind you already printed. Now look at the text itself.
 
-Each letter, space, or symbol in a string is a character. The string "Hi" has two characters. The string "Hi!" has three characters, because the mark at the end counts too.
+Each letter, space, or symbol is a character. "Hi" has two of them. "Hi!" has three, because the mark at the end counts as one character too.
 
-A quote marks where the string starts and where it ends. A double quote and a single quote both work. The opening quote and the closing quote must be the same kind. "Hi" is valid. A line that starts with " and ends with ' is an error.
+A quote marks the start of a string and the end of it. Double quotes and single quotes both work. The opening quote and the closing quote must match. "Hi" is valid. A line that opens with " and closes with ' is an error, and Python will not guess what you meant.
 
-You concatenate strings with +. Concatenate means join them into one string.
+You concatenate strings with +. Concatenate means join them into one string, like taping two paper strips together.
 
     first = "Budi"
     print("Hi, " + first)
 
-The output is Hi, Budi. The space after the comma is a character inside the first string. Without that space, the words would sit against each other.
+The output is Hi, Budi. The space after the comma is a character inside the first string. Drop that space and the words bump into each other.
 
 You can concatenate more than two strings.
 
     print(first + " " + "Santoso")
 
-The output is Budi Santoso. The middle string is one space.
+The output is Budi Santoso. The middle string is a single space. Small, and it matters.
 
-+ does not turn a number into text. "Age: " + 10 is an error, because one side is a string and the other side is an integer. To show the digits as text, write them as a string: "Age: " + "10".
++ will not turn a number into text. "Age: " + 10 is an error: one side is a string, the other is an integer. To show the digits as text, write a string: "Age: " + "10".
 
-The example stores a first name and a last name, then concatenates them with a space. Read it before you start the practice.
+The example stores a first name and a last name, then joins them with a space. Picture the output, then practice.
 ```
 
-Jumlah kata: 235
+Jumlah kata: 247
 
 ## Terjemahan materi (`content_translation`)
 
 ```md
 # Bekerja dengan String
 
-String adalah teks di dalam tanda kutip. String sudah dipakai bersama print. Pelajaran ini melihat teksnya sendiri.
+Nama, sapaan, dan label pendek semuanya teks. Di Python, teks itu adalah string, jenis yang sama dengan yang sudah kamu tampilkan lewat print. Sekarang lihat teksnya sendiri.
 
-Setiap huruf, spasi, atau simbol di dalam string adalah character. String "Hi" punya dua character. String "Hi!" punya tiga character, karena tanda di akhir juga dihitung.
+Setiap huruf, spasi, atau simbol adalah character. "Hi" punya dua. "Hi!" punya tiga, karena tanda di akhir juga satu character.
 
-Quote menandai awal dan akhir string. Kutip ganda dan kutip tunggal keduanya boleh. Quote pembuka dan quote penutup harus jenis yang sama. "Hi" valid. Baris yang diawali " dan diakhiri ' adalah error.
+Quote menandai awal string dan akhir string. Kutip ganda dan kutip tunggal keduanya boleh. Quote pembuka dan quote penutup harus sama. "Hi" valid. Baris yang dibuka dengan " dan ditutup dengan ' adalah error, dan Python tidak menebak maksudmu.
 
-String digabung dengan +. Gabungan itu disebut concatenate, yaitu menyatukan string menjadi satu string.
+String digabung dengan +. Itu disebut concatenate: menyatukan string menjadi satu, seperti menempel dua potong kertas.
 
     first = "Budi"
     print("Hi, " + first)
 
-Output-nya Hi, Budi. Spasi setelah koma adalah character di dalam string pertama. Tanpa spasi itu, kata-katanya menempel.
+Output-nya Hi, Budi. Spasi setelah koma adalah character di dalam string pertama. Hilangkan spasi itu, kata-katanya saling menabrak.
 
 Lebih dari dua string bisa di-concatenate.
 
     print(first + " " + "Santoso")
 
-Output-nya Budi Santoso. String di tengah adalah satu spasi.
+Output-nya Budi Santoso. String di tengah hanya satu spasi. Kecil, tetapi penting.
 
-+ tidak mengubah angka menjadi teks. "Age: " + 10 adalah error, karena satu sisi string dan sisi lain integer. Untuk menampilkan angka sebagai teks, tulis sebagai string: "Age: " + "10".
++ tidak mengubah angka menjadi teks. "Age: " + 10 adalah error: satu sisi string, sisi lain integer. Untuk menampilkan angka sebagai teks, tulis string: "Age: " + "10".
 
-Contoh menyimpan nama depan dan nama belakang, lalu meng-concatenate keduanya dengan spasi. Baca contoh itu sebelum latihan dimulai.
+Contoh menyimpan nama depan dan nama belakang, lalu menggabungkannya dengan spasi. Bayangkan output-nya, lalu latihan.
 ```
 
 ## Contoh kode (`code_example`)
