@@ -26,45 +26,41 @@ const translationLabels: Record<NonNullable<LearnUnit['translation_level']>, str
 export default function Map({ units }: LearnMapProps) {
     return (
         <>
-            <Head title="Peta Belajar - ChillCode" />
+            <Head title="Peta Belajar" />
 
             <div className="space-y-4">
                 {units.map((unit) => (
                     <ChillCard key={unit.id} className="space-y-4 p-4 sm:p-5">
                         <div className="space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-xs font-extrabold uppercase tracking-wider text-brand">
-                                    Unit {unit.position}
-                                </span>
+                                <span className="text-brand text-xs font-extrabold tracking-wider uppercase">Unit {unit.position}</span>
                                 {unit.translation_level && (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-brand">
+                                    <span className="bg-brand-soft text-brand inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold">
                                         <Languages className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                         <span>{translationLabels[unit.translation_level]}</span>
                                     </span>
                                 )}
                             </div>
 
-                            <h2 className="text-xl font-black leading-snug text-ink">{unit.title}</h2>
+                            <h2 className="text-ink text-xl leading-snug font-black">{unit.title}</h2>
 
-                            {unit.description && (
-                                <p className="text-sm leading-relaxed text-body">{unit.description}</p>
-                            )}
+                            {unit.description && <p className="text-body text-sm leading-relaxed">{unit.description}</p>}
                         </div>
 
-                        <div className="space-y-1.5">
-                            <div className="flex items-center justify-between text-xs font-extrabold text-muted">
-                                <span>Progres Unit</span>
-                                <span>
-                                    {unit.passed_count}/{unit.lesson_count} lulus
-                                </span>
+                        {unit.lesson_count > 0 && (
+                            <div className="space-y-1.5">
+                                <div className="text-muted flex items-center justify-between text-xs font-extrabold">
+                                    <span>Progres Unit</span>
+                                    <span>
+                                        {unit.passed_count}/{unit.lesson_count} lulus
+                                    </span>
+                                </div>
+                                <ProgressBar value={unit.passed_count} max={unit.lesson_count} />
                             </div>
-                            <ProgressBar value={unit.passed_count} max={unit.lesson_count} />
-                        </div>
+                        )}
 
                         {unit.lessons.length === 0 ? (
-                            <p className="rounded-xl bg-snow px-3 py-3 text-center text-xs font-bold text-muted">
-                                Belum ada materi pada unit ini.
-                            </p>
+                            <p className="bg-snow text-muted rounded-xl px-3 py-3 text-center text-xs font-bold">Belum ada materi pada unit ini.</p>
                         ) : (
                             <ul className="space-y-2.5">
                                 {unit.lessons.map((lesson) => {
@@ -77,12 +73,9 @@ export default function Map({ units }: LearnMapProps) {
                                                 <span
                                                     className={cn(
                                                         'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-sm font-black',
-                                                        isPassed &&
-                                                            'border-forest/30 bg-forest-soft text-forest',
-                                                        lesson.status === 'unlocked' &&
-                                                            'border-brand-light bg-brand-soft text-brand',
-                                                        isLocked &&
-                                                            'border-line-strong bg-line text-muted',
+                                                        isPassed && 'border-forest/30 bg-forest-soft text-forest',
+                                                        lesson.status === 'unlocked' && 'border-brand-light bg-brand-soft text-brand',
+                                                        isLocked && 'border-line-strong bg-line text-muted',
                                                     )}
                                                     aria-hidden="true"
                                                 >
@@ -96,30 +89,18 @@ export default function Map({ units }: LearnMapProps) {
                                                 </span>
 
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted">
+                                                    <p className="text-muted text-[11px] font-extrabold tracking-wider uppercase">
                                                         Pelajaran {lesson.position}
                                                     </p>
-                                                    <p
-                                                        className={cn(
-                                                            'truncate text-sm font-extrabold',
-                                                            isLocked ? 'text-muted' : 'text-ink',
-                                                        )}
-                                                    >
+                                                    <p className={cn('text-sm font-extrabold break-words', isLocked ? 'text-muted' : 'text-ink')}>
                                                         {lesson.title}
                                                     </p>
                                                 </div>
                                             </div>
 
                                             <div className="flex shrink-0 items-center gap-1.5">
-                                                <Pill status={lesson.status}>
-                                                    {statusLabels[lesson.status]}
-                                                </Pill>
-                                                {!isLocked && (
-                                                    <ChevronRight
-                                                        className="h-4 w-4 text-muted"
-                                                        aria-hidden="true"
-                                                    />
-                                                )}
+                                                <Pill status={lesson.status}>{statusLabels[lesson.status]}</Pill>
+                                                {!isLocked && <ChevronRight className="text-muted h-4 w-4" aria-hidden="true" />}
                                             </div>
                                         </>
                                     );
@@ -129,7 +110,7 @@ export default function Map({ units }: LearnMapProps) {
                                             <li key={lesson.id}>
                                                 <div
                                                     aria-disabled="true"
-                                                    className="flex items-center justify-between gap-2 rounded-xl border border-line bg-snow/70 px-3 py-3 opacity-75"
+                                                    className="border-line bg-snow/70 flex items-center justify-between gap-2 rounded-xl border px-3 py-3 opacity-75"
                                                 >
                                                     {itemContent}
                                                 </div>
@@ -144,7 +125,7 @@ export default function Map({ units }: LearnMapProps) {
                                                 className={cn(
                                                     'flex items-center justify-between gap-2 rounded-xl border px-3 py-3 transition-colors',
                                                     isPassed
-                                                        ? 'border-forest/30 bg-white hover:bg-forest-soft/30'
+                                                        ? 'border-forest/30 hover:bg-forest-soft/30 bg-white'
                                                         : 'border-brand-light bg-brand-soft/25 hover:bg-brand-soft/50',
                                                 )}
                                             >

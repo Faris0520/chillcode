@@ -40,7 +40,6 @@ class LearnTest extends TestCase
 
     public function test_learning_map_renders_four_units_and_unlocks_first_lesson_for_new_learner(): void
     {
-        $this->withoutVite();
         $this->seed([UnitSeeder::class, SampleContentSeeder::class]);
 
         $user = User::factory()->learner()->create();
@@ -61,7 +60,6 @@ class LearnTest extends TestCase
 
     public function test_learning_map_reflects_passed_lessons_and_unlocks_next_unit(): void
     {
-        $this->withoutVite();
         $this->seed([UnitSeeder::class, SampleContentSeeder::class]);
 
         $unitTwo = Unit::query()->where('position', 2)->firstOrFail();
