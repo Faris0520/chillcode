@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-type PillStatus = 'locked' | 'open' | 'passed';
+export type PillStatus = 'locked' | 'open' | 'unlocked' | 'passed';
 
 interface PillProps {
     status: PillStatus;
@@ -11,6 +11,7 @@ interface PillProps {
 const statusStyles: Record<PillStatus, string> = {
     locked: 'bg-line text-muted border-line-strong',
     open: 'bg-brand-soft text-brand border-brand-light',
+    unlocked: 'bg-brand-soft text-brand border-brand-light',
     passed: 'bg-forest-soft text-forest border-forest/30',
 };
 
@@ -27,4 +28,3 @@ export function Pill({ status, className, children }: PillProps) {
         </span>
     );
 }
-
