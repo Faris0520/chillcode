@@ -12,7 +12,9 @@ use Illuminate\Support\Collection;
 class ProgressService
 {
     /**
-     * Compute the status of every lesson in global order for the given user.
+     * Compute each lesson status in global order for the given user.
+     *
+     * A passing attempt marks that lesson passed. The following lesson unlocks only while every earlier lesson is passed, so a pass that skips ahead does not open the lesson after it.
      *
      * @return Collection<int, LessonStatus>
      */
@@ -23,6 +25,7 @@ class ProgressService
             ->join('units', 'units.id', '=', 'lessons.unit_id')
             ->orderBy('units.position')
             ->orderBy('lessons.position')
+            ->orderBy('lessons.id')
             ->get();
 
         $passedLessonIds = LessonAttempt::query()
@@ -33,19 +36,24 @@ class ProgressService
 
         /** @var Collection<int, LessonStatus> $statuses */
         $statuses = collect();
-        $previousStatus = null;
+        $previousLessonsPassed = true;
 
-        foreach ($lessons as $index => $lesson) {
-            if ($passedLessonIds->has($lesson->id)) {
+        foreach ($lessons as $lesson) {
+            $hasPassed = $passedLessonIds->has($lesson->id);
+
+            if ($hasPassed) {
                 $status = LessonStatus::Passed;
-            } elseif ($index === 0 || $previousStatus === LessonStatus::Passed) {
+            } elseif ($previousLessonsPassed) {
                 $status = LessonStatus::Unlocked;
             } else {
                 $status = LessonStatus::Locked;
             }
 
+            if (! $hasPassed) {
+                $previousLessonsPassed = false;
+            }
+
             $statuses->put($lesson->id, $status);
-            $previousStatus = $status;
         }
 
         return $statuses;
@@ -86,6 +94,7 @@ class ProgressService
             })
             ->orderBy('units.position')
             ->orderBy('lessons.position')
+            ->orderBy('lessons.id')
             ->first();
     }
 }

@@ -8,6 +8,7 @@ use App\Models\LessonAttempt;
 use App\Models\UserTerm;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,6 +19,8 @@ class LessonController extends Controller
      */
     public function show(Lesson $lesson): Response
     {
+        Gate::authorize('access', $lesson);
+
         $lesson->load([
             'unit',
             'terms',
@@ -62,6 +65,8 @@ class LessonController extends Controller
      */
     public function complete(Request $request, Lesson $lesson): RedirectResponse
     {
+        Gate::authorize('complete', $lesson);
+
         $validated = $request->validate([
             'total_questions' => ['required', 'integer', 'min:1'],
             'correct_count' => ['required', 'integer', 'min:0'],

@@ -122,6 +122,28 @@ class ProgressServiceTest extends TestCase
         $this->assertSame(LessonStatus::Unlocked, $updatedStatuses->get($unitOneLessons[1]->id));
     }
 
+    public function test_passing_a_later_lesson_before_the_previous_one_keeps_the_next_lesson_locked(): void
+    {
+        [$unitOne, $unitTwo] = $this->seedTwoUnitsWithLessons();
+        $user = User::factory()->learner()->create();
+
+        $unitOneLessons = $unitOne->lessons()->orderBy('position')->get();
+        $unitTwoLessons = $unitTwo->lessons()->orderBy('position')->get();
+
+        $this->createAttempt($user, $unitOneLessons[0], passed: true);
+        $this->createAttempt($user, $unitOneLessons[2], passed: true);
+
+        $statuses = $this->progressService->lessonStatus($user);
+
+        $this->assertSame(LessonStatus::Passed, $statuses->get($unitOneLessons[0]->id));
+        $this->assertSame(LessonStatus::Unlocked, $statuses->get($unitOneLessons[1]->id));
+        $this->assertSame(LessonStatus::Passed, $statuses->get($unitOneLessons[2]->id));
+        $this->assertSame(LessonStatus::Locked, $statuses->get($unitTwoLessons[0]->id));
+
+        $this->assertTrue($this->progressService->canAccess($user, $unitOneLessons[2]));
+        $this->assertFalse($this->progressService->canAccess($user, $unitTwoLessons[0]));
+    }
+
     public function test_next_lesson_returns_next_in_unit_or_first_of_next_unit_or_null(): void
     {
         [$unitOne, $unitTwo] = $this->seedTwoUnitsWithLessons();
