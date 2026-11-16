@@ -52,6 +52,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             autoComplete="email"
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
+                            disabled={processing}
                             placeholder="email@example.com"
                         />
                         <InputError message={errors.email} />
@@ -74,6 +75,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             autoComplete="current-password"
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
+                            disabled={processing}
                             placeholder="Password"
                         />
                         <InputError message={errors.password} />
@@ -85,13 +87,14 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             name="remember"
                             tabIndex={3}
                             checked={data.remember}
+                            disabled={processing}
                             onCheckedChange={(checked) => setData('remember', checked === true)}
                         />
                         <Label htmlFor="remember">Remember me</Label>
                     </div>
 
-                    <Button type="submit" className="mt-4 w-full" tabIndex={4} disabled={processing}>
-                        {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                    <Button type="submit" className="relative mt-4 w-full" tabIndex={4} disabled={processing}>
+                        {processing && <LoaderCircle className="absolute left-4 h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
                         Log in
                     </Button>
                 </div>

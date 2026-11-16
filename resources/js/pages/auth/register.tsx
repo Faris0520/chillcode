@@ -104,8 +104,8 @@ export default function Register() {
                         <InputError message={errors.password_confirmation} />
                     </div>
 
-                    <Button type="submit" className="mt-2 w-full" tabIndex={5} disabled={processing}>
-                        {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                    <Button type="submit" className="relative mt-2 w-full" tabIndex={5} disabled={processing}>
+                        {processing && <LoaderCircle className="absolute left-4 h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
                         Create account
                     </Button>
                 </div>
