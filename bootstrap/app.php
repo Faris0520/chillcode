@@ -22,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+
+        // Indentation at the start of an arranged code line is part of the answer.
+        $middleware->trimStrings(except: [
+            'answer.position.*',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

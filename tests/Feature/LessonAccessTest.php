@@ -35,19 +35,17 @@ class LessonAccessTest extends TestCase
 
         $this->actingAs($learner)
             ->get(route('lessons.show', $lessons[1]))
-            ->assertForbidden();
+            ->assertRedirect(route('learn'))
+            ->assertSessionHas('error', 'Materi ini masih terkunci. Selesaikan materi sebelumnya terlebih dahulu.');
     }
 
-    public function test_learner_cannot_complete_a_locked_lesson(): void
+    public function test_learner_cannot_start_a_locked_lesson(): void
     {
         $lessons = $this->lessonsInOrder();
         $learner = User::factory()->learner()->create();
 
         $this->actingAs($learner)
-            ->post(route('lessons.complete', $lessons[1]), [
-                'total_questions' => 4,
-                'correct_count' => 4,
-            ])
+            ->postJson(route('lessons.start', $lessons[1]))
             ->assertForbidden();
 
         $this->assertDatabaseCount('lesson_attempts', 0);
@@ -66,7 +64,7 @@ class LessonAccessTest extends TestCase
             ->get(route('lessons.show', $lessons[0]))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('lesson/show')
+                ->component('Lessons/Show')
                 ->where('lesson.id', $lessons[0]->id));
     }
 

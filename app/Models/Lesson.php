@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TranslationLevel;
 use Database\Factories\LessonFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +35,16 @@ class Lesson extends Model
         return [
             'position' => 'integer',
         ];
+    }
+
+    /**
+     * Full and partial units show translations. Minimal units do not.
+     */
+    public function showsTranslation(): bool
+    {
+        $this->loadMissing('unit');
+
+        return in_array($this->unit?->translation_level, [TranslationLevel::Full, TranslationLevel::Partial], true);
     }
 
     /**

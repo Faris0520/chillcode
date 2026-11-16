@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\AnswerQuestionRequest;
+use App\Http\Resources\QuestionResource;
+use App\Models\Lesson;
+use App\Models\LessonAttempt;
+use App\Models\Question;
+use App\Models\User;
+use App\Services\AnswerChecker;
+use App\Services\LessonCompletionService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+class LessonAttemptController extends Controller
+{
+    public function __construct(
+        private AnswerChecker $checker,
+        private LessonCompletionService $completion,
+    ) {}
+
+    /**
+     * Start a lesson attempt and return the questions without answer keys.
+     */
+    public function store(Request $request, Lesson $lesson): JsonResponse
+    {
+        Gate::authorize('access', $lesson);
+
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            abort(403);
+        }
+
+        $questions = $lesson->questions()->orderBy('position')->orderBy('id')->get();
+
+        $attempt = Cache::lock('lesson-start:'.$user->id.':'.$lesson->id, 10)->block(5, function () use ($user, $lesson, $questions): LessonAttempt {
+            return DB::transaction(function () use ($user, $lesson, $questions): LessonAttempt {
+                $attemptNumber = LessonAttempt::query()
+                    ->where('user_id', $user->id)
+                    ->where('lesson_id', $lesson->id)
+                    ->lockForUpdate()
+                    ->count() + 1;
+
+                return LessonAttempt::query()->create([
+                    'user_id' => $user->id,
+                    'lesson_id' => $lesson->id,
+                    'attempt_number' => $attemptNumber,
+                    'total_questions' => $questions->count(),
+                    'started_at' => now(),
+                ]);
+            });
+        });
+
+        return response()->json([
+            'attempt_id' => $attempt->id,
+            'questions' => QuestionResource::collectionFor($questions, $lesson->showsTranslation()),
+        ]);
+    }
+
+    /**
+     * Grade one answer. A question can be answered twice: the second time is a retry.
+     */
+    public function answer(AnswerQuestionRequest $request, LessonAttempt $attempt): JsonResponse
+    {
+        $question = Question::query()->findOrFail($request->integer('question_id'));
+        $answer = $request->validated('answer');
+
+        if (! is_array($answer)) {
+            throw ValidationException::withMessages([
+                'answer' => 'Jawaban harus berupa data soal.',
+            ]);
+        }
+
+        /** @var array<string, mixed> $answer */
+        $payload = Cache::lock('lesson-attempt:'.$attempt->id, 10)->block(5, function () use ($request, $attempt, $question, $answer): array {
+            return DB::transaction(function () use ($request, $attempt, $question, $answer): array {
+                $current = LessonAttempt::query()->whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+                $user = $request->user();
+
+                if (! $user instanceof User || (int) $current->user_id !== (int) $user->id || $current->completed_at !== null) {
+                    abort(403);
+                }
+
+                $existingAnswers = $current->answerAttempts()
+                    ->where('question_id', $question->id)
+                    ->count();
+
+                if ($existingAnswers >= 2) {
+                    throw ValidationException::withMessages([
+                        'question_id' => 'Soal ini sudah dijawab dua kali.',
+                    ]);
+                }
+
+                $isRetry = $existingAnswers > 0;
+                $result = $this->checker->check($question, $answer);
+
+                $current->answerAttempts()->create([
+                    'question_id' => $question->id,
+                    'answer' => $answer,
+                    'is_correct' => $result->isCorrect,
+                    'is_retry' => $isRetry,
+                ]);
+
+                $current->loadMissing('lesson');
+
+                $payload = [
+                    'is_correct' => $result->isCorrect,
+                    'explanation' => $result->explanation,
+                    'correct_answer' => $result->correctAnswer,
+                    'retry' => ! $result->isCorrect && ! $isRetry,
+                ];
+
+                if ($current->lesson?->showsTranslation()) {
+                    $payload['explanation_translation'] = $question->explanation_translation;
+                }
+
+                return $payload;
+            });
+        });
+
+        return response()->json($payload);
+    }
+
+    /**
+     * Finish the attempt and return the summary.
+     */
+    public function complete(LessonAttempt $attempt): JsonResponse
+    {
+        Gate::authorize('complete', $attempt);
+
+        return response()->json($this->completion->complete($attempt)->toArray());
+    }
+}
