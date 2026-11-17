@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LearnController;
+use App\Http\Controllers\LessonAttemptController;
 use App\Http\Controllers\LessonController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -17,7 +18,9 @@ Route::middleware(['auth', 'learner'])->group(function () {
     Route::get('learn', [LearnController::class, 'index'])->name('learn');
 
     Route::get('lessons/{lesson}', [LessonController::class, 'show'])->name('lessons.show');
-    Route::post('lessons/{lesson}/complete', [LessonController::class, 'complete'])->name('lessons.complete');
+    Route::post('lessons/{lesson}/attempts', [LessonAttemptController::class, 'store'])->name('lessons.start');
+    Route::post('attempts/{attempt}/answers', [LessonAttemptController::class, 'answer'])->name('attempts.answer');
+    Route::post('attempts/{attempt}/complete', [LessonAttemptController::class, 'complete'])->name('attempts.complete');
 
     Route::get('dictionary', function () {
         return Inertia::render('dictionary');
