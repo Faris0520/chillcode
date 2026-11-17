@@ -15,9 +15,7 @@ class AnswerChecker
      */
     public function check(Question $question, array $answer): CheckResult
     {
-        $type = $question->type instanceof QuestionType ? $question->type->value : (string) $question->type;
-
-        $isCorrect = match ($type) {
+        $isCorrect = match ($this->questionType($question)) {
             QuestionType::MultipleChoice->value => $this->multipleChoiceIsCorrect($question, $answer),
             QuestionType::ArrangeCode->value => $this->arrangeCodeIsCorrect($question, $answer),
             QuestionType::FillBlank->value => $this->fillBlankIsCorrect($question, $answer),
@@ -158,6 +156,21 @@ class AnswerChecker
                 'line' => $this->strictInteger($key['line'] ?? null),
             ],
         };
+    }
+
+    /**
+     * Stored type, read without the enum cast. An unknown value makes that cast
+     * throw ValueError before this service can reject the question type.
+     */
+    private function questionType(Question $question): string
+    {
+        $type = $question->getAttributes()['type'] ?? null;
+
+        if ($type instanceof QuestionType) {
+            return $type->value;
+        }
+
+        return is_string($type) ? $type : '';
     }
 
     /**
