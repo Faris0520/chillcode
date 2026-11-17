@@ -64,7 +64,7 @@ class LessonAttemptController extends Controller
     }
 
     /**
-     * Grade one answer. A question can be answered twice: the second time is a retry.
+     * Grade one answer. Wrong answers can be retried once after the first round.
      */
     public function answer(AnswerQuestionRequest $request, LessonAttempt $attempt): JsonResponse
     {
@@ -98,6 +98,31 @@ class LessonAttemptController extends Controller
                 }
 
                 $isRetry = $existingAnswers > 0;
+
+                if ($isRetry) {
+                    $firstAnswer = $current->answerAttempts()
+                        ->where('question_id', $question->id)
+                        ->where('is_retry', false)
+                        ->firstOrFail();
+
+                    if ($firstAnswer->is_correct) {
+                        throw ValidationException::withMessages([
+                            'question_id' => 'Soal yang sudah dijawab benar tidak dapat diulang.',
+                        ]);
+                    }
+
+                    $answeredQuestions = $current->answerAttempts()
+                        ->where('is_retry', false)
+                        ->distinct()
+                        ->count('question_id');
+
+                    if ($answeredQuestions < $current->total_questions) {
+                        throw ValidationException::withMessages([
+                            'question_id' => 'Selesaikan semua soal putaran pertama sebelum mengulang.',
+                        ]);
+                    }
+                }
+
                 $result = $this->checker->check($question, $answer);
 
                 $current->answerAttempts()->create([

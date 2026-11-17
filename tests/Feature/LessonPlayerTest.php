@@ -272,6 +272,72 @@ class LessonPlayerTest extends TestCase
         $this->assertDatabaseCount('answer_attempts', 2);
     }
 
+    public function test_retrying_a_correct_answer_returns_422(): void
+    {
+        ['user' => $user, 'attempt' => $attempt, 'question' => $question] = $this->openAttempt();
+
+        $this->actingAs($user)->postJson(route('attempts.answer', $attempt), [
+            'question_id' => $question->id,
+            'answer' => ['index' => 1],
+        ])->assertOk()->assertJsonPath('is_correct', true);
+
+        $this->postJson(route('attempts.answer', $attempt), [
+            'question_id' => $question->id,
+            'answer' => ['index' => 0],
+        ])->assertUnprocessable()
+            ->assertJsonPath('errors.question_id.0', 'Soal yang sudah dijawab benar tidak dapat diulang.');
+
+        $this->assertDatabaseCount('answer_attempts', 1);
+        $this->assertDatabaseHas('answer_attempts', [
+            'lesson_attempt_id' => $attempt->id,
+            'question_id' => $question->id,
+            'is_correct' => true,
+            'is_retry' => false,
+        ]);
+    }
+
+    public function test_retry_is_rejected_until_all_first_round_questions_are_answered(): void
+    {
+        ['user' => $user, 'lesson' => $lesson, 'attempt' => $attempt, 'question' => $question] = $this->openAttempt();
+        $secondQuestion = $this->multipleChoice($lesson, 2);
+        $attempt->update(['total_questions' => 2]);
+
+        $this->actingAs($user)->postJson(route('attempts.answer', $attempt), [
+            'question_id' => $question->id,
+            'answer' => ['index' => 0],
+        ])->assertOk()->assertJsonPath('retry', true);
+
+        $this->postJson(route('attempts.answer', $attempt), [
+            'question_id' => $question->id,
+            'answer' => ['index' => 1],
+        ])->assertUnprocessable()
+            ->assertJsonPath('errors.question_id.0', 'Selesaikan semua soal putaran pertama sebelum mengulang.');
+
+        $this->assertDatabaseCount('answer_attempts', 1);
+        $this->assertDatabaseMissing('answer_attempts', [
+            'lesson_attempt_id' => $attempt->id,
+            'is_retry' => true,
+        ]);
+
+        $this->postJson(route('attempts.answer', $attempt), [
+            'question_id' => $secondQuestion->id,
+            'answer' => ['index' => 1],
+        ])->assertOk();
+
+        $this->postJson(route('attempts.answer', $attempt), [
+            'question_id' => $question->id,
+            'answer' => ['index' => 1],
+        ])->assertOk()->assertJsonPath('is_correct', true)->assertJsonPath('retry', false);
+
+        $this->assertDatabaseCount('answer_attempts', 3);
+        $this->assertDatabaseHas('answer_attempts', [
+            'lesson_attempt_id' => $attempt->id,
+            'question_id' => $question->id,
+            'is_correct' => true,
+            'is_retry' => true,
+        ]);
+    }
+
     public function test_answering_another_users_attempt_returns_403(): void
     {
         ['attempt' => $attempt, 'question' => $question] = $this->openAttempt();
