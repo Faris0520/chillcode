@@ -1,11 +1,9 @@
-// Components
-import { Head, useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
-import { FormEventHandler } from 'react';
-
+import { ChillButton } from '@/components/ChillButton';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
 import AuthLayout from '@/layouts/auth-layout';
+import { Head, useForm } from '@inertiajs/react';
+import { Loader2 } from 'lucide-react';
+import { FormEventHandler } from 'react';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     const { post, processing } = useForm({});
@@ -17,23 +15,37 @@ export default function VerifyEmail({ status }: { status?: string }) {
     };
 
     return (
-        <AuthLayout title="Verify email" description="Please verify your email address by clicking on the link we just emailed to you.">
-            <Head title="Email verification" />
+        <AuthLayout title="Verifikasi email" description="Buka tautan yang baru kami kirim ke emailmu untuk mengaktifkan akun.">
+            <Head title="Verifikasi email" />
 
-            {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address you provided during registration.
-                </div>
-            )}
+            <form className="flex flex-col gap-6" onSubmit={submit}>
+                {status === 'verification-link-sent' && (
+                    <p
+                        className="border-forest/30 bg-forest-soft text-forest rounded-xl border px-4 py-3 text-center text-sm font-bold"
+                        role="status"
+                    >
+                        Tautan verifikasi baru sudah dikirim ke emailmu.
+                    </p>
+                )}
 
-            <form onSubmit={submit} className="space-y-6 text-center">
-                <Button disabled={processing} variant="secondary">
-                    {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                    Resend verification email
-                </Button>
+                <ChillButton type="submit" variant="secondary" className="w-full" disabled={processing} aria-busy={processing || undefined}>
+                    {processing && (
+                        <Loader2
+                            className="absolute start-4 size-4 motion-safe:animate-spin"
+                            strokeWidth={2.5}
+                            absoluteStrokeWidth
+                            aria-hidden="true"
+                        />
+                    )}
+                    Kirim ulang email
+                </ChillButton>
 
-                <TextLink href={route('logout')} method="post" className="mx-auto block text-sm">
-                    Log out
+                <TextLink
+                    href={route('logout')}
+                    method="post"
+                    className="text-brand decoration-brand/40 focus-visible:outline-focus inline-flex min-h-11 items-center justify-center rounded-sm text-sm font-black focus-visible:outline-3 focus-visible:outline-offset-2"
+                >
+                    Keluar
                 </TextLink>
             </form>
         </AuthLayout>
