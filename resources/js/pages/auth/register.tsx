@@ -1,13 +1,11 @@
-import { Head, useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
-import { FormEventHandler } from 'react';
-
+import { AuthPasswordField, authFieldClass } from '@/components/auth-password-field';
+import { ChillButton } from '@/components/ChillButton';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
+import { Head, useForm } from '@inertiajs/react';
+import { Loader2 } from 'lucide-react';
+import { FormEventHandler } from 'react';
 
 interface RegisterForm {
     name: string;
@@ -32,88 +30,111 @@ export default function Register() {
     };
 
     return (
-        <AuthLayout title="Create an account" description="Enter your details below to create your account">
-            <Head title="Register" />
+        <AuthLayout title="Buat akun" description="Belajar Python santai, 5–10 menit sehari.">
+            <Head title="Daftar" />
+
             <form className="flex flex-col gap-6" onSubmit={submit}>
-                <div className="grid gap-6">
+                <div className="grid gap-5">
                     <div className="grid gap-2">
-                        <Label htmlFor="name">Name</Label>
-                        <Input
+                        <label htmlFor="name" className="text-ink text-sm font-bold">
+                            Nama
+                        </label>
+                        <input
                             id="name"
+                            name="name"
                             type="text"
                             required
                             autoFocus
-                            tabIndex={1}
                             autoComplete="name"
                             maxLength={100}
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                             disabled={processing}
-                            placeholder="Full name"
+                            placeholder="Nama lengkap"
+                            aria-invalid={errors.name ? true : undefined}
+                            aria-describedby={errors.name ? 'name-error' : undefined}
+                            className={authFieldClass}
                         />
-                        <InputError message={errors.name} className="mt-2" />
+                        <InputError id="name-error" message={errors.name} className="text-cherry font-bold" role="alert" />
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="email">Email address</Label>
-                        <Input
+                        <label htmlFor="email" className="text-ink text-sm font-bold">
+                            Email
+                        </label>
+                        <input
                             id="email"
+                            name="email"
                             type="email"
+                            inputMode="email"
                             required
-                            tabIndex={2}
                             autoComplete="email"
+                            autoCapitalize="none"
+                            spellCheck={false}
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
                             disabled={processing}
-                            placeholder="email@example.com"
+                            placeholder="nama@email.com"
+                            aria-invalid={errors.email ? true : undefined}
+                            aria-describedby={errors.email ? 'email-error' : undefined}
+                            className={authFieldClass}
                         />
-                        <InputError message={errors.email} />
+                        <InputError id="email-error" message={errors.email} className="text-cherry font-bold" role="alert" />
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="password">Password</Label>
-                        <Input
+                        <label htmlFor="password" className="text-ink text-sm font-bold">
+                            Kata sandi
+                        </label>
+                        <AuthPasswordField
                             id="password"
-                            type="password"
-                            required
-                            tabIndex={3}
-                            autoComplete="new-password"
-                            minLength={8}
                             value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
+                            onChange={(value) => setData('password', value)}
+                            autoComplete="new-password"
+                            error={errors.password}
                             disabled={processing}
-                            placeholder="Password"
+                            placeholder="Minimal 8 karakter"
+                            minLength={8}
                         />
-                        <InputError message={errors.password} />
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="password_confirmation">Confirm password</Label>
-                        <Input
+                        <label htmlFor="password_confirmation" className="text-ink text-sm font-bold">
+                            Ulangi kata sandi
+                        </label>
+                        <AuthPasswordField
                             id="password_confirmation"
-                            type="password"
-                            required
-                            tabIndex={4}
-                            autoComplete="new-password"
-                            minLength={8}
                             value={data.password_confirmation}
-                            onChange={(e) => setData('password_confirmation', e.target.value)}
+                            onChange={(value) => setData('password_confirmation', value)}
+                            autoComplete="new-password"
+                            error={errors.password_confirmation}
                             disabled={processing}
-                            placeholder="Confirm password"
+                            placeholder="Ulangi kata sandi"
+                            minLength={8}
                         />
-                        <InputError message={errors.password_confirmation} />
                     </div>
 
-                    <Button type="submit" className="relative mt-2 w-full" tabIndex={5} disabled={processing}>
-                        {processing && <LoaderCircle className="absolute left-4 h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
-                        Create account
-                    </Button>
+                    <ChillButton type="submit" className="w-full" disabled={processing} aria-busy={processing || undefined}>
+                        {processing && (
+                            <Loader2
+                                className="absolute start-4 size-4 motion-safe:animate-spin"
+                                strokeWidth={2.5}
+                                absoluteStrokeWidth
+                                aria-hidden="true"
+                            />
+                        )}
+                        Buat akun
+                    </ChillButton>
                 </div>
 
-                <div className="text-muted-foreground text-center text-sm">
-                    Already have an account?{' '}
-                    <TextLink href={route('login')} tabIndex={6}>
-                        Log in
+                <div className="text-body flex flex-col items-center gap-1 text-center text-sm font-semibold">
+                    <p>Sudah punya akun?</p>
+                    <TextLink
+                        href={route('login')}
+                        className="text-brand decoration-brand/40 focus-visible:outline-focus inline-flex min-h-11 items-center rounded-sm font-black focus-visible:outline-3 focus-visible:outline-offset-2"
+                        prefetch
+                    >
+                        Masuk
                     </TextLink>
                 </div>
             </form>

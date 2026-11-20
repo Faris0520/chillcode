@@ -11,29 +11,40 @@ export function FillBlank({ question, locked, result, onSubmit }: QuestionCompon
     return (
         <QuestionFrame footer={result === null ? <CheckBar disabled={locked || !ready} onClick={() => onSubmit({ answer: values })} /> : undefined}>
             <QuestionPrompt question={question} showQuestion={false} />
-            <div className="border-editor-line bg-editor overflow-x-auto rounded-2xl border px-4 py-4 font-mono text-sm leading-8 whitespace-pre-wrap text-[#E6E9F5]">
-                {parts.map((part, index) => (
-                    <span key={index}>
-                        {part}
-                        {index < blankCount && (
-                            <input
-                                type="text"
-                                value={values[index] ?? ''}
-                                disabled={locked}
-                                autoCapitalize="off"
-                                autoCorrect="off"
-                                spellCheck={false}
-                                aria-label={`Bagian kosong ${index + 1}`}
-                                onChange={(event) => {
-                                    const next = [...values];
-                                    next[index] = event.target.value;
-                                    setValues(next);
-                                }}
-                                className="border-editor-line bg-editor-raised focus:border-brand mx-1 inline-block w-28 max-w-full rounded-lg border px-2 py-1 align-middle font-mono text-sm text-[#7CC4FF] outline-none"
-                            />
-                        )}
-                    </span>
-                ))}
+            <div className="border-editor-line bg-editor max-w-full min-w-0 overflow-x-auto rounded-2xl border px-4 py-4 font-mono text-sm leading-8 whitespace-pre-wrap text-[#E6E9F5]">
+                {parts.map((part, index) => {
+                    const value = values[index] ?? '';
+
+                    return (
+                        <span key={index}>
+                            {part}
+                            {index < blankCount && (
+                                <span className="relative mx-1 inline-block min-h-10 align-middle">
+                                    <span className="invisible inline-block px-2 py-1 font-mono text-base whitespace-pre" aria-hidden="true">
+                                        {value === '' ? '___' : value}
+                                    </span>
+                                    <input
+                                        type="text"
+                                        value={value}
+                                        disabled={locked}
+                                        placeholder="___"
+                                        autoCapitalize="off"
+                                        autoComplete="off"
+                                        autoCorrect="off"
+                                        spellCheck={false}
+                                        aria-label={`Bagian kosong ${index + 1}`}
+                                        onChange={(event) => {
+                                            const next = [...values];
+                                            next[index] = event.target.value;
+                                            setValues(next);
+                                        }}
+                                        className="border-editor-line bg-editor-raised focus-visible:outline-focus absolute inset-0 h-full w-full rounded-lg border px-2 font-mono text-base text-[#7CC4FF] outline-none placeholder:text-[#9AA3C7] focus-visible:outline-3 focus-visible:outline-offset-2"
+                                    />
+                                </span>
+                            )}
+                        </span>
+                    );
+                })}
             </div>
         </QuestionFrame>
     );

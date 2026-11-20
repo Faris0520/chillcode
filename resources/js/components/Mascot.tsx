@@ -1,18 +1,14 @@
-import { HTMLAttributes } from 'react';
+import { ImgHTMLAttributes } from 'react';
 
 export type MascotExpression = 'happy' | 'cool' | 'think' | 'wave';
 
-interface MascotProps extends HTMLAttributes<HTMLImageElement> {
+interface MascotProps extends ImgHTMLAttributes<HTMLImageElement> {
     expression?: MascotExpression;
     size?: number | string;
     className?: string;
 }
 
-export function Mascot({
-    size = 76,
-    className = '',
-    ...props
-}: MascotProps) {
+export function Mascot({ size = 76, className = '', ...props }: MascotProps) {
     const sizePx = typeof size === 'number' ? `${size}px` : size;
 
     return (
@@ -20,7 +16,7 @@ export function Mascot({
             src="/images/chillcode-mascot.png"
             alt="Maskot Kucing Ninja ChillCode"
             style={{ width: sizePx, height: 'auto' }}
-            className={`object-contain select-none shrink-0 ${className}`}
+            className={`shrink-0 object-contain select-none ${className}`}
             {...props}
         />
     );
