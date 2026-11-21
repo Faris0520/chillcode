@@ -20,6 +20,7 @@ Route::middleware(['auth', 'learner'])->group(function () {
     Route::get('lessons/{lesson}', [LessonController::class, 'show'])->name('lessons.show');
     Route::post('lessons/{lesson}/attempts', [LessonAttemptController::class, 'store'])->name('lessons.start');
     Route::post('attempts/{attempt}/answers', [LessonAttemptController::class, 'answer'])->name('attempts.answer');
+    Route::post('attempts/{attempt}/translation-views', [LessonAttemptController::class, 'openTranslation'])->name('attempts.translation');
     Route::post('attempts/{attempt}/complete', [LessonAttemptController::class, 'complete'])->name('attempts.complete');
 
     Route::get('dictionary', function () {

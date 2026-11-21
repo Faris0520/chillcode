@@ -3,7 +3,7 @@ import { type QuestionComponentProps } from '@/components/Question/types';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 
-export function MultipleChoice({ question, locked, result, onSubmit }: QuestionComponentProps) {
+export function MultipleChoice({ question, locked, result, onSubmit, level, terms, onOpenTranslation }: QuestionComponentProps) {
     const [selected, setSelected] = useState<number | null>(null);
     const options = question.options ?? [];
     const correctIndex = result?.correct_answer.index;
@@ -43,7 +43,7 @@ export function MultipleChoice({ question, locked, result, onSubmit }: QuestionC
                 ) : undefined
             }
         >
-            <QuestionPrompt question={question} />
+            <QuestionPrompt question={question} level={level} terms={terms} onOpenTranslation={onOpenTranslation} />
             <div className="space-y-3">
                 {options.map((option, index) => {
                     const isCorrect = result !== null && correctIndex === index;

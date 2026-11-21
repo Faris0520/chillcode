@@ -126,7 +126,7 @@ function SortableLine({
     );
 }
 
-export function ArrangeCode({ question, locked, result, onSubmit }: QuestionComponentProps) {
+export function ArrangeCode({ question, locked, result, onSubmit, level, terms, onOpenTranslation }: QuestionComponentProps) {
     const [lines, setLines] = useState(() => shuffleLines(question.options ?? []));
     const sensors = useSensors(
         useSensor(MousePointerSensor, { activationConstraint: { distance: 8 } }),
@@ -188,7 +188,7 @@ export function ArrangeCode({ question, locked, result, onSubmit }: QuestionComp
                 ) : undefined
             }
         >
-            <QuestionPrompt question={question} />
+            <QuestionPrompt question={question} level={level} terms={terms} onOpenTranslation={onOpenTranslation} />
             <p className="text-muted text-sm font-semibold">
                 Susun baris dari atas ke bawah. Seret gagang di kiri, atau pakai tombol naik dan turun.
             </p>

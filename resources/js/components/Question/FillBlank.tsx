@@ -2,7 +2,7 @@ import { CheckBar, QuestionFrame, QuestionPrompt } from '@/components/Question/Q
 import { type QuestionComponentProps } from '@/components/Question/types';
 import { useState } from 'react';
 
-export function FillBlank({ question, locked, result, onSubmit }: QuestionComponentProps) {
+export function FillBlank({ question, locked, result, onSubmit, level, terms, onOpenTranslation }: QuestionComponentProps) {
     const parts = question.question.split('___');
     const blankCount = Math.max(parts.length - 1, 0);
     const [values, setValues] = useState<string[]>(() => Array.from({ length: blankCount }, () => ''));
@@ -10,7 +10,7 @@ export function FillBlank({ question, locked, result, onSubmit }: QuestionCompon
 
     return (
         <QuestionFrame footer={result === null ? <CheckBar disabled={locked || !ready} onClick={() => onSubmit({ answer: values })} /> : undefined}>
-            <QuestionPrompt question={question} showQuestion={false} />
+            <QuestionPrompt question={question} showQuestion={false} level={level} terms={terms} onOpenTranslation={onOpenTranslation} />
             <div className="border-editor-line bg-editor max-w-full min-w-0 overflow-x-auto rounded-2xl border px-4 py-4 font-mono text-sm leading-8 whitespace-pre-wrap text-[#E6E9F5]">
                 {parts.map((part, index) => {
                     const value = values[index] ?? '';
