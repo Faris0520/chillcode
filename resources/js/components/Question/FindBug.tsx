@@ -19,7 +19,17 @@ export function FindBug({ question, locked, result, onSubmit, level, terms, onOp
         >
             <QuestionPrompt question={question} level={level} terms={terms} onOpenTranslation={onOpenTranslation} />
             <p className="text-muted text-sm font-semibold">Ketuk baris yang salah.</p>
-            <div className="border-editor-line bg-editor space-y-2 overflow-hidden rounded-2xl border p-3">
+            <div className="border-editor-line bg-editor overflow-hidden rounded-2xl border shadow-sm">
+                <div className="border-editor-line flex items-center justify-between border-b px-4 py-2.5">
+                    <div className="flex items-center gap-2">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" aria-hidden="true" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" aria-hidden="true" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" aria-hidden="true" />
+                        <span className="ml-2 font-mono text-xs font-semibold text-[#9AA3C7]">main.py</span>
+                    </div>
+                    <span className="font-mono text-[11px] font-bold tracking-wider text-[#9AA3C7] uppercase">PYTHON</span>
+                </div>
+                <div className="space-y-2 p-3">
                 {lines.map((line, index) => {
                     const lineNumber = index + 1;
                     const isCorrect = result !== null && correctLine === lineNumber;
@@ -61,6 +71,7 @@ export function FindBug({ question, locked, result, onSubmit, level, terms, onOp
                         </button>
                     );
                 })}
+                </div>
             </div>
         </QuestionFrame>
     );

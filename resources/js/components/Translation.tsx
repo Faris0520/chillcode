@@ -216,6 +216,29 @@ export function Translation({
         return nodes.length > 0 ? nodes : content;
     }
 
+    function renderInlineCode(segment: string, keyPrefix: string): ReactNode {
+        if (!segment.includes('`')) {
+            return renderPlainTextWithTerms(segment);
+        }
+
+        const parts = segment.split(/(`[^`]+`)/g);
+
+        return parts.map((part, idx) => {
+            if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+                return (
+                    <code
+                        key={`${keyPrefix}-code-${idx}`}
+                        className="border-line bg-snow text-ink mx-0.5 inline-block rounded-lg border px-2 py-0.5 align-baseline font-mono text-[0.88em] font-semibold"
+                    >
+                        {part.slice(1, -1)}
+                    </code>
+                );
+            }
+
+            return <span key={`${keyPrefix}-txt-${idx}`}>{renderPlainTextWithTerms(part)}</span>;
+        });
+    }
+
     return (
         <div className={cn('space-y-3', className)}>
             {showText && text !== '' && context === 'lesson' && (
@@ -228,7 +251,7 @@ export function Translation({
             )}
 
             {showText && text !== '' && context === 'question' && (
-                <h2 className="text-ink text-lg leading-snug font-black whitespace-pre-wrap">{renderPlainTextWithTerms(text)}</h2>
+                <h2 className="text-ink text-[22px] leading-snug font-black tracking-tight whitespace-pre-wrap">{renderInlineCode(text, 'q')}</h2>
             )}
 
             {showText && text !== '' && context === 'explanation' && (
@@ -239,22 +262,27 @@ export function Translation({
                 <div
                     className={cn(
                         context === 'lesson' && 'bg-brand-soft flex gap-3 rounded-2xl p-4',
-                        context === 'question' && 'border-line bg-snow rounded-xl border px-3 py-2',
+                        context === 'question' && 'border-line border-l-[3px] py-0.5 pl-3',
                         context === 'explanation' && 'border-ink/10 rounded-xl border bg-white/70 px-3 py-2',
                     )}
                 >
                     {context === 'lesson' && <span className="bg-brand w-1 shrink-0 rounded-full" aria-hidden="true" />}
                     <div className="min-w-0 flex-1">
                         {context === 'lesson' && <p className="text-brand mb-1 text-xs font-black tracking-wide uppercase">Terjemahan</p>}
-                        <TranslationCopy
-                            plain={normalizedTranslation}
-                            html={context === 'lesson' ? translationHtml : null}
-                            className={cn(
-                                context === 'lesson' && 'text-body text-sm leading-relaxed font-medium',
-                                context === 'question' && 'text-muted text-sm font-semibold',
-                                context === 'explanation' && 'text-body text-sm font-medium',
-                            )}
-                        />
+                        {context === 'question' ? (
+                            <p className="text-muted text-[15px] leading-relaxed font-medium whitespace-pre-wrap">
+                                {renderInlineCode(normalizedTranslation, 'qt')}
+                            </p>
+                        ) : (
+                            <TranslationCopy
+                                plain={normalizedTranslation}
+                                html={context === 'lesson' ? translationHtml : null}
+                                className={cn(
+                                    context === 'lesson' && 'text-body text-sm leading-relaxed font-medium',
+                                    context === 'explanation' && 'text-body text-sm font-medium',
+                                )}
+                            />
+                        )}
                     </div>
                 </div>
             )}
@@ -275,22 +303,27 @@ export function Translation({
                         <div
                             className={cn(
                                 context === 'lesson' && 'bg-brand-soft flex gap-3 rounded-2xl p-4',
-                                context === 'question' && 'border-line bg-snow rounded-xl border px-3 py-2',
+                                context === 'question' && 'border-line border-l-[3px] py-0.5 pl-3',
                                 context === 'explanation' && 'border-ink/10 rounded-xl border bg-white/70 px-3 py-2',
                             )}
                         >
                             {context === 'lesson' && <span className="bg-brand w-1 shrink-0 rounded-full" aria-hidden="true" />}
                             <div className="min-w-0 flex-1">
                                 {context === 'lesson' && <p className="text-brand mb-1 text-xs font-black tracking-wide uppercase">Terjemahan</p>}
-                                <TranslationCopy
-                                    plain={normalizedTranslation}
-                                    html={context === 'lesson' ? translationHtml : null}
-                                    className={cn(
-                                        context === 'lesson' && 'text-body text-sm leading-relaxed font-medium',
-                                        context === 'question' && 'text-muted text-sm font-semibold',
-                                        context === 'explanation' && 'text-body text-sm font-medium',
-                                    )}
-                                />
+                                {context === 'question' ? (
+                                    <p className="text-muted text-[15px] leading-relaxed font-medium whitespace-pre-wrap">
+                                        {renderInlineCode(normalizedTranslation, 'qtp')}
+                                    </p>
+                                ) : (
+                                    <TranslationCopy
+                                        plain={normalizedTranslation}
+                                        html={context === 'lesson' ? translationHtml : null}
+                                        className={cn(
+                                            context === 'lesson' && 'text-body text-sm leading-relaxed font-medium',
+                                            context === 'explanation' && 'text-body text-sm font-medium',
+                                        )}
+                                    />
+                                )}
                             </div>
                         </div>
                     )}

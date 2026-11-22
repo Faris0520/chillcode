@@ -7,9 +7,10 @@ import { QuestionRenderer } from '@/components/Question/QuestionRenderer';
 import { type AnswerResult, type PlayerQuestion, type QuestionAnswer } from '@/components/Question/types';
 import { Translation } from '@/components/Translation';
 import { errorMessage, http } from '@/lib/http';
-import { Head, Link } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Flame, X, Zap } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { type SharedData } from '@/types';
 
 interface TermItem {
     id: number;
@@ -58,10 +59,12 @@ function formatAccuracy(value: number): string {
 }
 
 export default function Show({ lesson, terms, question_count: questionCount }: LessonShowProps) {
+    const { auth } = usePage<SharedData>().props;
     const [step, setStep] = useState<Step>('lesson');
     const [attemptId, setAttemptId] = useState<number | null>(null);
     const [queue, setQueue] = useState<PlayerQuestion[]>([]);
     const [originalCount, setOriginalCount] = useState(0);
+    const [firstPassCorrect, setFirstPassCorrect] = useState(0);
     const [index, setIndex] = useState(0);
     const [lastResult, setLastResult] = useState<AnswerResult | null>(null);
     const [summary, setSummary] = useState<Summary | null>(null);
@@ -114,6 +117,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             setAttemptId(data.attempt_id);
             setQueue(data.questions);
             setOriginalCount(data.questions.length);
+            setFirstPassCorrect(0);
             setIndex(0);
             setLastResult(null);
             setSummary(null);
@@ -141,6 +145,10 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             });
 
             setLastResult(data);
+
+            if (data.is_correct && !isRetry) {
+                setFirstPassCorrect((count) => count + 1);
+            }
 
             if (data.retry && !retriedQuestionIds.current.has(question.id)) {
                 retriedQuestionIds.current.add(question.id);
@@ -372,22 +380,59 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                 {step === 'summary' && summary && (
                     <div className="flex min-h-dvh flex-1 flex-col">
                         <main className="flex-1 space-y-6 px-4 py-8 text-center">
-                            <Mascot expression={summary.passed ? 'happy' : 'think'} size={88} className="mx-auto" />
-                            <div className="space-y-1">
-                                <h1 className="text-3xl font-black">{summary.passed ? 'Lulus' : 'Belum lulus'}</h1>
-                                <p className="text-muted text-sm font-bold">{lesson.title}</p>
+                            <Mascot expression={summary.passed ? 'happy' : 'think'} size={104} className="mx-auto" />
+                            <div className="space-y-1.5">
+                                <h1 className={`text-3xl font-black tracking-tight ${summary.passed ? 'text-brand' : 'text-ink'}`}>
+                                    {summary.passed ? 'Pelajaran selesai!' : 'Belum lulus'}
+                                </h1>
+                                <p className="text-muted mx-auto max-w-xs text-sm leading-relaxed font-semibold">
+                                    {summary.passed
+                                        ? `Kamu menyelesaikan ${lesson.title} dan lulus. Ingatanmu makin kuat.`
+                                        : `Kamu belum mencapai target kelulusan di ${lesson.title}. Yuk coba lagi!`}
+                                </p>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="border-line rounded-2xl border p-4">
-                                    <p className="text-ink text-2xl font-black">{formatAccuracy(summary.accuracy)}%</p>
-                                    <p className="text-muted text-xs font-bold">Akurasi</p>
+                            <div className="grid grid-cols-3 gap-2.5">
+                                <div className="overflow-hidden rounded-2xl border-2 border-[#FFC800] bg-white">
+                                    <div className="bg-[#FFC800] px-2 py-1.5 text-[11px] font-black tracking-wide text-[#5C3B00] uppercase">
+                                        XP Didapat
+                                    </div>
+                                    <div className="text-ink flex items-center justify-center gap-1 py-4 text-xl font-black tabular-nums">
+                                        <Zap className="h-5 w-5 fill-[#FFC800] text-[#FFC800]" aria-hidden="true" />
+                                        <span>+{summary.xp}</span>
+                                    </div>
                                 </div>
-                                <div className="border-line rounded-2xl border p-4">
-                                    <p className="text-brand text-2xl font-black">+{summary.xp} XP</p>
-                                    <p className="text-muted text-xs font-bold">XP</p>
+
+                                <div className="border-forest overflow-hidden rounded-2xl border-2 bg-white">
+                                    <div className="bg-forest px-2 py-1.5 text-[11px] font-black tracking-wide text-white uppercase">
+                                        Akurasi
+                                    </div>
+                                    <div className="text-ink py-4 text-xl font-black tabular-nums">
+                                        {formatAccuracy(summary.accuracy)}%
+                                    </div>
+                                </div>
+
+                                <div className="overflow-hidden rounded-2xl border-2 border-[#2B6FEA] bg-white">
+                                    <div className="bg-[#2B6FEA] px-2 py-1.5 text-[11px] font-black tracking-wide text-white uppercase">
+                                        Benar
+                                    </div>
+                                    <div className="text-ink py-4 text-xl font-black tabular-nums">
+                                        {firstPassCorrect}/{originalCount}
+                                    </div>
                                 </div>
                             </div>
+
+                            {summary.passed && (
+                                <div className="bg-snow flex items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-sm font-semibold">
+                                    <Flame className="text-flame fill-flame h-5 w-5 shrink-0" aria-hidden="true" />
+                                    <p className="text-body">
+                                        <span className="text-ink font-black">Target harian tercapai!</span>{' '}
+                                        {auth.user?.current_streak
+                                            ? `Streak kamu sekarang ${auth.user.current_streak} hari.`
+                                            : 'Pertahankan semangat belajarmu.'}
+                                    </p>
+                                </div>
+                            )}
 
                             {summary.level_up !== null && <p className="text-brand text-sm font-black">Naik ke level {summary.level_up}</p>}
 
@@ -401,50 +446,46 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </ul>
                             )}
 
-                            {summary.passed && summary.next_lesson && (
-                                <p className="text-body text-sm font-bold">Materi berikutnya: {summary.next_lesson.title}</p>
-                            )}
-
                             {error && <p className="text-cherry text-sm font-bold">{error}</p>}
                         </main>
 
-                        <div className="border-line sticky bottom-0 flex flex-col gap-3 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                        <div className="border-line sticky bottom-0 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                             {summary.passed ? (
-                                <>
-                                    {summary.next_lesson ? (
-                                        <Link href={route('lessons.show', summary.next_lesson.id)} className="block w-full">
-                                            <ChillButton type="button" className="w-full">
-                                                Pelajaran berikutnya
-                                            </ChillButton>
-                                        </Link>
-                                    ) : (
-                                        <Link href={route('learn')} className="block w-full">
-                                            <ChillButton type="button" className="w-full">
-                                                Kembali ke peta
-                                            </ChillButton>
-                                        </Link>
-                                    )}
+                                <div className="flex items-center gap-3">
                                     <ChillButton
                                         type="button"
                                         variant="secondary"
-                                        className="w-full"
+                                        className="w-1/3 shrink-0"
                                         loading={starting}
                                         onClick={() => void startAttempt()}
                                     >
                                         Ulangi
                                     </ChillButton>
-                                </>
+                                    {summary.next_lesson ? (
+                                        <Link href={route('lessons.show', summary.next_lesson.id)} className="block flex-1">
+                                            <ChillButton type="button" className="w-full">
+                                                Pelajaran berikutnya
+                                            </ChillButton>
+                                        </Link>
+                                    ) : (
+                                        <Link href={route('learn')} className="block flex-1">
+                                            <ChillButton type="button" className="w-full">
+                                                Kembali ke peta
+                                            </ChillButton>
+                                        </Link>
+                                    )}
+                                </div>
                             ) : (
-                                <>
-                                    <ChillButton type="button" className="w-full" loading={starting} onClick={() => void startAttempt()}>
-                                        Ulangi pelajaran
-                                    </ChillButton>
-                                    <Link href={route('learn')} className="block w-full">
+                                <div className="flex items-center gap-3">
+                                    <Link href={route('learn')} className="block w-1/3 shrink-0">
                                         <ChillButton type="button" variant="secondary" className="w-full">
-                                            Kembali ke peta
+                                            Peta
                                         </ChillButton>
                                     </Link>
-                                </>
+                                    <ChillButton type="button" className="flex-1" loading={starting} onClick={() => void startAttempt()}>
+                                        Ulangi pelajaran
+                                    </ChillButton>
+                                </div>
                             )}
                         </div>
                     </div>
