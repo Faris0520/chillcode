@@ -40,23 +40,32 @@ class LessonController extends Controller
         ]);
 
         $level = $this->translation->levelFor($lesson);
-        $contentHtml = Str::markdown($lesson->content, [
+        $markdownOptions = [
             'html_input' => 'strip',
             'allow_unsafe_links' => false,
-        ]);
+        ];
+        $contentHtml = Str::markdown($lesson->content, $markdownOptions);
 
         if ($level === TranslationLevel::Minimal->value) {
             $contentHtml = $this->translation->highlightTerms($contentHtml, $lesson->terms);
         }
 
+        $contentTranslation = $this->translation->showsTranslation($lesson) ? $lesson->content_translation : null;
+
         return Inertia::render('Lessons/Show', [
             'lesson' => [
                 'id' => $lesson->id,
                 'title' => $lesson->title,
+                'position' => $lesson->position,
+                'unit_title' => $lesson->unit?->title,
+                'unit_position' => $lesson->unit?->position,
                 'content_html' => $contentHtml,
                 'code_example' => $lesson->code_example,
                 'translation_level' => $level,
-                'content_translation' => $this->translation->showsTranslation($lesson) ? $lesson->content_translation : null,
+                'content_translation' => $contentTranslation,
+                'content_translation_html' => is_string($contentTranslation) && $contentTranslation !== ''
+                    ? (string) Str::markdown($contentTranslation, $markdownOptions)
+                    : null,
             ],
             'terms' => $lesson->terms->map(fn (Term $term): array => [
                 'id' => $term->id,

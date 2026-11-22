@@ -20,10 +20,14 @@ interface TermItem {
 interface LessonPayload {
     id: number;
     title: string;
+    position?: number;
+    unit_title?: string | null;
+    unit_position?: number | null;
     content_html: string;
     code_example?: string | null;
     translation_level: 'full' | 'partial' | 'minimal';
     content_translation?: string | null;
+    content_translation_html?: string | null;
 }
 
 interface Summary {
@@ -66,6 +70,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
     const [submitting, setSubmitting] = useState(false);
     const [finishing, setFinishing] = useState(false);
     const [exitOpen, setExitOpen] = useState(false);
+    const [openTermId, setOpenTermId] = useState<number | null>(null);
     const [preAttemptTranslationCount, setPreAttemptTranslationCount] = useState(0);
     const preAttemptTranslationCountRef = useRef(0);
     const retriedQuestionIds = useRef<Set<number>>(new Set());
@@ -210,8 +215,9 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                             >
                                 <X className="h-6 w-6" />
                             </Link>
-                            <span className="text-brand text-[11px] font-black tracking-wider uppercase">
-                                {levelLabels[lesson.translation_level]}
+                            <span className="text-ink min-w-0 truncate text-center text-xs font-black">
+                                {lesson.unit_position ? `Unit ${lesson.unit_position}` : 'Materi'}
+                                {lesson.position ? ` · Pelajaran ${lesson.position}` : ''}
                             </span>
                             <span className="text-muted w-11 text-right text-xs font-black">{questionCount} soal</span>
                         </header>
@@ -224,11 +230,18 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </p>
                             </div>
 
-                            <h1 className="text-2xl leading-tight font-black">{lesson.title}</h1>
+                            <div className="space-y-2">
+                                <span className="bg-brand-soft text-brand inline-flex rounded-full px-3 py-0.5 text-xs font-black tracking-wider uppercase">
+                                    {levelLabels[lesson.translation_level]}
+                                </span>
+                                <h1 className="text-2xl leading-tight font-black">{lesson.title}</h1>
+                                {lesson.unit_title && <p className="text-muted text-sm font-bold">{lesson.unit_title}</p>}
+                            </div>
 
                             <Translation
                                 text={lesson.content_html}
                                 translation={lesson.content_translation}
+                                translationHtml={lesson.content_translation_html}
                                 level={lesson.translation_level}
                                 context="lesson"
                                 terms={terms}
@@ -244,15 +257,29 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
 
                             {terms.length > 0 && lesson.translation_level !== 'minimal' && (
                                 <div className="space-y-2">
-                                    <p className="text-muted text-xs font-black tracking-wider uppercase">Istilah</p>
-                                    <ul className="space-y-2">
+                                    <p className="text-muted text-xs font-black tracking-wider uppercase">Istilah kunci</p>
+                                    <ul className="flex flex-wrap gap-2">
                                         {terms.map((term) => (
-                                            <li key={term.id} className="bg-brand-soft rounded-xl px-3 py-2">
-                                                <p className="text-brand text-sm font-black">{term.term}</p>
-                                                <p className="text-body text-sm font-semibold">{term.meaning}</p>
+                                            <li key={term.id}>
+                                                <button
+                                                    type="button"
+                                                    aria-expanded={openTermId === term.id}
+                                                    onClick={() => setOpenTermId((current) => (current === term.id ? null : term.id))}
+                                                    className="bg-brand-soft text-brand focus-visible:outline-focus rounded-full px-3 py-1.5 text-sm font-black focus-visible:outline-3 focus-visible:outline-offset-2"
+                                                >
+                                                    {term.term}
+                                                </button>
                                             </li>
                                         ))}
                                     </ul>
+                                    {terms
+                                        .filter((term) => term.id === openTermId)
+                                        .map((term) => (
+                                            <p key={term.id} className="text-body text-sm font-semibold">
+                                                <span className="text-brand font-black">{term.term}: </span>
+                                                {term.meaning}
+                                            </p>
+                                        ))}
                                 </div>
                             )}
                         </main>
@@ -328,7 +355,13 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                     </div>
                                     {lastResult.retry && <p className="text-muted mt-1 text-xs font-bold">Soal ini diulang sekali di akhir.</p>}
                                 </div>
-                                <ChillButton type="button" className="w-full" loading={finishing} onClick={() => void goNext()}>
+                                <ChillButton
+                                    type="button"
+                                    variant={lastResult.is_correct ? 'success' : 'danger'}
+                                    className="w-full"
+                                    loading={finishing}
+                                    onClick={() => void goNext()}
+                                >
                                     Lanjut
                                 </ChillButton>
                             </footer>
@@ -378,11 +411,19 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                         <div className="border-line sticky bottom-0 flex flex-col gap-3 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                             {summary.passed ? (
                                 <>
-                                    <Link href={route('learn')} className="block w-full">
-                                        <ChillButton type="button" className="w-full">
-                                            Kembali ke Peta
-                                        </ChillButton>
-                                    </Link>
+                                    {summary.next_lesson ? (
+                                        <Link href={route('lessons.show', summary.next_lesson.id)} className="block w-full">
+                                            <ChillButton type="button" className="w-full">
+                                                Pelajaran berikutnya
+                                            </ChillButton>
+                                        </Link>
+                                    ) : (
+                                        <Link href={route('learn')} className="block w-full">
+                                            <ChillButton type="button" className="w-full">
+                                                Kembali ke peta
+                                            </ChillButton>
+                                        </Link>
+                                    )}
                                     <ChillButton
                                         type="button"
                                         variant="secondary"
@@ -396,11 +437,11 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                             ) : (
                                 <>
                                     <ChillButton type="button" className="w-full" loading={starting} onClick={() => void startAttempt()}>
-                                        Ulangi
+                                        Ulangi pelajaran
                                     </ChillButton>
                                     <Link href={route('learn')} className="block w-full">
                                         <ChillButton type="button" variant="secondary" className="w-full">
-                                            Kembali ke Peta
+                                            Kembali ke peta
                                         </ChillButton>
                                     </Link>
                                 </>
