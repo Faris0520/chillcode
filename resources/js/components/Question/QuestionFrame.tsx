@@ -1,35 +1,42 @@
 import { ChillButton } from '@/components/ChillButton';
 import { type PlayerQuestion } from '@/components/Question/types';
 import { Translation, type TranslationLevelValue, type TranslationTerm } from '@/components/Translation';
+import { ArrowUpDown, Bug, ListChecks, TextCursorInput } from 'lucide-react';
 import { type ReactNode, useEffect } from 'react';
 
-const typeLabels: Record<string, string> = {
-    multiple_choice: 'Pilihan ganda',
-    arrange_code: 'Susun kode',
-    fill_blank: 'Isi bagian rumpang',
-    find_bug: 'Temukan bug',
+const typeMeta: Record<string, { label: string; icon: typeof ListChecks }> = {
+    multiple_choice: { label: 'Pilih jawaban', icon: ListChecks },
+    arrange_code: { label: 'Susun kode', icon: ArrowUpDown },
+    fill_blank: { label: 'Isi yang kosong', icon: TextCursorInput },
+    find_bug: { label: 'Temukan bug', icon: Bug },
 };
 
 export function QuestionPrompt({
     question,
+    promptOverride,
     showQuestion = true,
     level = 'full',
     terms = [],
     onOpenTranslation,
 }: {
     question: PlayerQuestion;
+    promptOverride?: string;
     showQuestion?: boolean;
     level?: TranslationLevelValue;
     terms?: TranslationTerm[];
     onOpenTranslation?: () => void;
 }) {
+    const meta = typeMeta[question.type] ?? { label: 'Soal', icon: ListChecks };
+    const Icon = meta.icon;
+
     return (
-        <div className="space-y-2">
-            <span className="bg-brand-soft text-brand inline-flex rounded-full px-3 py-0.5 text-xs font-black tracking-wide uppercase">
-                {typeLabels[question.type] ?? 'Soal'}
+        <div className="space-y-3">
+            <span className="bg-brand-soft text-brand inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-black">
+                <Icon className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" aria-hidden="true" />
+                <span>{meta.label}</span>
             </span>
             <Translation
-                text={question.question}
+                text={promptOverride ?? question.question}
                 translation={question.question_translation}
                 level={level}
                 context="question"
@@ -44,7 +51,7 @@ export function QuestionPrompt({
 export function QuestionFrame({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
     return (
         <div className="flex min-h-0 flex-1 flex-col">
-            <div className="min-w-0 flex-1 space-y-4 overflow-y-auto px-4 py-5">{children}</div>
+            <div className="min-w-0 flex-1 space-y-5 overflow-y-auto px-4 py-5">{children}</div>
             {footer}
         </div>
     );

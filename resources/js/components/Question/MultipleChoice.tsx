@@ -58,15 +58,22 @@ export function MultipleChoice({ question, locked, result, onSubmit, level, term
                             aria-pressed={isSelected}
                             onClick={() => setSelected(index)}
                             className={cn(
-                                'focus-visible:outline-focus flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-colors focus-visible:outline-3 focus-visible:outline-offset-2',
-                                isCorrect && 'border-forest bg-forest-soft',
-                                isWrong && 'border-cherry bg-cherry-soft',
+                                'focus-visible:outline-focus flex min-h-14 w-full items-center gap-3.5 rounded-2xl border-2 px-4 py-3 text-left transition-all focus-visible:outline-3 focus-visible:outline-offset-2',
+                                isCorrect && 'border-forest bg-forest-soft shadow-[0_3px_0_var(--color-forest)]',
+                                isWrong && 'border-cherry bg-cherry-soft shadow-[0_3px_0_var(--color-cherry)]',
                                 !result && isSelected && 'border-brand bg-brand-soft shadow-[0_3px_0_var(--color-brand-dark)]',
-                                !result && !isSelected && 'border-line bg-white',
-                                result && !isCorrect && !isWrong && 'border-line bg-white',
+                                !result && !isSelected && 'border-line bg-white shadow-[0_3px_0_#E2E6F2] hover:bg-[#FAFBFD]',
+                                result && !isCorrect && !isWrong && 'border-line bg-white opacity-75',
                             )}
                         >
-                            <span className="bg-snow text-ink flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black">
+                            <span
+                                className={cn(
+                                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-xs font-black',
+                                    !result && isSelected
+                                        ? 'border-brand/40 bg-brand text-white'
+                                        : 'border-line text-muted bg-white',
+                                )}
+                            >
                                 {index + 1}
                             </span>
                             <span className="text-ink text-[15px] font-bold">{option}</span>
