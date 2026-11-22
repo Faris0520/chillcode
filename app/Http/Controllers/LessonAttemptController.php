@@ -10,8 +10,10 @@ use App\Models\Question;
 use App\Models\User;
 use App\Services\AnswerChecker;
 use App\Services\LessonCompletionService;
+use App\Services\TranslationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -22,6 +24,7 @@ class LessonAttemptController extends Controller
     public function __construct(
         private AnswerChecker $checker,
         private LessonCompletionService $completion,
+        private TranslationService $translation,
     ) {}
 
     /**
@@ -37,10 +40,16 @@ class LessonAttemptController extends Controller
             abort(403);
         }
 
+        /** @var array{translation_open_count?: int|null} $validated */
+        $validated = $request->validate([
+            'translation_open_count' => ['sometimes', 'nullable', 'integer', 'min:0'],
+        ]);
+
+        $translationOpenCount = (int) ($validated['translation_open_count'] ?? 0);
         $questions = $lesson->questions()->orderBy('position')->orderBy('id')->get();
 
-        $attempt = Cache::lock('lesson-start:'.$user->id.':'.$lesson->id, 10)->block(5, function () use ($user, $lesson, $questions): LessonAttempt {
-            return DB::transaction(function () use ($user, $lesson, $questions): LessonAttempt {
+        $attempt = Cache::lock('lesson-start:'.$user->id.':'.$lesson->id, 10)->block(5, function () use ($user, $lesson, $questions, $translationOpenCount): LessonAttempt {
+            return DB::transaction(function () use ($user, $lesson, $questions, $translationOpenCount): LessonAttempt {
                 $attemptNumber = LessonAttempt::query()
                     ->where('user_id', $user->id)
                     ->where('lesson_id', $lesson->id)
@@ -52,6 +61,7 @@ class LessonAttemptController extends Controller
                     'lesson_id' => $lesson->id,
                     'attempt_number' => $attemptNumber,
                     'total_questions' => $questions->count(),
+                    'translation_open_count' => $translationOpenCount,
                     'started_at' => now(),
                 ]);
             });
@@ -59,7 +69,7 @@ class LessonAttemptController extends Controller
 
         return response()->json([
             'attempt_id' => $attempt->id,
-            'questions' => QuestionResource::collectionFor($questions, $lesson->showsTranslation()),
+            'questions' => QuestionResource::collectionFor($questions, $this->translation->showsTranslation($lesson)),
         ]);
     }
 
@@ -141,7 +151,7 @@ class LessonAttemptController extends Controller
                     'retry' => ! $result->isCorrect && ! $isRetry,
                 ];
 
-                if ($current->lesson?->showsTranslation()) {
+                if ($current->lesson !== null && $this->translation->showsTranslation($current->lesson)) {
                     $payload['explanation_translation'] = $question->explanation_translation;
                 }
 
@@ -160,5 +170,17 @@ class LessonAttemptController extends Controller
         Gate::authorize('complete', $attempt);
 
         return response()->json($this->completion->complete($attempt)->toArray());
+    }
+
+    /**
+     * Record a manual translation view during an open attempt.
+     */
+    public function openTranslation(LessonAttempt $attempt): Response
+    {
+        Gate::authorize('openTranslation', $attempt);
+
+        $attempt->increment('translation_open_count');
+
+        return response()->noContent();
     }
 }

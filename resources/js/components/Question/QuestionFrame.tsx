@@ -1,5 +1,6 @@
 import { ChillButton } from '@/components/ChillButton';
 import { type PlayerQuestion } from '@/components/Question/types';
+import { Translation, type TranslationLevelValue, type TranslationTerm } from '@/components/Translation';
 import { type ReactNode, useEffect } from 'react';
 
 const typeLabels: Record<string, string> = {
@@ -9,14 +10,33 @@ const typeLabels: Record<string, string> = {
     find_bug: 'Temukan bug',
 };
 
-export function QuestionPrompt({ question, showQuestion = true }: { question: PlayerQuestion; showQuestion?: boolean }) {
+export function QuestionPrompt({
+    question,
+    showQuestion = true,
+    level = 'full',
+    terms = [],
+    onOpenTranslation,
+}: {
+    question: PlayerQuestion;
+    showQuestion?: boolean;
+    level?: TranslationLevelValue;
+    terms?: TranslationTerm[];
+    onOpenTranslation?: () => void;
+}) {
     return (
         <div className="space-y-2">
             <span className="bg-brand-soft text-brand inline-flex rounded-full px-3 py-0.5 text-xs font-black tracking-wide uppercase">
                 {typeLabels[question.type] ?? 'Soal'}
             </span>
-            {showQuestion && <h2 className="text-ink text-lg leading-snug font-black whitespace-pre-wrap">{question.question}</h2>}
-            {question.question_translation && <p className="text-muted text-sm font-semibold">Artinya: {question.question_translation}</p>}
+            <Translation
+                text={question.question}
+                translation={question.question_translation}
+                level={level}
+                context="question"
+                terms={terms}
+                showText={showQuestion}
+                onOpen={onOpenTranslation}
+            />
         </div>
     );
 }

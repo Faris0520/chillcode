@@ -1,3 +1,5 @@
+import { type TranslationLevelValue, type TranslationTerm } from '@/components/Translation';
+
 export interface PlayerQuestion {
     id: number;
     type: string;
@@ -27,4 +29,7 @@ export interface QuestionComponentProps {
     locked: boolean;
     result: AnswerResult | null;
     onSubmit: (answer: QuestionAnswer) => void;
+    level?: TranslationLevelValue;
+    terms?: TranslationTerm[];
+    onOpenTranslation?: () => void;
 }

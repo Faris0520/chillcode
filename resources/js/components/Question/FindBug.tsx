@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { Bug, Check } from 'lucide-react';
 import { useState } from 'react';
 
-export function FindBug({ question, locked, result, onSubmit }: QuestionComponentProps) {
+export function FindBug({ question, locked, result, onSubmit, level, terms, onOpenTranslation }: QuestionComponentProps) {
     const lines = question.options ?? [];
     const [selected, setSelected] = useState<number | null>(null);
     const correctLine = result?.correct_answer.line;
@@ -17,7 +17,7 @@ export function FindBug({ question, locked, result, onSubmit }: QuestionComponen
                 ) : undefined
             }
         >
-            <QuestionPrompt question={question} />
+            <QuestionPrompt question={question} level={level} terms={terms} onOpenTranslation={onOpenTranslation} />
             <p className="text-muted text-sm font-semibold">Ketuk baris yang salah.</p>
             <div className="border-editor-line bg-editor space-y-2 overflow-hidden rounded-2xl border p-3">
                 {lines.map((line, index) => {

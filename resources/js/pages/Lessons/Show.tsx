@@ -5,6 +5,7 @@ import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
 import { QuestionRenderer } from '@/components/Question/QuestionRenderer';
 import { type AnswerResult, type PlayerQuestion, type QuestionAnswer } from '@/components/Question/types';
+import { Translation } from '@/components/Translation';
 import { errorMessage, http } from '@/lib/http';
 import { Head, Link } from '@inertiajs/react';
 import { X } from 'lucide-react';
@@ -65,10 +66,23 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
     const [submitting, setSubmitting] = useState(false);
     const [finishing, setFinishing] = useState(false);
     const [exitOpen, setExitOpen] = useState(false);
+    const [preAttemptTranslationCount, setPreAttemptTranslationCount] = useState(0);
+    const preAttemptTranslationCountRef = useRef(0);
     const retriedQuestionIds = useRef<Set<number>>(new Set());
 
     const currentQuestion = queue[index] ?? null;
     const isRetry = originalCount > 0 && index >= originalCount;
+
+    function recordTranslationOpen() {
+        if (attemptId !== null) {
+            void http.post(route('attempts.translation', attemptId)).catch(() => {});
+
+            return;
+        }
+
+        preAttemptTranslationCountRef.current += 1;
+        setPreAttemptTranslationCount(preAttemptTranslationCountRef.current);
+    }
 
     async function startAttempt() {
         if (questionCount === 0) {
@@ -81,13 +95,17 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
         retriedQuestionIds.current = new Set();
 
         try {
-            const { data } = await http.post<{ attempt_id: number; questions: PlayerQuestion[] }>(route('lessons.start', lesson.id));
+            const { data } = await http.post<{ attempt_id: number; questions: PlayerQuestion[] }>(route('lessons.start', lesson.id), {
+                translation_open_count: preAttemptTranslationCountRef.current || preAttemptTranslationCount,
+            });
 
             if (data.questions.length === 0) {
                 setError('Materi ini belum memiliki soal.');
                 return;
             }
 
+            preAttemptTranslationCountRef.current = 0;
+            setPreAttemptTranslationCount(0);
             setAttemptId(data.attempt_id);
             setQueue(data.questions);
             setOriginalCount(data.questions.length);
@@ -208,17 +226,14 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
 
                             <h1 className="text-2xl leading-tight font-black">{lesson.title}</h1>
 
-                            <div
-                                className="text-ink [&_a]:text-brand [&_code]:bg-snow [&_p]:text-body space-y-3 overflow-x-auto text-[15px] leading-relaxed [&_code]:rounded [&_code]:px-1 [&_code]:font-mono [&_h1]:text-xl [&_h1]:font-black [&_h2]:text-lg [&_h2]:font-black [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_strong]:font-extrabold [&_ul]:list-disc [&_ul]:pl-5"
-                                dangerouslySetInnerHTML={{ __html: lesson.content_html }}
+                            <Translation
+                                text={lesson.content_html}
+                                translation={lesson.content_translation}
+                                level={lesson.translation_level}
+                                context="lesson"
+                                terms={terms}
+                                onOpen={recordTranslationOpen}
                             />
-
-                            {lesson.content_translation && (
-                                <div className="bg-brand-soft rounded-2xl p-4">
-                                    <p className="text-brand mb-1 text-xs font-black tracking-wide uppercase">Terjemahan</p>
-                                    <p className="text-body text-sm leading-relaxed font-medium whitespace-pre-wrap">{lesson.content_translation}</p>
-                                </div>
-                            )}
 
                             {lesson.code_example && (
                                 <div className="space-y-2">
@@ -227,7 +242,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </div>
                             )}
 
-                            {terms.length > 0 && (
+                            {terms.length > 0 && lesson.translation_level !== 'minimal' && (
                                 <div className="space-y-2">
                                     <p className="text-muted text-xs font-black tracking-wider uppercase">Istilah</p>
                                     <ul className="space-y-2">
@@ -286,6 +301,9 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                             question={currentQuestion}
                             locked={submitting || lastResult !== null}
                             result={lastResult}
+                            level={lesson.translation_level}
+                            terms={terms}
+                            onOpenTranslation={recordTranslationOpen}
                             onSubmit={(answer) => void submitAnswer(answer)}
                         />
 
@@ -298,9 +316,16 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                     <p className={`text-lg font-black ${lastResult.is_correct ? 'text-forest' : 'text-cherry'}`}>
                                         {lastResult.is_correct ? 'Benar!' : 'Belum tepat'}
                                     </p>
-                                    <p className="text-ink mt-1 text-sm font-semibold">
-                                        {lastResult.explanation_translation || lastResult.explanation}
-                                    </p>
+                                    <div className="mt-1">
+                                        <Translation
+                                            text={lastResult.explanation}
+                                            translation={lastResult.explanation_translation}
+                                            level={lesson.translation_level}
+                                            context="explanation"
+                                            terms={terms}
+                                            onOpen={recordTranslationOpen}
+                                        />
+                                    </div>
                                     {lastResult.retry && <p className="text-muted mt-1 text-xs font-bold">Soal ini diulang sekali di akhir.</p>}
                                 </div>
                                 <ChillButton type="button" className="w-full" loading={finishing} onClick={() => void goNext()}>
