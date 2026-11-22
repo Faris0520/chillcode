@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { type ButtonHTMLAttributes, forwardRef } from 'react';
 
 interface ChillButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+    variant?: 'primary' | 'secondary' | 'danger' | 'success' | 'ghost';
     loading?: boolean;
 }
 
@@ -20,6 +20,7 @@ const ChillButton = forwardRef<HTMLButtonElement, ChillButtonProps>(
             primary: `border border-transparent bg-brand text-white shadow-[0_4px_0_var(--color-brand-dark)] hover:bg-brand-hover enabled:active:bg-brand-dark ${press}`,
             secondary: `border-2 border-line bg-white text-brand shadow-[0_4px_0_var(--color-line)] hover:bg-snow enabled:active:bg-line ${press}`,
             danger: `border border-transparent bg-cherry text-white shadow-[0_4px_0_var(--color-cherry-dark)] hover:bg-cherry/90 enabled:active:bg-cherry-dark ${press}`,
+            success: `border border-transparent bg-forest text-white shadow-[0_4px_0_var(--color-forest-dark)] hover:bg-forest/90 enabled:active:bg-forest-dark ${press}`,
             ghost: 'border border-transparent bg-transparent text-brand hover:bg-brand-soft enabled:active:bg-brand-soft/70',
         };
 

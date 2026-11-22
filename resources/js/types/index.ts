@@ -57,6 +57,23 @@ export interface LearnLesson {
     title: string;
     position: number;
     status: LessonStatusValue;
+    best_accuracy?: number | null;
+}
+
+export interface LearnSummary {
+    active_lesson: {
+        id: number;
+        title: string;
+    } | null;
+    daily: {
+        completed: number;
+        goal: number;
+    };
+    level: {
+        level: number;
+        current_xp: number;
+        target_xp: number;
+    };
 }
 
 export interface LearnUnit {
@@ -69,4 +86,3 @@ export interface LearnUnit {
     lesson_count: number;
     lessons: LearnLesson[];
 }
-
