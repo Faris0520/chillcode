@@ -22,6 +22,7 @@ class LessonAttemptPolicyTest extends TestCase
 
         $this->assertTrue($gate->allows('answer', $attempt));
         $this->assertTrue($gate->allows('complete', $attempt));
+        $this->assertTrue($gate->allows('openTranslation', $attempt));
     }
 
     public function test_another_user_cannot_answer_or_complete_an_attempt(): void
@@ -34,6 +35,7 @@ class LessonAttemptPolicyTest extends TestCase
 
         $this->assertFalse($gate->allows('answer', $attempt));
         $this->assertFalse($gate->allows('complete', $attempt));
+        $this->assertFalse($gate->allows('openTranslation', $attempt));
     }
 
     public function test_owner_can_complete_but_cannot_answer_a_finished_attempt(): void
@@ -45,7 +47,8 @@ class LessonAttemptPolicyTest extends TestCase
         $gate = Gate::forUser($owner);
 
         $this->assertFalse($gate->allows('answer', $attempt->refresh()));
-        $this->assertTrue($gate->allows('complete', $attempt));
+        $this->assertFalse($gate->allows('complete', $attempt));
+        $this->assertFalse($gate->allows('openTranslation', $attempt));
     }
 
     private function attemptFor(User $user): LessonAttempt

@@ -43,6 +43,7 @@ class LearnTest extends TestCase
         $this->seed([UnitSeeder::class, SampleContentSeeder::class]);
 
         $user = User::factory()->learner()->create();
+        $firstLesson = Lesson::query()->where('title', 'Your First Program')->firstOrFail();
 
         $this->actingAs($user)
             ->get(route('learn'))
@@ -54,8 +55,16 @@ class LearnTest extends TestCase
                 ->where('units.0.passed_count', 0)
                 ->where('units.0.lesson_count', 3)
                 ->where('units.0.lessons.0.status', 'unlocked')
+                ->where('units.0.lessons.0.best_accuracy', null)
                 ->where('units.0.lessons.1.status', 'locked')
-                ->where('units.0.lessons.2.status', 'locked'));
+                ->where('units.0.lessons.2.status', 'locked')
+                ->where('summary.active_lesson.id', $firstLesson->id)
+                ->where('summary.active_lesson.title', 'Your First Program')
+                ->where('summary.daily.completed', 0)
+                ->where('summary.daily.goal', 1)
+                ->where('summary.level.level', 1)
+                ->where('summary.level.current_xp', 0)
+                ->where('summary.level.target_xp', 100));
     }
 
     public function test_learning_map_reflects_passed_lessons_and_unlocks_next_unit(): void
@@ -102,6 +111,57 @@ class LearnTest extends TestCase
                 ->where('units.1.passed_count', 0)
                 ->where('units.1.lesson_count', 1)
                 ->where('units.1.lessons.0.id', $unitTwoFirstLesson->id)
-                ->where('units.1.lessons.0.status', 'unlocked'));
+                ->where('units.1.lessons.0.status', 'unlocked')
+                ->where('units.0.lessons.0.best_accuracy', 87.5)
+                ->where('summary.daily.completed', 3)
+                ->where('summary.active_lesson.id', $unitTwoFirstLesson->id));
+    }
+
+    public function test_learning_map_counts_only_passes_from_today_and_keeps_the_best_accuracy(): void
+    {
+        $this->seed([UnitSeeder::class, SampleContentSeeder::class]);
+
+        $user = User::factory()->learner()->create();
+        $lessons = Unit::query()->where('position', 1)->firstOrFail()->lessons()->orderBy('position')->limit(2)->get();
+        $yesterday = $lessons[0];
+        $today = $lessons[1];
+
+        LessonAttempt::query()->create([
+            'user_id' => $user->id,
+            'lesson_id' => $yesterday->id,
+            'attempt_number' => 1,
+            'total_questions' => 4,
+            'correct_count' => 4,
+            'accuracy' => 100,
+            'passed' => true,
+            'xp_earned' => 20,
+            'translation_open_count' => 0,
+            'started_at' => now('Asia/Jakarta')->startOfDay()->subSecond()->utc(),
+            'completed_at' => now('Asia/Jakarta')->startOfDay()->subSecond()->utc(),
+        ]);
+
+        foreach ([40, 90] as $index => $accuracy) {
+            LessonAttempt::query()->create([
+                'user_id' => $user->id,
+                'lesson_id' => $today->id,
+                'attempt_number' => $index + 1,
+                'total_questions' => 10,
+                'correct_count' => (int) ($accuracy / 10),
+                'accuracy' => $accuracy,
+                'passed' => $accuracy >= 70,
+                'xp_earned' => 0,
+                'translation_open_count' => 0,
+                'started_at' => now(),
+                'completed_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($user)
+            ->get(route('learn'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('summary.daily.completed', 1)
+                ->where('units.0.lessons.0.best_accuracy', 100)
+                ->where('units.0.lessons.1.best_accuracy', 90));
     }
 }

@@ -5,10 +5,12 @@ import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
 import { QuestionRenderer } from '@/components/Question/QuestionRenderer';
 import { type AnswerResult, type PlayerQuestion, type QuestionAnswer } from '@/components/Question/types';
+import { Translation } from '@/components/Translation';
 import { errorMessage, http } from '@/lib/http';
-import { Head, Link } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Flame, X, Zap } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { type SharedData } from '@/types';
 
 interface TermItem {
     id: number;
@@ -19,10 +21,14 @@ interface TermItem {
 interface LessonPayload {
     id: number;
     title: string;
+    position?: number;
+    unit_title?: string | null;
+    unit_position?: number | null;
     content_html: string;
     code_example?: string | null;
     translation_level: 'full' | 'partial' | 'minimal';
     content_translation?: string | null;
+    content_translation_html?: string | null;
 }
 
 interface Summary {
@@ -53,10 +59,12 @@ function formatAccuracy(value: number): string {
 }
 
 export default function Show({ lesson, terms, question_count: questionCount }: LessonShowProps) {
+    const { auth } = usePage<SharedData>().props;
     const [step, setStep] = useState<Step>('lesson');
     const [attemptId, setAttemptId] = useState<number | null>(null);
     const [queue, setQueue] = useState<PlayerQuestion[]>([]);
     const [originalCount, setOriginalCount] = useState(0);
+    const [firstPassCorrect, setFirstPassCorrect] = useState(0);
     const [index, setIndex] = useState(0);
     const [lastResult, setLastResult] = useState<AnswerResult | null>(null);
     const [summary, setSummary] = useState<Summary | null>(null);
@@ -65,10 +73,24 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
     const [submitting, setSubmitting] = useState(false);
     const [finishing, setFinishing] = useState(false);
     const [exitOpen, setExitOpen] = useState(false);
+    const [openTermId, setOpenTermId] = useState<number | null>(null);
+    const [preAttemptTranslationCount, setPreAttemptTranslationCount] = useState(0);
+    const preAttemptTranslationCountRef = useRef(0);
     const retriedQuestionIds = useRef<Set<number>>(new Set());
 
     const currentQuestion = queue[index] ?? null;
     const isRetry = originalCount > 0 && index >= originalCount;
+
+    function recordTranslationOpen() {
+        if (attemptId !== null) {
+            void http.post(route('attempts.translation', attemptId)).catch(() => {});
+
+            return;
+        }
+
+        preAttemptTranslationCountRef.current += 1;
+        setPreAttemptTranslationCount(preAttemptTranslationCountRef.current);
+    }
 
     async function startAttempt() {
         if (questionCount === 0) {
@@ -81,16 +103,21 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
         retriedQuestionIds.current = new Set();
 
         try {
-            const { data } = await http.post<{ attempt_id: number; questions: PlayerQuestion[] }>(route('lessons.start', lesson.id));
+            const { data } = await http.post<{ attempt_id: number; questions: PlayerQuestion[] }>(route('lessons.start', lesson.id), {
+                translation_open_count: preAttemptTranslationCountRef.current || preAttemptTranslationCount,
+            });
 
             if (data.questions.length === 0) {
                 setError('Materi ini belum memiliki soal.');
                 return;
             }
 
+            preAttemptTranslationCountRef.current = 0;
+            setPreAttemptTranslationCount(0);
             setAttemptId(data.attempt_id);
             setQueue(data.questions);
             setOriginalCount(data.questions.length);
+            setFirstPassCorrect(0);
             setIndex(0);
             setLastResult(null);
             setSummary(null);
@@ -118,6 +145,10 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             });
 
             setLastResult(data);
+
+            if (data.is_correct && !isRetry) {
+                setFirstPassCorrect((count) => count + 1);
+            }
 
             if (data.retry && !retriedQuestionIds.current.has(question.id)) {
                 retriedQuestionIds.current.add(question.id);
@@ -192,8 +223,9 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                             >
                                 <X className="h-6 w-6" />
                             </Link>
-                            <span className="text-brand text-[11px] font-black tracking-wider uppercase">
-                                {levelLabels[lesson.translation_level]}
+                            <span className="text-ink min-w-0 truncate text-center text-xs font-black">
+                                {lesson.unit_position ? `Unit ${lesson.unit_position}` : 'Materi'}
+                                {lesson.position ? ` · Pelajaran ${lesson.position}` : ''}
                             </span>
                             <span className="text-muted w-11 text-right text-xs font-black">{questionCount} soal</span>
                         </header>
@@ -206,19 +238,23 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </p>
                             </div>
 
-                            <h1 className="text-2xl leading-tight font-black">{lesson.title}</h1>
+                            <div className="space-y-2">
+                                <span className="bg-brand-soft text-brand inline-flex rounded-full px-3 py-0.5 text-xs font-black tracking-wider uppercase">
+                                    {levelLabels[lesson.translation_level]}
+                                </span>
+                                <h1 className="text-2xl leading-tight font-black">{lesson.title}</h1>
+                                {lesson.unit_title && <p className="text-muted text-sm font-bold">{lesson.unit_title}</p>}
+                            </div>
 
-                            <div
-                                className="text-ink [&_a]:text-brand [&_code]:bg-snow [&_p]:text-body space-y-3 overflow-x-auto text-[15px] leading-relaxed [&_code]:rounded [&_code]:px-1 [&_code]:font-mono [&_h1]:text-xl [&_h1]:font-black [&_h2]:text-lg [&_h2]:font-black [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_strong]:font-extrabold [&_ul]:list-disc [&_ul]:pl-5"
-                                dangerouslySetInnerHTML={{ __html: lesson.content_html }}
+                            <Translation
+                                text={lesson.content_html}
+                                translation={lesson.content_translation}
+                                translationHtml={lesson.content_translation_html}
+                                level={lesson.translation_level}
+                                context="lesson"
+                                terms={terms}
+                                onOpen={recordTranslationOpen}
                             />
-
-                            {lesson.content_translation && (
-                                <div className="bg-brand-soft rounded-2xl p-4">
-                                    <p className="text-brand mb-1 text-xs font-black tracking-wide uppercase">Terjemahan</p>
-                                    <p className="text-body text-sm leading-relaxed font-medium whitespace-pre-wrap">{lesson.content_translation}</p>
-                                </div>
-                            )}
 
                             {lesson.code_example && (
                                 <div className="space-y-2">
@@ -227,17 +263,31 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </div>
                             )}
 
-                            {terms.length > 0 && (
+                            {terms.length > 0 && lesson.translation_level !== 'minimal' && (
                                 <div className="space-y-2">
-                                    <p className="text-muted text-xs font-black tracking-wider uppercase">Istilah</p>
-                                    <ul className="space-y-2">
+                                    <p className="text-muted text-xs font-black tracking-wider uppercase">Istilah kunci</p>
+                                    <ul className="flex flex-wrap gap-2">
                                         {terms.map((term) => (
-                                            <li key={term.id} className="bg-brand-soft rounded-xl px-3 py-2">
-                                                <p className="text-brand text-sm font-black">{term.term}</p>
-                                                <p className="text-body text-sm font-semibold">{term.meaning}</p>
+                                            <li key={term.id}>
+                                                <button
+                                                    type="button"
+                                                    aria-expanded={openTermId === term.id}
+                                                    onClick={() => setOpenTermId((current) => (current === term.id ? null : term.id))}
+                                                    className="bg-brand-soft text-brand focus-visible:outline-focus rounded-full px-3 py-1.5 text-sm font-black focus-visible:outline-3 focus-visible:outline-offset-2"
+                                                >
+                                                    {term.term}
+                                                </button>
                                             </li>
                                         ))}
                                     </ul>
+                                    {terms
+                                        .filter((term) => term.id === openTermId)
+                                        .map((term) => (
+                                            <p key={term.id} className="text-body text-sm font-semibold">
+                                                <span className="text-brand font-black">{term.term}: </span>
+                                                {term.meaning}
+                                            </p>
+                                        ))}
                                 </div>
                             )}
                         </main>
@@ -286,6 +336,9 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                             question={currentQuestion}
                             locked={submitting || lastResult !== null}
                             result={lastResult}
+                            level={lesson.translation_level}
+                            terms={terms}
+                            onOpenTranslation={recordTranslationOpen}
                             onSubmit={(answer) => void submitAnswer(answer)}
                         />
 
@@ -298,12 +351,25 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                     <p className={`text-lg font-black ${lastResult.is_correct ? 'text-forest' : 'text-cherry'}`}>
                                         {lastResult.is_correct ? 'Benar!' : 'Belum tepat'}
                                     </p>
-                                    <p className="text-ink mt-1 text-sm font-semibold">
-                                        {lastResult.explanation_translation || lastResult.explanation}
-                                    </p>
+                                    <div className="mt-1">
+                                        <Translation
+                                            text={lastResult.explanation}
+                                            translation={lastResult.explanation_translation}
+                                            level={lesson.translation_level}
+                                            context="explanation"
+                                            terms={terms}
+                                            onOpen={recordTranslationOpen}
+                                        />
+                                    </div>
                                     {lastResult.retry && <p className="text-muted mt-1 text-xs font-bold">Soal ini diulang sekali di akhir.</p>}
                                 </div>
-                                <ChillButton type="button" className="w-full" loading={finishing} onClick={() => void goNext()}>
+                                <ChillButton
+                                    type="button"
+                                    variant={lastResult.is_correct ? 'success' : 'danger'}
+                                    className="w-full"
+                                    loading={finishing}
+                                    onClick={() => void goNext()}
+                                >
                                     Lanjut
                                 </ChillButton>
                             </footer>
@@ -314,22 +380,59 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                 {step === 'summary' && summary && (
                     <div className="flex min-h-dvh flex-1 flex-col">
                         <main className="flex-1 space-y-6 px-4 py-8 text-center">
-                            <Mascot expression={summary.passed ? 'happy' : 'think'} size={88} className="mx-auto" />
-                            <div className="space-y-1">
-                                <h1 className="text-3xl font-black">{summary.passed ? 'Lulus' : 'Belum lulus'}</h1>
-                                <p className="text-muted text-sm font-bold">{lesson.title}</p>
+                            <Mascot expression={summary.passed ? 'happy' : 'think'} size={104} className="mx-auto" />
+                            <div className="space-y-1.5">
+                                <h1 className={`text-3xl font-black tracking-tight ${summary.passed ? 'text-brand' : 'text-ink'}`}>
+                                    {summary.passed ? 'Pelajaran selesai!' : 'Belum lulus'}
+                                </h1>
+                                <p className="text-muted mx-auto max-w-xs text-sm leading-relaxed font-semibold">
+                                    {summary.passed
+                                        ? `Kamu menyelesaikan ${lesson.title} dan lulus. Ingatanmu makin kuat.`
+                                        : `Kamu belum mencapai target kelulusan di ${lesson.title}. Yuk coba lagi!`}
+                                </p>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="border-line rounded-2xl border p-4">
-                                    <p className="text-ink text-2xl font-black">{formatAccuracy(summary.accuracy)}%</p>
-                                    <p className="text-muted text-xs font-bold">Akurasi</p>
+                            <div className="grid grid-cols-3 gap-2.5">
+                                <div className="overflow-hidden rounded-2xl border-2 border-[#FFC800] bg-white">
+                                    <div className="bg-[#FFC800] px-2 py-1.5 text-[11px] font-black tracking-wide text-[#5C3B00] uppercase">
+                                        XP Didapat
+                                    </div>
+                                    <div className="text-ink flex items-center justify-center gap-1 py-4 text-xl font-black tabular-nums">
+                                        <Zap className="h-5 w-5 fill-[#FFC800] text-[#FFC800]" aria-hidden="true" />
+                                        <span>+{summary.xp}</span>
+                                    </div>
                                 </div>
-                                <div className="border-line rounded-2xl border p-4">
-                                    <p className="text-brand text-2xl font-black">+{summary.xp} XP</p>
-                                    <p className="text-muted text-xs font-bold">XP</p>
+
+                                <div className="border-forest overflow-hidden rounded-2xl border-2 bg-white">
+                                    <div className="bg-forest px-2 py-1.5 text-[11px] font-black tracking-wide text-white uppercase">
+                                        Akurasi
+                                    </div>
+                                    <div className="text-ink py-4 text-xl font-black tabular-nums">
+                                        {formatAccuracy(summary.accuracy)}%
+                                    </div>
+                                </div>
+
+                                <div className="overflow-hidden rounded-2xl border-2 border-[#2B6FEA] bg-white">
+                                    <div className="bg-[#2B6FEA] px-2 py-1.5 text-[11px] font-black tracking-wide text-white uppercase">
+                                        Benar
+                                    </div>
+                                    <div className="text-ink py-4 text-xl font-black tabular-nums">
+                                        {firstPassCorrect}/{originalCount}
+                                    </div>
                                 </div>
                             </div>
+
+                            {summary.passed && (
+                                <div className="bg-snow flex items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-sm font-semibold">
+                                    <Flame className="text-flame fill-flame h-5 w-5 shrink-0" aria-hidden="true" />
+                                    <p className="text-body">
+                                        <span className="text-ink font-black">Target harian tercapai!</span>{' '}
+                                        {auth.user?.current_streak
+                                            ? `Streak kamu sekarang ${auth.user.current_streak} hari.`
+                                            : 'Pertahankan semangat belajarmu.'}
+                                    </p>
+                                </div>
+                            )}
 
                             {summary.level_up !== null && <p className="text-brand text-sm font-black">Naik ke level {summary.level_up}</p>}
 
@@ -343,42 +446,46 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </ul>
                             )}
 
-                            {summary.passed && summary.next_lesson && (
-                                <p className="text-body text-sm font-bold">Materi berikutnya: {summary.next_lesson.title}</p>
-                            )}
-
                             {error && <p className="text-cherry text-sm font-bold">{error}</p>}
                         </main>
 
-                        <div className="border-line sticky bottom-0 flex flex-col gap-3 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                        <div className="border-line sticky bottom-0 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                             {summary.passed ? (
-                                <>
-                                    <Link href={route('learn')} className="block w-full">
-                                        <ChillButton type="button" className="w-full">
-                                            Kembali ke Peta
-                                        </ChillButton>
-                                    </Link>
+                                <div className="flex items-center gap-3">
                                     <ChillButton
                                         type="button"
                                         variant="secondary"
-                                        className="w-full"
+                                        className="w-1/3 shrink-0"
                                         loading={starting}
                                         onClick={() => void startAttempt()}
                                     >
                                         Ulangi
                                     </ChillButton>
-                                </>
+                                    {summary.next_lesson ? (
+                                        <Link href={route('lessons.show', summary.next_lesson.id)} className="block flex-1">
+                                            <ChillButton type="button" className="w-full">
+                                                Pelajaran berikutnya
+                                            </ChillButton>
+                                        </Link>
+                                    ) : (
+                                        <Link href={route('learn')} className="block flex-1">
+                                            <ChillButton type="button" className="w-full">
+                                                Kembali ke peta
+                                            </ChillButton>
+                                        </Link>
+                                    )}
+                                </div>
                             ) : (
-                                <>
-                                    <ChillButton type="button" className="w-full" loading={starting} onClick={() => void startAttempt()}>
-                                        Ulangi
-                                    </ChillButton>
-                                    <Link href={route('learn')} className="block w-full">
+                                <div className="flex items-center gap-3">
+                                    <Link href={route('learn')} className="block w-1/3 shrink-0">
                                         <ChillButton type="button" variant="secondary" className="w-full">
-                                            Kembali ke Peta
+                                            Peta
                                         </ChillButton>
                                     </Link>
-                                </>
+                                    <ChillButton type="button" className="flex-1" loading={starting} onClick={() => void startAttempt()}>
+                                        Ulangi pelajaran
+                                    </ChillButton>
+                                </div>
                             )}
                         </div>
                     </div>

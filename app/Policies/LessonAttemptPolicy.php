@@ -22,4 +22,12 @@ class LessonAttemptPolicy
     {
         return (int) $attempt->user_id === (int) $user->id;
     }
+
+    /**
+     * The attempt belongs to the learner and is still open.
+     */
+    public function openTranslation(User $user, LessonAttempt $attempt): bool
+    {
+        return $this->answer($user, $attempt);
+    }
 }

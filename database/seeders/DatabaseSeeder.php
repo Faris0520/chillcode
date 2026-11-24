@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             UnitSeeder::class,
             BadgeSeeder::class,
-            SampleContentSeeder::class,
+            ContentSeeder::class,
         ]);
     }
 }

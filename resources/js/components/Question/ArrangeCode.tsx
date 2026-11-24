@@ -14,7 +14,7 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useState, type PointerEvent as ReactPointerEvent } from 'react';
 
 interface CodeLine {
@@ -61,104 +61,109 @@ function shuffleLines(lines: string[]): CodeLine[] {
     return items;
 }
 
-function SortableLine({
+function renderSyntax(code: string) {
+    const tokens = code.split(/("[^"]*"|'[^']*')/g);
+
+    return tokens.map((token, idx) => {
+        if ((token.startsWith('"') && token.endsWith('"')) || (token.startsWith("'") && token.endsWith("'"))) {
+            return (
+                <span key={idx} className="text-[#86EFAC]">
+                    {token}
+                </span>
+            );
+        }
+
+        return <span key={idx}>{token}</span>;
+    });
+}
+
+function PlacedSlot({
     line,
-    index,
-    total,
+    slotNumber,
     locked,
-    onMove,
+    onRemove,
 }: {
     line: CodeLine;
-    index: number;
-    total: number;
+    slotNumber: number;
     locked: boolean;
-    onMove: (index: number, direction: -1 | 1) => void;
+    onRemove: (id: string) => void;
 }) {
-    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id: line.id,
         disabled: locked,
     });
 
     return (
-        <li
+        <div
             ref={setNodeRef}
             style={{
                 transform: CSS.Transform.toString(transform),
                 transition,
             }}
-            className={cn('flex items-stretch gap-2', isDragging && 'relative z-10')}
+            className={cn(
+                'border-editor-line bg-editor-raised flex min-h-12 items-center gap-3 rounded-xl border px-3.5 py-2.5 shadow-xs',
+                isDragging && 'relative z-10 ring-2 ring-[#7CC4FF]',
+            )}
         >
+            <span className="w-4 shrink-0 font-mono text-xs text-[#64748B] select-none">{slotNumber}</span>
             <button
                 type="button"
-                ref={setActivatorNodeRef}
                 disabled={locked}
-                aria-label={`Seret baris ${index + 1}`}
-                className="border-line text-muted flex w-11 shrink-0 touch-none items-center justify-center rounded-xl border bg-white disabled:opacity-40"
+                onClick={() => onRemove(line.id)}
+                className="min-w-0 flex-1 touch-none overflow-x-auto text-left font-mono text-sm whitespace-pre text-[#7CC4FF]"
+                aria-label={`Keluarkan baris ${slotNumber}: ${line.text}`}
                 {...attributes}
                 {...listeners}
             >
-                <GripVertical className="h-5 w-5" aria-hidden="true" />
+                {renderSyntax(line.text)}
             </button>
-            <div className="border-editor-line bg-editor min-w-0 flex-1 overflow-x-auto rounded-xl border px-3 py-2">
-                <code className="block font-mono text-sm whitespace-pre text-[#E6E9F5]">{line.text}</code>
-            </div>
-            <div className="flex shrink-0 flex-col gap-1">
+            {!locked && (
                 <button
                     type="button"
-                    aria-label={`Naikkan baris ${index + 1}`}
-                    disabled={locked || index === 0}
-                    onClick={() => onMove(index, -1)}
-                    className="border-line text-ink focus-visible:outline-focus flex h-11 w-11 items-center justify-center rounded-xl border bg-white focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-40"
+                    onClick={() => onRemove(line.id)}
+                    aria-label={`Hapus baris ${slotNumber}`}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#9AA3C7] hover:bg-white/10 hover:text-white"
                 >
-                    <ChevronUp className="h-5 w-5" aria-hidden="true" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <button
-                    type="button"
-                    aria-label={`Turunkan baris ${index + 1}`}
-                    disabled={locked || index === total - 1}
-                    onClick={() => onMove(index, 1)}
-                    className="border-line text-ink focus-visible:outline-focus flex h-11 w-11 items-center justify-center rounded-xl border bg-white focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-40"
-                >
-                    <ChevronDown className="h-5 w-5" aria-hidden="true" />
-                </button>
-            </div>
-        </li>
+            )}
+        </div>
     );
 }
 
-export function ArrangeCode({ question, locked, result, onSubmit }: QuestionComponentProps) {
-    const [lines, setLines] = useState(() => shuffleLines(question.options ?? []));
+export function ArrangeCode({ question, locked, result, onSubmit, level, terms, onOpenTranslation }: QuestionComponentProps) {
+    const totalSlots = (question.options ?? []).length;
+    const [pool, setPool] = useState<CodeLine[]>(() => shuffleLines(question.options ?? []));
+    const [placed, setPlaced] = useState<CodeLine[]>([]);
+
     const sensors = useSensors(
         useSensor(MousePointerSensor, { activationConstraint: { distance: 8 } }),
         useSensor(TouchSensor, { activationConstraint: { distance: 10 } }),
         useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
     );
 
-    function move(index: number, direction: -1 | 1) {
+    function addToEditor(line: CodeLine) {
         if (locked) {
             return;
         }
 
-        const target = index + direction;
+        setPool((current) => current.filter((item) => item.id !== line.id));
+        setPlaced((current) => [...current, line]);
+    }
 
-        if (target < 0 || target >= lines.length) {
+    function removeFromEditor(id: string) {
+        if (locked) {
             return;
         }
 
-        setLines((current) => {
-            const next = [...current];
-            const moving = next[index];
-            const destination = next[target];
+        const target = placed.find((item) => item.id === id);
 
-            if (moving === undefined || destination === undefined) {
-                return current;
-            }
+        if (!target) {
+            return;
+        }
 
-            next[index] = destination;
-            next[target] = moving;
-
-            return next;
-        });
+        setPlaced((current) => current.filter((item) => item.id !== id));
+        setPool((current) => [...current, target]);
     }
 
     function onDragEnd(event: DragEndEvent) {
@@ -168,7 +173,7 @@ export function ArrangeCode({ question, locked, result, onSubmit }: QuestionComp
             return;
         }
 
-        setLines((current) => {
+        setPlaced((current) => {
             const from = current.findIndex((line) => line.id === active.id);
             const to = current.findIndex((line) => line.id === over.id);
 
@@ -180,37 +185,69 @@ export function ArrangeCode({ question, locked, result, onSubmit }: QuestionComp
         });
     }
 
+    const emptySlotCount = Math.max(totalSlots - placed.length, 0);
+    const isComplete = totalSlots > 0 && placed.length === totalSlots;
+
     return (
         <QuestionFrame
             footer={
                 result === null ? (
-                    <CheckBar disabled={locked || lines.length === 0} onClick={() => onSubmit({ position: lines.map((line) => line.text) })} />
+                    <CheckBar disabled={locked || !isComplete} onClick={() => onSubmit({ position: placed.map((line) => line.text) })} />
                 ) : undefined
             }
         >
-            <QuestionPrompt question={question} />
-            <p className="text-muted text-sm font-semibold">
-                Susun baris dari atas ke bawah. Seret gagang di kiri, atau pakai tombol naik dan turun.
-            </p>
-            <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                accessibility={{
-                    screenReaderInstructions: {
-                        draggable:
-                            'Untuk mengangkat baris, tekan spasi. Pindahkan dengan tombol panah atas dan bawah. Tekan spasi lagi untuk meletakkan. Tombol naik dan turun juga bisa dipakai.',
-                    },
-                }}
-                onDragEnd={onDragEnd}
-            >
-                <SortableContext items={lines.map((line) => line.id)} strategy={verticalListSortingStrategy}>
-                    <ol className="space-y-2">
-                        {lines.map((line, index) => (
-                            <SortableLine key={line.id} line={line} index={index} total={lines.length} locked={locked} onMove={move} />
+            <QuestionPrompt question={question} level={level} terms={terms} onOpenTranslation={onOpenTranslation} />
+
+            <div className="border-editor-line bg-editor overflow-hidden rounded-2xl border shadow-sm">
+                <div className="border-editor-line flex items-center justify-between border-b px-4 py-2.5">
+                    <div className="flex items-center gap-2">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" aria-hidden="true" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" aria-hidden="true" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" aria-hidden="true" />
+                        <span className="ml-2 font-mono text-xs font-semibold text-[#9AA3C7]">main.py</span>
+                    </div>
+                    <span className="font-mono text-[11px] font-bold tracking-wider text-[#9AA3C7] uppercase">PYTHON</span>
+                </div>
+
+                <div className="space-y-2.5 p-3.5">
+                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+                        <SortableContext items={placed.map((line) => line.id)} strategy={verticalListSortingStrategy}>
+                            {placed.map((line, index) => (
+                                <PlacedSlot key={line.id} line={line} slotNumber={index + 1} locked={locked} onRemove={removeFromEditor} />
+                            ))}
+                        </SortableContext>
+                    </DndContext>
+
+                    {Array.from({ length: emptySlotCount }).map((_, idx) => (
+                        <div
+                            key={`empty-${idx}`}
+                            className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-dashed border-[#2A3555] px-3.5 py-2.5"
+                        >
+                            <span className="w-4 shrink-0 font-mono text-xs text-[#64748B] select-none">{placed.length + idx + 1}</span>
+                            <span className="text-xs text-[#475569]"></span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {pool.length > 0 && (
+                <div className="space-y-2.5">
+                    <p className="text-muted text-xs font-black tracking-wider uppercase">Ketuk atau seret baris ke editor</p>
+                    <div className="space-y-2.5">
+                        {pool.map((line) => (
+                            <button
+                                key={line.id}
+                                type="button"
+                                disabled={locked}
+                                onClick={() => addToEditor(line)}
+                                className="border-line text-ink focus-visible:outline-focus flex min-h-12 w-full items-center overflow-x-auto rounded-2xl border-2 bg-white px-4 py-3 text-left font-mono text-sm font-semibold whitespace-pre shadow-[0_3px_0_#E2E6F2] transition-all hover:bg-[#FAFBFD] active:translate-y-0.5 active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-50"
+                            >
+                                {line.text}
+                            </button>
                         ))}
-                    </ol>
-                </SortableContext>
-            </DndContext>
+                    </div>
+                </div>
+            )}
         </QuestionFrame>
     );
 }
