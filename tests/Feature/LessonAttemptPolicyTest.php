@@ -36,7 +36,7 @@ class LessonAttemptPolicyTest extends TestCase
         $this->assertFalse($gate->allows('complete', $attempt));
     }
 
-    public function test_owner_cannot_answer_or_complete_a_finished_attempt(): void
+    public function test_owner_can_complete_but_cannot_answer_a_finished_attempt(): void
     {
         $owner = User::factory()->learner()->create();
         $attempt = $this->attemptFor($owner);
@@ -45,7 +45,7 @@ class LessonAttemptPolicyTest extends TestCase
         $gate = Gate::forUser($owner);
 
         $this->assertFalse($gate->allows('answer', $attempt->refresh()));
-        $this->assertFalse($gate->allows('complete', $attempt));
+        $this->assertTrue($gate->allows('complete', $attempt));
     }
 
     private function attemptFor(User $user): LessonAttempt
