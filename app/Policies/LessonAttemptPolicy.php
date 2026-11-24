@@ -16,10 +16,10 @@ class LessonAttemptPolicy
     }
 
     /**
-     * The attempt belongs to the learner and is still open.
+     * The attempt belongs to the learner.
      */
     public function complete(User $user, LessonAttempt $attempt): bool
     {
-        return $this->answer($user, $attempt);
+        return (int) $attempt->user_id === (int) $user->id;
     }
 }

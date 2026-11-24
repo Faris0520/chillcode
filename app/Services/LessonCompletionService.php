@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\TermSource;
 use App\Models\Badge;
+use App\Models\Lesson;
 use App\Models\LessonAttempt;
 use Illuminate\Support\Facades\DB;
 
@@ -30,6 +31,20 @@ class LessonCompletionService
 
             if ($locked->completed_at !== null) {
                 $attempt->setRawAttributes($locked->getAttributes(), true);
+
+                if ($locked->completion_result !== null) {
+                    $stored = $locked->completion_result;
+                    $nextLesson = $stored['next_lesson'] === null ? null : (new Lesson)->forceFill($stored['next_lesson']);
+
+                    return new CompletionResult(
+                        accuracy: (float) $stored['accuracy'],
+                        passed: $stored['passed'],
+                        xp: $stored['xp'],
+                        levelUp: $stored['level_up'],
+                        newBadges: $stored['new_badges'],
+                        nextLesson: $nextLesson,
+                    );
+                }
 
                 return $this->resultFrom($locked);
             }
@@ -81,9 +96,11 @@ class LessonCompletionService
                 ? $user->level
                 : null;
 
+            $result = $this->resultFrom($locked, $accuracy, $levelUp, $newBadges);
+            $locked->fill(['completion_result' => $result->toArray()])->save();
             $attempt->setRawAttributes($locked->getAttributes(), true);
 
-            return $this->resultFrom($locked, $accuracy, $levelUp, $newBadges);
+            return $result;
         });
     }
 

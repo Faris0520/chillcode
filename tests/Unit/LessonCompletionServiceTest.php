@@ -213,6 +213,34 @@ class LessonCompletionServiceTest extends TestCase
         $this->assertDatabaseCount('user_terms', 1);
     }
 
+    public function test_completion_rolls_back_when_a_side_effect_fails(): void
+    {
+        $xpService = new class extends XpService
+        {
+            public function forLessonCompletion(LessonAttempt $attempt): int
+            {
+                $attempt->user()->increment('xp', 20);
+
+                throw new \RuntimeException('XP failure');
+            }
+        };
+        $service = new LessonCompletionService($xpService, new StreakService, new BadgeService, new LeitnerService, $this->progressService);
+        $user = User::factory()->learner()->create(['xp' => 0]);
+        [$unit] = $this->seedTwoUnitsWithLessons();
+        $attempt = $this->attemptWithAnswers($user, $unit->lessons()->firstOrFail(), 1, 1);
+
+        try {
+            $service->complete($attempt);
+            $this->fail('Expected the XP service to fail.');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('XP failure', $exception->getMessage());
+        }
+
+        $this->assertNull($attempt->refresh()->completed_at);
+        $this->assertNull($attempt->completion_result);
+        $this->assertSame(0, $user->refresh()->xp);
+    }
+
     public function test_passing_attempt_runs_xp_streak_leitner_and_badge_services_in_order(): void
     {
         $callOrder = [];
@@ -293,6 +321,8 @@ class LessonCompletionServiceTest extends TestCase
         $this->assertSame(46, $result->xp);
         $this->assertSame(2, $result->levelUp);
         $this->assertSame([['code' => 'hello_world', 'name' => 'Hello World']], $result->newBadges);
+        $this->assertSame($result->toArray(), $service->complete($attempt)->toArray());
+        $this->assertSame(['xp', 'streak:lesson', 'leitner:print:lesson', 'badge'], $callOrder);
     }
 
     public function test_failed_attempt_does_not_increment_daily_activities_lessons_passed(): void

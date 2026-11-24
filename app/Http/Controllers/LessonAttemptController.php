@@ -159,6 +159,26 @@ class LessonAttemptController extends Controller
     {
         Gate::authorize('complete', $attempt);
 
-        return response()->json($this->completion->complete($attempt)->toArray());
+        $result = DB::transaction(function () use ($attempt) {
+            $current = LessonAttempt::query()->whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+
+            if ($current->completed_at === null) {
+                $answers = $current->answerAttempts()->get(['question_id', 'is_correct', 'is_retry']);
+                $firstAnswers = $answers->where('is_retry', false);
+                $retryIds = $answers->where('is_retry', true)->pluck('question_id');
+
+                if ($current->total_questions === 0
+                    || $firstAnswers->count() !== $current->total_questions
+                    || $firstAnswers->where('is_correct', false)->whereNotIn('question_id', $retryIds)->isNotEmpty()) {
+                    throw ValidationException::withMessages([
+                        'attempt' => 'Selesaikan semua soal dan soal ulangan sebelum menyelesaikan pelajaran.',
+                    ]);
+                }
+            }
+
+            return $this->completion->complete($current);
+        });
+
+        return response()->json($result->toArray());
     }
 }

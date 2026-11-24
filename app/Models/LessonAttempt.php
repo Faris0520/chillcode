@@ -25,6 +25,7 @@ class LessonAttempt extends Model
         'translation_open_count',
         'started_at',
         'completed_at',
+        'completion_result',
     ];
 
     /**
@@ -42,6 +43,7 @@ class LessonAttempt extends Model
             'translation_open_count' => 'integer',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'completion_result' => 'array',
         ];
     }
 

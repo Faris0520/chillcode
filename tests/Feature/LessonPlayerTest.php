@@ -556,15 +556,54 @@ class LessonPlayerTest extends TestCase
         $this->assertNull($attempt->refresh()->completed_at);
     }
 
-    public function test_completing_an_attempt_again_returns_403(): void
+    public function test_completing_an_attempt_again_returns_the_original_result(): void
+    {
+        ['user' => $user, 'attempt' => $attempt, 'question' => $question] = $this->openAttempt();
+        AnswerAttempt::query()->create([
+            'lesson_attempt_id' => $attempt->id,
+            'question_id' => $question->id,
+            'answer' => ['index' => 1],
+            'is_correct' => true,
+            'is_retry' => false,
+        ]);
+
+        $first = $this->actingAs($user)->postJson(route('attempts.complete', $attempt))->assertOk();
+        Lesson::query()->whereKey($first->json('next_lesson.id'))->update(['title' => 'Updated title']);
+
+        $second = $this->actingAs($user)
+            ->postJson(route('attempts.complete', $attempt))
+            ->assertOk();
+
+        $this->assertSame($first->json(), $second->json());
+    }
+
+    public function test_complete_rejects_unanswered_questions(): void
     {
         ['user' => $user, 'attempt' => $attempt] = $this->openAttempt();
 
-        $this->actingAs($user)->postJson(route('attempts.complete', $attempt))->assertOk();
+        $this->actingAs($user)->postJson(route('attempts.complete', $attempt))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('attempt');
 
-        $this->actingAs($user)
-            ->postJson(route('attempts.complete', $attempt))
-            ->assertForbidden();
+        $this->assertNull($attempt->refresh()->completed_at);
+    }
+
+    public function test_complete_rejects_unanswered_retries(): void
+    {
+        ['user' => $user, 'attempt' => $attempt, 'question' => $question] = $this->openAttempt();
+        AnswerAttempt::query()->create([
+            'lesson_attempt_id' => $attempt->id,
+            'question_id' => $question->id,
+            'answer' => ['index' => 0],
+            'is_correct' => false,
+            'is_retry' => false,
+        ]);
+
+        $this->actingAs($user)->postJson(route('attempts.complete', $attempt))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('attempt');
+
+        $this->assertNull($attempt->refresh()->completed_at);
     }
 
     /**
