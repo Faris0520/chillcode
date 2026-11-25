@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TermSource;
 use App\Enums\TranslationLevel;
 use App\Models\AnswerAttempt;
 use App\Models\Lesson;
@@ -10,6 +11,7 @@ use App\Models\Question;
 use App\Models\Term;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\UserTerm;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -482,6 +484,66 @@ class LessonPlayerTest extends TestCase
         $this->assertDatabaseCount('daily_activities', 0);
     }
 
+    public function test_complete_marks_passing_attempt_unlocks_next_lesson_and_adds_terms(): void
+    {
+        $this->withoutVite();
+        $this->travelTo('2026-11-15 10:00:00+07:00');
+
+        ['user' => $user, 'lesson' => $lesson, 'nextLesson' => $nextLesson] = $this->openLesson();
+        $term = Term::factory()->create(['term' => 'print', 'slug' => 'print']);
+        $lesson->terms()->attach($term);
+
+        $first = $this->multipleChoice($lesson, 1);
+        $second = $this->multipleChoice($lesson, 2);
+        $attempt = LessonAttempt::query()->create([
+            'user_id' => $user->id,
+            'lesson_id' => $lesson->id,
+            'attempt_number' => 1,
+            'total_questions' => 2,
+            'started_at' => now(),
+        ]);
+        AnswerAttempt::query()->create([
+            'lesson_attempt_id' => $attempt->id,
+            'question_id' => $first->id,
+            'answer' => ['index' => 1],
+            'is_correct' => true,
+            'is_retry' => false,
+        ]);
+        AnswerAttempt::query()->create([
+            'lesson_attempt_id' => $attempt->id,
+            'question_id' => $second->id,
+            'answer' => ['index' => 1],
+            'is_correct' => true,
+            'is_retry' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->postJson(route('attempts.complete', $attempt))
+            ->assertOk()
+            ->assertJsonPath('accuracy', 100)
+            ->assertJsonPath('passed', true)
+            ->assertJsonPath('xp', 0)
+            ->assertJsonPath('level_up', null)
+            ->assertJsonPath('new_badges', [])
+            ->assertJsonPath('next_lesson', [
+                'id' => $nextLesson->id,
+                'title' => 'Comments',
+            ]);
+
+        $userTerm = UserTerm::query()
+            ->where('user_id', $user->id)
+            ->where('term_id', $term->id)
+            ->firstOrFail();
+        $this->assertSame(1, $userTerm->box);
+        $this->assertFalse($userTerm->mastered);
+        $this->assertSame(TermSource::Lesson, $userTerm->source);
+        $this->assertSame('2026-11-16', $userTerm->next_review_at->toDateString());
+
+        $this->actingAs($user)
+            ->get(route('lessons.show', $nextLesson))
+            ->assertOk();
+    }
+
     public function test_completing_another_users_attempt_returns_403(): void
     {
         ['attempt' => $attempt] = $this->openAttempt();
@@ -494,15 +556,54 @@ class LessonPlayerTest extends TestCase
         $this->assertNull($attempt->refresh()->completed_at);
     }
 
-    public function test_completing_an_attempt_again_returns_403(): void
+    public function test_completing_an_attempt_again_returns_the_original_result(): void
+    {
+        ['user' => $user, 'attempt' => $attempt, 'question' => $question] = $this->openAttempt();
+        AnswerAttempt::query()->create([
+            'lesson_attempt_id' => $attempt->id,
+            'question_id' => $question->id,
+            'answer' => ['index' => 1],
+            'is_correct' => true,
+            'is_retry' => false,
+        ]);
+
+        $first = $this->actingAs($user)->postJson(route('attempts.complete', $attempt))->assertOk();
+        Lesson::query()->whereKey($first->json('next_lesson.id'))->update(['title' => 'Updated title']);
+
+        $second = $this->actingAs($user)
+            ->postJson(route('attempts.complete', $attempt))
+            ->assertOk();
+
+        $this->assertSame($first->json(), $second->json());
+    }
+
+    public function test_complete_rejects_unanswered_questions(): void
     {
         ['user' => $user, 'attempt' => $attempt] = $this->openAttempt();
 
-        $this->actingAs($user)->postJson(route('attempts.complete', $attempt))->assertOk();
+        $this->actingAs($user)->postJson(route('attempts.complete', $attempt))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('attempt');
 
-        $this->actingAs($user)
-            ->postJson(route('attempts.complete', $attempt))
-            ->assertForbidden();
+        $this->assertNull($attempt->refresh()->completed_at);
+    }
+
+    public function test_complete_rejects_unanswered_retries(): void
+    {
+        ['user' => $user, 'attempt' => $attempt, 'question' => $question] = $this->openAttempt();
+        AnswerAttempt::query()->create([
+            'lesson_attempt_id' => $attempt->id,
+            'question_id' => $question->id,
+            'answer' => ['index' => 0],
+            'is_correct' => false,
+            'is_retry' => false,
+        ]);
+
+        $this->actingAs($user)->postJson(route('attempts.complete', $attempt))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('attempt');
+
+        $this->assertNull($attempt->refresh()->completed_at);
     }
 
     /**
