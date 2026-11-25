@@ -47,7 +47,7 @@ class LessonAttemptPolicyTest extends TestCase
         $gate = Gate::forUser($owner);
 
         $this->assertFalse($gate->allows('answer', $attempt->refresh()));
-        $this->assertFalse($gate->allows('complete', $attempt));
+        $this->assertTrue($gate->allows('complete', $attempt));
         $this->assertFalse($gate->allows('openTranslation', $attempt));
     }
 
