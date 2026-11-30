@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DictionaryController;
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LessonAttemptController;
 use App\Http\Controllers\LessonController;
@@ -23,9 +24,9 @@ Route::middleware(['auth', 'learner'])->group(function () {
     Route::post('attempts/{attempt}/translation-views', [LessonAttemptController::class, 'openTranslation'])->name('attempts.translation');
     Route::post('attempts/{attempt}/complete', [LessonAttemptController::class, 'complete'])->name('attempts.complete');
 
-    Route::get('dictionary', function () {
-        return Inertia::render('dictionary');
-    })->name('dictionary');
+    Route::get('dictionary', [DictionaryController::class, 'index'])->name('dictionary');
+    Route::post('dictionary/{term}', [DictionaryController::class, 'store'])->name('dictionary.store');
+    Route::delete('dictionary/{term}', [DictionaryController::class, 'destroy'])->name('dictionary.destroy');
 
     Route::get('review', function () {
         return Inertia::render('review');

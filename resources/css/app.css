@@ -173,6 +173,22 @@
     body {
         @apply bg-white text-body antialiased;
     }
+
+    button:not(:disabled),
+    a[href],
+    summary,
+    select,
+    label[for],
+    input[type='checkbox'],
+    input[type='radio'],
+    [role='button']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
 }
 
 .font-mono {

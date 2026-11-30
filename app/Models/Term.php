@@ -6,6 +6,7 @@ use Database\Factories\TermFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Term extends Model
 {
@@ -29,5 +30,13 @@ class Term extends Model
     public function lessons(): BelongsToMany
     {
         return $this->belongsToMany(Lesson::class, 'lesson_term');
+    }
+
+    /**
+     * @return HasMany<UserTerm, $this>
+     */
+    public function userTerms(): HasMany
+    {
+        return $this->hasMany(UserTerm::class);
     }
 }
