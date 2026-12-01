@@ -167,3 +167,42 @@ export interface ProfileEditProps {
     };
     badges: BadgeItem[];
 }
+
+export interface ReviewCard {
+    user_term_id: number;
+    term: string;
+    meaning: string;
+    definition: string;
+    example: string | null;
+    box: number;
+}
+
+export interface ReviewAnswerFeedback {
+    user_term_id: number;
+    remembered: boolean;
+    previous_box: number;
+    box: number;
+    mastered: boolean;
+    next_review_at: string;
+}
+
+export interface ReviewSummary {
+    total_terms: number;
+    correct_count: number;
+    accuracy: number;
+    xp: number;
+    level_up: number | null;
+    new_badges: { code: string; name: string }[];
+    remaining_due: number;
+}
+
+export interface ReviewPageProps {
+    due_count: number;
+    next_review: string | null;
+    summary: {
+        per_box: Record<string, number>;
+        mastered: number;
+        total: number;
+    };
+    max_per_session: number;
+}

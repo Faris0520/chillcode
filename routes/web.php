@@ -6,6 +6,7 @@ use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LessonAttemptController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Settings\PasswordController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -29,9 +30,10 @@ Route::middleware(['auth', 'learner'])->group(function () {
     Route::post('dictionary/{term}', [DictionaryController::class, 'store'])->name('dictionary.store');
     Route::delete('dictionary/{term}', [DictionaryController::class, 'destroy'])->name('dictionary.destroy');
 
-    Route::get('review', function () {
-        return Inertia::render('review');
-    })->name('review');
+    Route::get('review', [ReviewController::class, 'index'])->name('review');
+    Route::post('review/sessions', [ReviewController::class, 'start'])->name('review.start');
+    Route::post('review/sessions/{session}/answers', [ReviewController::class, 'answer'])->name('review.answer');
+    Route::post('review/sessions/{session}/complete', [ReviewController::class, 'complete'])->name('review.complete');
 
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile');
     Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
