@@ -1,3 +1,4 @@
+import { badgeVisuals } from '@/components/BadgeGrid';
 import { ChillButton } from '@/components/ChillButton';
 import { CodeBlock } from '@/components/CodeBlock';
 import { Mascot } from '@/components/Mascot';
@@ -5,12 +6,13 @@ import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
 import { QuestionRenderer } from '@/components/Question/QuestionRenderer';
 import { type AnswerResult, type PlayerQuestion, type QuestionAnswer } from '@/components/Question/types';
+import { ToastContainer, fireToast } from '@/components/Toast';
 import { Translation } from '@/components/Translation';
 import { errorMessage, http } from '@/lib/http';
-import { Head, Link, usePage } from '@inertiajs/react';
-import { Flame, X, Zap } from 'lucide-react';
-import { useRef, useState } from 'react';
 import { type SharedData } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Award, BookmarkPlus, Flame, TrendingUp, X, Zap } from 'lucide-react';
+import { useRef, useState } from 'react';
 
 interface TermItem {
     id: number;
@@ -180,6 +182,10 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             const { data } = await http.post<Summary>(route('attempts.complete', attemptId));
             setSummary(data);
             setStep('summary');
+
+            for (const badge of data.new_badges) {
+                fireToast('success', `Lencana baru: ${badge.name}`);
+            }
         } catch (caught) {
             setError(errorMessage(caught));
         } finally {
@@ -190,6 +196,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
     return (
         <div className="bg-snow text-ink min-h-dvh">
             <Head title={lesson.title} />
+            <ToastContainer />
 
             <Modal
                 open={exitOpen}
@@ -379,72 +386,136 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
 
                 {step === 'summary' && summary && (
                     <div className="flex min-h-dvh flex-1 flex-col">
-                        <main className="flex-1 space-y-6 px-4 py-8 text-center">
-                            <Mascot expression={summary.passed ? 'happy' : 'think'} size={104} className="mx-auto" />
-                            <div className="space-y-1.5">
-                                <h1 className={`text-3xl font-black tracking-tight ${summary.passed ? 'text-brand' : 'text-ink'}`}>
-                                    {summary.passed ? 'Pelajaran selesai!' : 'Belum lulus'}
-                                </h1>
-                                <p className="text-muted mx-auto max-w-xs text-sm leading-relaxed font-semibold">
-                                    {summary.passed
-                                        ? `Kamu menyelesaikan ${lesson.title} dan lulus. Ingatanmu makin kuat.`
-                                        : `Kamu belum mencapai target kelulusan di ${lesson.title}. Yuk coba lagi!`}
-                                </p>
+                        <main className="flex-1 space-y-5 px-4 py-6 text-center">
+                            <div className="space-y-3 pt-2">
+                                <Mascot expression={summary.passed ? 'happy' : 'think'} size={96} className="mx-auto" />
+                                <div className="space-y-1">
+                                    <h1 className={`text-2xl leading-tight font-black tracking-tight ${summary.passed ? 'text-brand' : 'text-ink'}`}>
+                                        {summary.passed ? 'Pelajaran selesai' : 'Belum lulus'}
+                                    </h1>
+                                    <p className="text-body mx-auto max-w-xs text-sm leading-relaxed font-medium">
+                                        {summary.passed
+                                            ? `Kamu menyelesaikan ${lesson.title} dan lulus. Ingatanmu makin kuat.`
+                                            : `Kamu belum mencapai batas lulus di ${lesson.title}. Coba lagi untuk membuka materi berikutnya.`}
+                                    </p>
+                                </div>
                             </div>
 
                             <div className="grid grid-cols-3 gap-2.5">
                                 <div className="overflow-hidden rounded-2xl border-2 border-[#FFC800] bg-white">
-                                    <div className="bg-[#FFC800] px-2 py-1.5 text-[11px] font-black tracking-wide text-[#5C3B00] uppercase">
-                                        XP Didapat
+                                    <div className="bg-[#FFC800] px-2 py-1.5 text-xs font-extrabold text-[#5C3B00]">
+                                        XP didapat
                                     </div>
-                                    <div className="text-ink flex items-center justify-center gap-1 py-4 text-xl font-black tabular-nums">
-                                        <Zap className="h-5 w-5 fill-[#FFC800] text-[#FFC800]" aria-hidden="true" />
+                                    <div className="text-ink flex items-center justify-center gap-1 py-3.5 text-xl font-black tabular-nums">
+                                        <Zap className="h-4 w-4 fill-[#FFC800] text-[#FFC800]" aria-hidden="true" />
                                         <span>+{summary.xp}</span>
                                     </div>
                                 </div>
 
                                 <div className="border-forest overflow-hidden rounded-2xl border-2 bg-white">
-                                    <div className="bg-forest px-2 py-1.5 text-[11px] font-black tracking-wide text-white uppercase">
+                                    <div className="bg-forest px-2 py-1.5 text-xs font-extrabold text-white">
                                         Akurasi
                                     </div>
-                                    <div className="text-ink py-4 text-xl font-black tabular-nums">
+                                    <div className="text-ink py-3.5 text-xl font-black tabular-nums">
                                         {formatAccuracy(summary.accuracy)}%
                                     </div>
                                 </div>
 
                                 <div className="overflow-hidden rounded-2xl border-2 border-[#2B6FEA] bg-white">
-                                    <div className="bg-[#2B6FEA] px-2 py-1.5 text-[11px] font-black tracking-wide text-white uppercase">
+                                    <div className="bg-[#2B6FEA] px-2 py-1.5 text-xs font-extrabold text-white">
                                         Benar
                                     </div>
-                                    <div className="text-ink py-4 text-xl font-black tabular-nums">
+                                    <div className="text-ink py-3.5 text-xl font-black tabular-nums">
                                         {firstPassCorrect}/{originalCount}
                                     </div>
                                 </div>
                             </div>
 
-                            {summary.passed && (
-                                <div className="bg-snow flex items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-sm font-semibold">
-                                    <Flame className="text-flame fill-flame h-5 w-5 shrink-0" aria-hidden="true" />
-                                    <p className="text-body">
-                                        <span className="text-ink font-black">Target harian tercapai!</span>{' '}
-                                        {auth.user?.current_streak
-                                            ? `Streak kamu sekarang ${auth.user.current_streak} hari.`
-                                            : 'Pertahankan semangat belajarmu.'}
-                                    </p>
-                                </div>
-                            )}
+                            <div className="space-y-3 text-left">
+                                {summary.passed && (
+                                    <div className="border-line bg-snow flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm">
+                                        <Flame className="text-flame fill-flame h-5 w-5 shrink-0" aria-hidden="true" />
+                                        <p className="text-body leading-snug font-medium">
+                                            <span className="text-ink font-black">Target harian tercapai</span>{' '}
+                                            {auth.user?.current_streak && auth.user.current_streak > 0
+                                                ? `Streak kamu sekarang ${auth.user.current_streak} hari.`
+                                                : 'Langkah bagus untuk menjaga ritme belajarmu.'}
+                                        </p>
+                                    </div>
+                                )}
 
-                            {summary.level_up !== null && <p className="text-brand text-sm font-black">Naik ke level {summary.level_up}</p>}
+                                {summary.level_up !== null && (
+                                    <div className="border-brand-light bg-brand-soft flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm">
+                                        <TrendingUp className="text-brand h-5 w-5 shrink-0 stroke-[2.2]" aria-hidden="true" />
+                                        <p className="text-brand font-extrabold tabular-nums">
+                                            Naik ke Level {summary.level_up}
+                                        </p>
+                                    </div>
+                                )}
 
-                            {summary.new_badges.length > 0 && (
-                                <ul className="space-y-2 text-left">
-                                    {summary.new_badges.map((badge) => (
-                                        <li key={badge.code} className="bg-brand-soft text-brand rounded-xl px-3 py-2 text-sm font-black">
-                                            Lencana baru: {badge.name}
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
+                                {summary.passed && terms.length > 0 && (
+                                    <section
+                                        aria-label="Istilah masuk kamus"
+                                        className="border-line space-y-3 rounded-2xl border bg-white p-4"
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <BookmarkPlus className="text-brand h-4 w-4 shrink-0 stroke-[2.2]" aria-hidden="true" />
+                                            <h2 className="text-ink text-sm font-black tabular-nums">
+                                                {terms.length} istilah masuk kamus
+                                            </h2>
+                                        </div>
+                                        <ul className="flex flex-wrap gap-2">
+                                            {terms.map((term) => (
+                                                <li
+                                                    key={term.id}
+                                                    className="bg-brand-soft text-brand rounded-xl px-3 py-1.5 text-xs font-extrabold"
+                                                >
+                                                    <span>{term.term}</span>
+                                                    <span className="mx-1.5 opacity-50" aria-hidden="true">
+                                                        ·
+                                                    </span>
+                                                    <span className="font-bold">{term.meaning}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </section>
+                                )}
+
+                                {summary.new_badges.length > 0 && (
+                                    <ul className="space-y-3" aria-label="Lencana baru diperoleh">
+                                        {summary.new_badges.map((badge) => {
+                                            const meta = badgeVisuals[badge.code];
+                                            const BadgeIcon = meta?.icon ?? Award;
+
+                                            return (
+                                                <li
+                                                    key={badge.code}
+                                                    className="flex items-center gap-3.5 rounded-2xl border-2 border-[#F5B800] bg-[#FFFBEB] px-4 py-3.5 shadow-[0_3px_0_#E0A800]"
+                                                >
+                                                    <span
+                                                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFC800] text-[#5C3B00] ring-2 ring-white/70 ring-inset"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <BadgeIcon className="h-5 w-5 stroke-[2.3]" />
+                                                    </span>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="text-xs font-extrabold text-[#7A5200]">Lencana baru</p>
+                                                        <p className="text-ink mt-0.5 text-sm leading-snug font-black">
+                                                            <span>{badge.name}</span>
+                                                            {meta?.shortDescription && (
+                                                                <span className="text-body font-semibold">
+                                                                    {' · '}
+                                                                    {meta.shortDescription}
+                                                                </span>
+                                                            )}
+                                                        </p>
+                                                    </div>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                )}
+                            </div>
 
                             {error && <p className="text-cherry text-sm font-bold">{error}</p>}
                         </main>
