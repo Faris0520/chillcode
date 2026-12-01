@@ -70,6 +70,63 @@ class ProgressService
     }
 
     /**
+     * Passed and total lesson counts, one row per unit, and the first unlocked lesson.
+     *
+     * @return array{
+     *     passed: int,
+     *     total: int,
+     *     per_unit: list<array{id: int, title: string, position: int, translation_level: string, passed: int, total: int, lesson_statuses: list<string>}>,
+     *     next_lesson: array{id: int, title: string}|null
+     * }
+     */
+    public function summary(User $user): array
+    {
+        $statuses = $this->lessonStatus($user);
+
+        $units = Unit::query()
+            ->with(['lessons' => static fn ($query) => $query->select('id', 'unit_id', 'title', 'position')->orderBy('position')])
+            ->orderBy('position')
+            ->get();
+
+        $perUnit = [];
+        $nextLesson = null;
+
+        foreach ($units as $unit) {
+            $lessonStatuses = $unit->lessons
+                ->map(fn (Lesson $lesson): string => $statuses->get($lesson->id, LessonStatus::Locked)->value)
+                ->values()
+                ->all();
+
+            if ($nextLesson === null) {
+                $unlocked = $unit->lessons->first(
+                    fn (Lesson $lesson): bool => $statuses->get($lesson->id) === LessonStatus::Unlocked,
+                );
+
+                if ($unlocked !== null) {
+                    $nextLesson = ['id' => $unlocked->id, 'title' => $unlocked->title];
+                }
+            }
+
+            $perUnit[] = [
+                'id' => $unit->id,
+                'title' => $unit->title,
+                'position' => $unit->position,
+                'translation_level' => $unit->translation_level?->value ?? 'full',
+                'passed' => count(array_filter($lessonStatuses, fn (string $status): bool => $status === LessonStatus::Passed->value)),
+                'total' => count($lessonStatuses),
+                'lesson_statuses' => $lessonStatuses,
+            ];
+        }
+
+        return [
+            'passed' => $statuses->filter(fn (LessonStatus $status): bool => $status === LessonStatus::Passed)->count(),
+            'total' => $statuses->count(),
+            'per_unit' => $perUnit,
+            'next_lesson' => $nextLesson,
+        ];
+    }
+
+    /**
      * Find the next lesson in global order (units.position, lessons.position).
      */
     public function nextLesson(Lesson $lesson): ?Lesson
