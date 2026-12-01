@@ -118,7 +118,7 @@ class ReviewTest extends TestCase
                 'previous_box' => 1,
                 'box' => 2,
                 'mastered' => false,
-                'next_review_at' => '2026-12-04',
+                'next_review_at' => '2026-12-03',
             ]);
 
         $this->actingAs($user)

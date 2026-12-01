@@ -201,6 +201,7 @@ export interface ReviewPageProps {
     next_review: string | null;
     summary: {
         per_box: Record<string, number>;
+        active_per_box: Record<string, number>;
         mastered: number;
         total: number;
     };

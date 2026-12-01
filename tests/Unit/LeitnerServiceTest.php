@@ -84,13 +84,18 @@ class LeitnerServiceTest extends TestCase
         $afterOne = $this->service->review($userTerm, true);
         $this->assertSame(2, $afterOne->box);
         $this->assertFalse($afterOne->mastered);
-        $this->assertSame('2026-12-04', $afterOne->next_review_at->toDateString());
+        $this->assertSame('2026-12-03', $afterOne->next_review_at->toDateString());
 
         $userTerm->update(['box' => 4]);
-        $mastered = $this->service->review($userTerm->refresh(), true);
+        $atBoxFive = $this->service->review($userTerm->refresh(), true);
+        $this->assertSame(5, $atBoxFive->box);
+        $this->assertFalse($atBoxFive->mastered);
+        $this->assertSame('2026-12-15', $atBoxFive->next_review_at->toDateString());
+
+        $mastered = $this->service->review($atBoxFive->refresh(), true);
         $this->assertSame(5, $mastered->box);
         $this->assertTrue($mastered->mastered);
-        $this->assertSame('2026-12-31', $mastered->next_review_at->toDateString());
+        $this->assertSame('2026-12-15', $mastered->next_review_at->toDateString());
     }
 
     public function test_review_resets_forgotten_term_to_box_one(): void
