@@ -86,3 +86,84 @@ export interface LearnUnit {
     lesson_count: number;
     lessons: LearnLesson[];
 }
+
+export interface BadgeItem {
+    code: string;
+    name: string;
+    description: string | null;
+    earned: boolean;
+    earned_at: string | null;
+}
+
+export interface DailyHistoryItem {
+    date: string;
+    activity: number;
+    lessons_passed: number;
+    reviews_completed: number;
+    xp: number;
+    goal_reached: boolean;
+}
+
+export interface UnitProgressItem {
+    id: number;
+    title: string;
+    position: number;
+    translation_level: 'full' | 'partial' | 'minimal';
+    passed: number;
+    total: number;
+    lesson_statuses: LessonStatusValue[];
+}
+
+export interface DashboardProps {
+    progress: {
+        passed: number;
+        total: number;
+        per_unit: UnitProgressItem[];
+        next_lesson: { id: number; title: string } | null;
+        average_accuracy: number | null;
+    };
+    xp: {
+        total: number;
+        level: number;
+        level_progress: number;
+    };
+    streak: {
+        effective: number;
+        longest: number;
+        goal_reached_today: boolean;
+        daily_goal: number;
+    };
+    terms: {
+        per_box: Record<string, number>;
+        mastered: number;
+        total: number;
+        due: number;
+    };
+    badges: {
+        count: number;
+        total: number;
+        latest: BadgeItem[];
+        all: BadgeItem[];
+    };
+    history: DailyHistoryItem[];
+}
+
+export interface ProfileEditProps {
+    profile: {
+        name: string;
+        email: string;
+        joined_at: string | null;
+        daily_goal: number;
+    };
+    stats: {
+        level: number;
+        xp: number;
+        level_progress: number;
+        streak: number;
+        longest_streak: number;
+        lessons_passed: number;
+        lessons_total: number;
+        terms_in_dictionary: number;
+    };
+    badges: BadgeItem[];
+}
