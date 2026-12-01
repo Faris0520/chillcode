@@ -22,10 +22,10 @@ class LeitnerService
      */
     public const INTERVALS = [
         1 => 1,
-        2 => 3,
-        3 => 7,
-        4 => 14,
-        5 => 30,
+        2 => 2,
+        3 => 4,
+        4 => 7,
+        5 => 14,
     ];
 
     /**
@@ -97,13 +97,21 @@ class LeitnerService
     }
 
     /**
-     * Advance a remembered card by one box (box 5 marks it mastered), or reset a forgotten card to box 1.
+     * Advance a remembered card by one box; answering box 5 correctly marks it mastered.
+     * Forgotten cards reset to box 1.
      */
     public function review(UserTerm $userTerm, bool $remembered): UserTerm
     {
+        $currentBox = max(1, (int) $userTerm->box);
+
         if ($remembered) {
-            $nextBox = min(self::BOXES, max(1, (int) $userTerm->box) + 1);
-            $mastered = $nextBox >= self::BOXES;
+            if ($currentBox >= self::BOXES) {
+                $nextBox = self::BOXES;
+                $mastered = true;
+            } else {
+                $nextBox = $currentBox + 1;
+                $mastered = false;
+            }
         } else {
             $nextBox = 1;
             $mastered = false;
@@ -122,7 +130,7 @@ class LeitnerService
     }
 
     /**
-     * @return array{per_box: array<int, int>, mastered: int, total: int}
+     * @return array{per_box: array<int, int>, active_per_box: array<int, int>, mastered: int, total: int}
      */
     public function summary(User $user): array
     {
@@ -133,6 +141,7 @@ class LeitnerService
             ->get();
 
         $perBox = array_fill_keys(range(1, self::BOXES), 0);
+        $activePerBox = array_fill_keys(range(1, self::BOXES), 0);
         $mastered = 0;
 
         foreach ($rows as $row) {
@@ -142,11 +151,14 @@ class LeitnerService
 
             if ((bool) $row->getAttribute('mastered')) {
                 $mastered += $count;
+            } else {
+                $activePerBox[$box] += $count;
             }
         }
 
         return [
             'per_box' => $perBox,
+            'active_per_box' => $activePerBox,
             'mastered' => $mastered,
             'total' => array_sum($perBox),
         ];

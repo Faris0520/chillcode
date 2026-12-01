@@ -11,12 +11,20 @@ import { errorMessage, http } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { type ReviewAnswerFeedback, type ReviewCard, type ReviewPageProps, type ReviewSummary } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowRight, Award, BookOpen, Calendar, Check, Eye, Layers, RotateCcw, TrendingUp, X, Zap } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, Calendar, Check, Crown, Eye, RotateCcw, TrendingUp, X, Zap } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 type Step = 'idle' | 'playing' | 'summary';
 
-const leitnerBoxes = [1, 2, 3, 4, 5] as const;
+const leitnerBoxMeta = [
+    { box: 1, intervalLabel: '1 hr' },
+    { box: 2, intervalLabel: '2 hr' },
+    { box: 3, intervalLabel: '4 hr' },
+    { box: 4, intervalLabel: '7 hr' },
+    { box: 5, intervalLabel: '14 hr' },
+] as const;
+
+const XP_PER_CARD = 2;
 
 function containsCode(example: string): boolean {
     return /[=()#]|["']/.test(example);
@@ -68,6 +76,8 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
 
     const currentCard = cards[index] ?? null;
     const batchCount = Math.min(dueCount, maxPerSession);
+    const estimatedMinutes = Math.max(1, Math.ceil(batchCount / 3));
+    const potentialXp = batchCount * XP_PER_CARD;
     const formattedNextReview = formatDateId(nextReview);
 
     const startSession = useCallback(async () => {
@@ -216,7 +226,7 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
 
     return (
         <>
-            <Head title="Review istilah - ChillCode" />
+            <Head title="Review - ChillCode" />
 
             <Modal
                 open={exitOpen}
@@ -240,60 +250,68 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
             {step === 'idle' && (
                 <div className="space-y-6">
                     <header>
-                        <h1 className="text-ink text-2xl leading-tight font-black tracking-tight">Review istilah</h1>
-                        <p className="text-body mt-1 text-sm font-medium">
-                            Ulangi kosakata Python yang jatuh tempo dengan sistem 5 kotak Leitner.
-                        </p>
+                        <h1 className="text-ink text-[28px] leading-tight font-black tracking-tight">Review</h1>
+                        <p className="text-body mt-1 text-base font-medium">Ulangi istilah tepat sebelum lupa.</p>
                     </header>
 
                     {dueCount === 0 ? (
-                        <ChillCard className="space-y-5 rounded-[24px] p-6 text-center">
-                            <Mascot expression="happy" size={88} className="mx-auto" />
-                            <div className="space-y-1.5">
-                                <h2 className="text-ink text-lg leading-snug font-black">
-                                    Tidak ada istilah untuk diulang hari ini
-                                </h2>
-                                {formattedNextReview ? (
-                                    <p className="text-body inline-flex items-center justify-center gap-1.5 text-sm font-medium">
-                                        <Calendar className="text-muted h-4 w-4 shrink-0" aria-hidden="true" />
-                                        <span>Review berikutnya: {formattedNextReview}</span>
-                                    </p>
-                                ) : (
-                                    <p className="text-body text-sm leading-relaxed font-medium">
-                                        Kamus pribadimu masih kosong. Simpan istilah dari kamus atau selesaikan materi dulu.
-                                    </p>
-                                )}
+                        <ChillCard className="space-y-4 rounded-[26px] border-[1.5px] p-5 shadow-[0_4px_0_#ECEBF5]">
+                            <div className="flex items-center gap-4">
+                                <Mascot expression="happy" size={72} />
+                                <div className="min-w-0 flex-1">
+                                    <h2 className="text-ink text-base leading-snug font-black">
+                                        Tidak ada istilah untuk diulang hari ini
+                                    </h2>
+                                    {formattedNextReview ? (
+                                        <p className="text-body mt-1 inline-flex items-center gap-1.5 text-sm font-medium">
+                                            <Calendar className="text-muted h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <span>Review berikutnya: {formattedNextReview}</span>
+                                        </p>
+                                    ) : (
+                                        <p className="text-body mt-1 text-sm leading-snug font-medium">
+                                            Simpan istilah dari kamus atau selesaikan materi dulu.
+                                        </p>
+                                    )}
+                                </div>
                             </div>
 
                             <div className="flex flex-col gap-2.5 pt-1">
                                 <Link href={route('dictionary')} className="block">
-                                    <ChillButton type="button" className="w-full rounded-2xl">
+                                    <ChillButton type="button" className="w-full rounded-[18px]">
                                         <BookOpen className="h-4 w-4 stroke-[2.2]" aria-hidden="true" />
                                         <span>Buka kamus istilah</span>
-                                    </ChillButton>
-                                </Link>
-                                <Link href={route('learn')} className="block">
-                                    <ChillButton type="button" variant="secondary" className="w-full rounded-2xl">
-                                        Lanjut belajar
                                     </ChillButton>
                                 </Link>
                             </div>
                         </ChillCard>
                     ) : (
-                        <ChillCard className="space-y-5 rounded-[24px] border-[1.5px] p-5 shadow-[0_2px_8px_rgba(17,26,58,0.03)]">
+                        <ChillCard className="space-y-4 rounded-[26px] border-[1.5px] p-5 shadow-[0_4px_0_#ECEBF5]">
                             <div className="flex items-center gap-4">
-                                <div className="bg-brand-soft text-brand flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl tabular-nums">
-                                    <span className="text-2xl leading-none font-black">{dueCount}</span>
-                                    <span className="mt-1 text-[10px] leading-none font-extrabold">jatuh tempo</span>
-                                </div>
+                                <Mascot expression="think" size={72} />
                                 <div className="min-w-0 flex-1">
-                                    <h2 className="text-ink text-lg leading-snug font-black">Siap diulang sekarang</h2>
-                                    <p className="text-body mt-1 text-sm leading-snug font-medium tabular-nums">
+                                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                        <span className="text-brand text-[34px] leading-none font-black tabular-nums">{dueCount}</span>
+                                        <span className="text-ink text-lg leading-tight font-black">istilah jatuh tempo</span>
+                                    </div>
+                                    <p className="text-body mt-1.5 text-sm leading-snug font-medium">
                                         {dueCount > maxPerSession
-                                            ? `Sesi ini memuat ${batchCount} istilah pertama (maksimal ${maxPerSession} per sesi).`
-                                            : `${batchCount} istilah menunggu untuk diperkuat ingatannya.`}
+                                            ? `Mulai dengan ${batchCount} istilah pertama dalam satu sesi.`
+                                            : 'Selesaikan semuanya dalam satu sesi.'}
                                     </p>
                                 </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="border-line bg-snow text-ink rounded-full border px-3 py-1 text-xs font-extrabold tabular-nums">
+                                    {batchCount} kartu
+                                </span>
+                                <span className="border-line bg-snow text-ink rounded-full border px-3 py-1 text-xs font-extrabold tabular-nums">
+                                    ±{estimatedMinutes} menit
+                                </span>
+                                <span className="bg-sun inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-black text-[#5C3B00] tabular-nums">
+                                    <Zap className="h-3.5 w-3.5 fill-[#5C3B00] text-[#5C3B00]" aria-hidden="true" />
+                                    <span>+{potentialXp} XP</span>
+                                </span>
                             </div>
 
                             {error && (
@@ -304,36 +322,72 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
 
                             <ChillButton
                                 type="button"
-                                className="w-full rounded-2xl"
+                                className="w-full rounded-[18px]"
                                 loading={starting}
                                 onClick={() => void startSession()}
                             >
-                                <span>Mulai review ({batchCount} istilah)</span>
+                                Mulai review
                             </ChillButton>
                         </ChillCard>
                     )}
 
-                    <ChillCard className="rounded-[20px] p-4">
-                        <div className="flex items-baseline justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                                <Layers className="text-muted h-4 w-4 shrink-0" aria-hidden="true" />
-                                <h2 className="text-ink text-sm font-black">Sebaran kotak Leitner</h2>
-                            </div>
-                            <span className="text-muted text-xs font-bold tabular-nums">
-                                {boxSummary.mastered}/{boxSummary.total} dikuasai
-                            </span>
+                    <section className="space-y-4" aria-labelledby="heading-leitner">
+                        <div>
+                            <h2 id="heading-leitner" className="text-ink text-xl leading-tight font-black">
+                                Kotak Leitner
+                            </h2>
+                            <p className="text-body mt-1 text-sm leading-relaxed font-medium">
+                                Benar naik satu kotak dan jarak review makin panjang. Salah balik ke kotak 1.
+                            </p>
                         </div>
-                        <div className="mt-3 grid grid-cols-5 gap-2">
-                            {leitnerBoxes.map((box) => (
-                                <div key={box} className="bg-snow flex flex-col items-center rounded-xl py-2.5 text-center">
-                                    <span className="text-ink text-base leading-none font-black tabular-nums">
-                                        {boxSummary.per_box[String(box)] ?? 0}
-                                    </span>
-                                    <span className="text-muted mt-1 text-[11px] font-bold">Kotak {box}</span>
+
+                        <div className="grid grid-cols-6 gap-1.5">
+                            {leitnerBoxMeta.map(({ box, intervalLabel }) => {
+                                const count = boxSummary.active_per_box?.[String(box)] ?? boxSummary.per_box[String(box)] ?? 0;
+                                const visibleStacks = Math.min(count, 4);
+
+                                return (
+                                    <div key={box} className="flex min-w-0 flex-col items-center text-center">
+                                        <span className="text-ink mb-2 text-sm leading-none font-black tabular-nums">{count}</span>
+                                        <div
+                                            className={cn(
+                                                'flex h-14 w-full flex-col justify-end gap-1 rounded-[14px] p-1.5',
+                                                count > 0
+                                                    ? 'border-brand-light bg-brand-soft border-[1.5px]'
+                                                    : 'border-line-strong border-[1.5px] border-dashed bg-white',
+                                            )}
+                                            aria-label={`Kotak ${box}, ${count} istilah, interval ${intervalLabel}`}
+                                        >
+                                            {Array.from({ length: visibleStacks }).map((_, stackIdx) => (
+                                                <span key={stackIdx} className="bg-brand block h-1 w-full rounded-full" aria-hidden="true" />
+                                            ))}
+                                        </div>
+                                        <span className="text-ink mt-2 text-xs leading-none font-black tabular-nums">{box}</span>
+                                        <span className="text-muted mt-1 text-[10px] leading-none font-bold uppercase">{intervalLabel}</span>
+                                    </div>
+                                );
+                            })}
+
+                            <div className="flex min-w-0 flex-col items-center text-center">
+                                <span className="text-ink mb-2 text-sm leading-none font-black tabular-nums">{boxSummary.mastered}</span>
+                                <div
+                                    className={cn(
+                                        'flex h-14 w-full flex-col justify-end gap-1 rounded-[14px] p-1.5',
+                                        boxSummary.mastered > 0
+                                            ? 'border-[1.5px] border-[#D9A400] bg-[#FFF8DC]'
+                                            : 'border-line-strong border-[1.5px] border-dashed bg-white',
+                                    )}
+                                    aria-label={`Kuasai, ${boxSummary.mastered} istilah`}
+                                >
+                                    {Array.from({ length: Math.min(boxSummary.mastered, 4) }).map((_, stackIdx) => (
+                                        <span key={stackIdx} className="block h-1 w-full rounded-full bg-[#E5A000]" aria-hidden="true" />
+                                    ))}
                                 </div>
-                            ))}
+                                <Crown className="mt-1.5 h-3.5 w-3.5 fill-[#E5A000] text-[#E5A000]" aria-hidden="true" />
+                                <span className="text-muted mt-0.5 text-[10px] leading-none font-bold uppercase">Kuasai</span>
+                            </div>
                         </div>
-                    </ChillCard>
+                    </section>
                 </div>
             )}
 
@@ -367,7 +421,7 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                         </p>
                     )}
 
-                    <ChillCard className="flex min-h-[280px] flex-col justify-between rounded-[24px] border-[1.5px] p-5 shadow-[0_2px_10px_rgba(17,26,58,0.04)]">
+                    <ChillCard className="flex min-h-[280px] flex-col justify-between rounded-[24px] border-[1.5px] p-5 shadow-[0_4px_0_#ECEBF5]">
                         <div>
                             <p className="text-muted text-xs font-bold">{revealed ? 'Jawaban & penjelasan' : 'Istilah bahasa Inggris'}</p>
                             <h2 className="text-ink mt-2 font-mono text-2xl leading-tight font-bold break-words">
@@ -383,7 +437,7 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                                 <ChillButton
                                     type="button"
                                     variant="secondary"
-                                    className="w-full rounded-2xl"
+                                    className="w-full rounded-[18px]"
                                     onClick={() => setRevealed(true)}
                                 >
                                     <Eye className="h-4 w-4 stroke-[2.2]" aria-hidden="true" />
@@ -421,7 +475,7 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                             <ChillButton
                                 type="button"
                                 variant="danger"
-                                className="w-full rounded-2xl"
+                                className="w-full rounded-[18px]"
                                 disabled={submitting}
                                 onClick={() => void submitAnswer(false)}
                             >
@@ -431,7 +485,7 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                             <ChillButton
                                 type="button"
                                 variant="success"
-                                className="w-full rounded-2xl"
+                                className="w-full rounded-[18px]"
                                 disabled={submitting}
                                 onClick={() => void submitAnswer(true)}
                             >
@@ -452,7 +506,7 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                             <div>
                                 <p className={cn('text-sm font-black', feedback.remembered ? 'text-forest' : 'text-cherry')}>
                                     {feedback.mastered
-                                        ? 'Istilah dikuasai (Kotak 5)'
+                                        ? 'Istilah dikuasai'
                                         : feedback.remembered
                                           ? `Naik ke Kotak ${feedback.box}`
                                           : 'Kembali ke Kotak 1'}
@@ -466,7 +520,7 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                             <ChillButton
                                 type="button"
                                 variant={feedback.remembered ? 'success' : 'danger'}
-                                className="w-full rounded-2xl"
+                                className="w-full rounded-[18px]"
                                 loading={finishing}
                                 onClick={() => void goNext()}
                             >
@@ -568,7 +622,7 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                         {sessionSummary.remaining_due > 0 ? (
                             <ChillButton
                                 type="button"
-                                className="w-full rounded-2xl"
+                                className="w-full rounded-[18px]"
                                 loading={starting}
                                 onClick={() => void startSession()}
                             >
@@ -576,13 +630,13 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                             </ChillButton>
                         ) : (
                             <Link href={route('dashboard')} className="block">
-                                <ChillButton type="button" className="w-full rounded-2xl">
+                                <ChillButton type="button" className="w-full rounded-[18px]">
                                     Kembali ke dashboard
                                 </ChillButton>
                             </Link>
                         )}
                         <Link href={route('dictionary')} className="block">
-                            <ChillButton type="button" variant="secondary" className="w-full rounded-2xl">
+                            <ChillButton type="button" variant="secondary" className="w-full rounded-[18px]">
                                 Buka kamus istilah
                             </ChillButton>
                         </Link>
