@@ -122,7 +122,7 @@ class ReviewController extends Controller
 
             $previousBox = (int) $userTerm->box;
             $remembered = (bool) $validated['remembered'];
-            $updated = $this->leitner->review($userTerm, $remembered);
+            $updated = $this->leitner->recordAnswer($userTerm, $remembered);
 
             if ($remembered && (int) $current->correct_count < (int) $current->total_terms) {
                 $current->increment('correct_count');
