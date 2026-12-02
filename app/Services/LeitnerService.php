@@ -20,7 +20,7 @@ class LeitnerService
      *
      * @var array<int, int>
      */
-    public const INTERVALS = [
+    public const INTERVAL = [
         1 => 1,
         2 => 2,
         3 => 4,
@@ -100,7 +100,7 @@ class LeitnerService
      * Advance a remembered card by one box; answering box 5 correctly marks it mastered.
      * Forgotten cards reset to box 1.
      */
-    public function review(UserTerm $userTerm, bool $remembered): UserTerm
+    public function recordAnswer(UserTerm $userTerm, bool $remembered): UserTerm
     {
         $currentBox = max(1, (int) $userTerm->box);
 
@@ -117,7 +117,7 @@ class LeitnerService
             $mastered = false;
         }
 
-        $intervalDays = self::INTERVALS[$nextBox] ?? self::INTERVALS[1];
+        $intervalDays = self::INTERVAL[$nextBox] ?? self::INTERVAL[1];
 
         $userTerm->fill([
             'box' => $nextBox,
