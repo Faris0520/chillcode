@@ -41,7 +41,7 @@ class ProfileController extends Controller
                 'daily_goal' => max(1, (int) $user->daily_goal),
             ],
             'stats' => [
-                'level' => $this->xp->level($totalXp),
+                'level' => XpService::level($totalXp),
                 'xp' => $totalXp,
                 'level_progress' => $this->xp->levelProgress($totalXp),
                 'streak' => $this->streak->effective($user),

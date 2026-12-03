@@ -186,6 +186,10 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             for (const badge of data.new_badges) {
                 fireToast('success', `Lencana baru: ${badge.name}`);
             }
+
+            if (data.level_up !== null) {
+                fireToast('success', `Level naik ke ${data.level_up}`);
+            }
         } catch (caught) {
             setError(errorMessage(caught));
         } finally {

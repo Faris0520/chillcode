@@ -522,13 +522,16 @@ class LessonPlayerTest extends TestCase
             ->assertOk()
             ->assertJsonPath('accuracy', 100)
             ->assertJsonPath('passed', true)
-            ->assertJsonPath('xp', 0)
+            ->assertJsonPath('xp', 34)
             ->assertJsonPath('level_up', null)
             ->assertJsonPath('new_badges', [])
             ->assertJsonPath('next_lesson', [
                 'id' => $nextLesson->id,
                 'title' => 'Comments',
             ]);
+
+        $this->assertSame(34, $user->refresh()->xp);
+        $this->assertSame(1, $user->level);
 
         $userTerm = UserTerm::query()
             ->where('user_id', $user->id)

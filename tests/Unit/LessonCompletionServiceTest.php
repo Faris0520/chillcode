@@ -59,7 +59,7 @@ class LessonCompletionServiceTest extends TestCase
 
         $this->assertSame(75.0, $result->accuracy);
         $this->assertTrue($result->passed);
-        $this->assertSame(0, $result->xp);
+        $this->assertSame(32, $result->xp);
         $this->assertNull($result->levelUp);
         $this->assertSame([], $result->newBadges);
         $this->assertSame($lessons[1]->id, $result->nextLesson?->id);
@@ -68,8 +68,10 @@ class LessonCompletionServiceTest extends TestCase
         $this->assertSame(6, $stored->correct_count);
         $this->assertSame('75.00', $stored->accuracy);
         $this->assertTrue($stored->passed);
-        $this->assertSame(0, $stored->xp_earned);
+        $this->assertSame(32, $stored->xp_earned);
         $this->assertSame('2026-11-15 10:00:00', $stored->completed_at?->format('Y-m-d H:i:s'));
+        $this->assertSame(32, $user->refresh()->xp);
+        $this->assertSame(1, $user->level);
     }
 
     public function test_fails_attempt_with_five_of_eight_correct_first_round_answers(): void
