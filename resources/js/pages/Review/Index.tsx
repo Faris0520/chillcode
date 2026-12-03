@@ -24,7 +24,7 @@ const leitnerBoxMeta = [
     { box: 5, intervalLabel: '14 hr' },
 ] as const;
 
-const XP_PER_CARD = 2;
+const REVIEW_SESSION_XP = 10;
 
 function containsCode(example: string): boolean {
     return /[=()#]|["']/.test(example);
@@ -77,7 +77,7 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
     const currentCard = cards[index] ?? null;
     const batchCount = Math.min(dueCount, maxPerSession);
     const estimatedMinutes = Math.max(1, Math.ceil(batchCount / 3));
-    const potentialXp = batchCount * XP_PER_CARD;
+    const potentialXp = batchCount > 0 ? REVIEW_SESSION_XP : 0;
     const formattedNextReview = formatDateId(nextReview);
 
     const startSession = useCallback(async () => {
@@ -159,6 +159,10 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
 
             for (const badge of data.new_badges) {
                 fireToast('success', `Lencana baru: ${badge.name}`);
+            }
+
+            if (data.level_up !== null) {
+                fireToast('success', `Level naik ke ${data.level_up}`);
             }
 
             router.reload({ only: ['auth', 'due_count', 'next_review', 'summary'] });

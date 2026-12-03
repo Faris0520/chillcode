@@ -45,7 +45,7 @@ class DashboardController extends Controller
             ],
             'xp' => [
                 'total' => $totalXp,
-                'level' => $this->xp->level($totalXp),
+                'level' => XpService::level($totalXp),
                 'level_progress' => $this->xp->levelProgress($totalXp),
             ],
             'streak' => [

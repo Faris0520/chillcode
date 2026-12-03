@@ -143,22 +143,22 @@ class ReviewTest extends TestCase
                 'total_terms' => 2,
                 'correct_count' => 1,
                 'accuracy' => 50,
-                'xp' => 2,
+                'xp' => 10,
                 'level_up' => 6,
                 'remaining_due' => 0,
             ])
             ->assertJsonPath('new_badges.0.code', 'xp_500');
 
-        $this->assertSame(500, $user->refresh()->xp);
+        $this->assertSame(508, $user->refresh()->xp);
         $this->assertSame(6, $user->level);
 
         // Calling complete twice must not double-award XP.
         $this->actingAs($user)
             ->postJson(route('review.complete', $sessionId))
             ->assertOk()
-            ->assertJson(['xp' => 2, 'new_badges' => []]);
+            ->assertJson(['xp' => 10, 'new_badges' => []]);
 
-        $this->assertSame(500, $user->refresh()->xp);
+        $this->assertSame(508, $user->refresh()->xp);
     }
 
     public function test_start_returns_422_when_no_terms_are_due(): void

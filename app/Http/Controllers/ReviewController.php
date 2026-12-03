@@ -177,7 +177,7 @@ class ReviewController extends Controller
             $previousLevel = (int) $user->level;
             $current->setRelation('user', $user);
 
-            $xpEarned = $this->xp->forReviewCompletion($current);
+            $xpEarned = $this->xp->forReview($current);
 
             $current->fill([
                 'xp_earned' => $xpEarned,
