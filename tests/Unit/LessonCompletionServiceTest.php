@@ -21,6 +21,7 @@ use App\Services\ProgressService;
 use App\Services\StreakService;
 use App\Services\XpService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Tests\TestCase;
 
@@ -266,11 +267,11 @@ class LessonCompletionServiceTest extends TestCase
             /** @param list<string> $order */
             public function __construct(private array &$order) {}
 
-            public function recordActivity(User $user, string $type): ?DailyActivity
+            public function recordActivity(User $user, string $type): DailyActivity
             {
                 $this->order[] = 'streak:'.$type;
 
-                return null;
+                return new DailyActivity;
             }
         };
 
@@ -336,7 +337,7 @@ class LessonCompletionServiceTest extends TestCase
         {
             public function __construct(private int &$calls) {}
 
-            public function recordActivity(User $user, string $type): ?DailyActivity
+            public function recordActivity(User $user, string $type): DailyActivity
             {
                 $this->calls++;
 
@@ -377,6 +378,33 @@ class LessonCompletionServiceTest extends TestCase
         $this->assertSame(0, $streakCalls);
         $this->assertSame(1, $activity->refresh()->lessons_passed);
         $this->assertDatabaseCount('daily_activities', 1);
+    }
+
+    public function test_failed_attempt_alone_leaves_yesterdays_streak_and_misses_todays_goal(): void
+    {
+        $this->travelTo(Carbon::parse('2026-03-02 10:00:00', 'Asia/Jakarta'));
+
+        $user = User::factory()->learner()->create([
+            'current_streak' => 3,
+            'longest_streak' => 3,
+            'last_streak_date' => '2026-03-01',
+            'daily_goal' => 1,
+        ]);
+        [$unitOne] = $this->seedTwoUnitsWithLessons();
+        $lesson = $unitOne->lessons()->orderBy('position')->firstOrFail();
+        $attempt = $this->attemptWithAnswers($user, $lesson, totalQuestions: 8, correctFirstRound: 5);
+
+        $result = $this->completionService->complete($attempt);
+
+        $fresh = $user->fresh();
+        $streak = new StreakService;
+        $this->assertFalse($result->passed);
+        $this->assertSame(3, $fresh->current_streak);
+        $this->assertSame(3, $fresh->longest_streak);
+        $this->assertSame('2026-03-01', $fresh->last_streak_date?->toDateString());
+        $this->assertSame(3, $streak->effectiveStreak($fresh));
+        $this->assertFalse($streak->goalReachedToday($fresh));
+        $this->assertDatabaseCount('daily_activities', 0);
     }
 
     public function test_passing_lesson_unlocks_next_lesson_and_next_unit(): void
