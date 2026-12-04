@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\StreakService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -17,6 +18,8 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    public function __construct(private StreakService $streak) {}
 
     /**
      * Determines the current asset version.
@@ -40,8 +43,12 @@ class HandleInertiaRequests extends Middleware
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
         $user = $request->user();
 
+        $sharedUser = $user;
+
         if ($user instanceof User) {
             $user->append('review_due');
+            $sharedUser = clone $user;
+            $sharedUser->current_streak = $this->streak->effectiveStreak($user);
         }
 
         return array_merge(parent::share($request), [
@@ -49,7 +56,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $user,
+                'user' => $sharedUser,
             ],
             'flash' => [
                 'success' => $request->session()->get('success'),

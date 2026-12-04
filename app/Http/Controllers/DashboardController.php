@@ -49,7 +49,7 @@ class DashboardController extends Controller
                 'level_progress' => $this->xp->levelProgress($totalXp),
             ],
             'streak' => [
-                'effective' => $this->streak->effective($user),
+                'effective' => $this->streak->effectiveStreak($user),
                 'longest' => (int) $user->longest_streak,
                 'goal_reached_today' => $this->streak->goalReachedToday($user),
                 'daily_goal' => max(1, (int) $user->daily_goal),

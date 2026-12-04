@@ -7,6 +7,7 @@ use App\Models\Term;
 use App\Models\User;
 use App\Models\UserTerm;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -52,5 +53,27 @@ class HandleInertiaRequestsTest extends TestCase
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
             ->where('auth.user.review_due', 1));
+    }
+
+    public function test_shared_streak_is_zero_after_a_missed_day_without_rewriting_the_stored_streak(): void
+    {
+        $this->travelTo(Carbon::parse('2026-03-04 08:00:00', 'Asia/Jakarta'));
+
+        $user = User::factory()->learner()->create([
+            'current_streak' => 4,
+            'longest_streak' => 4,
+            'last_streak_date' => '2026-03-01',
+        ]);
+
+        $this->withoutVite();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.user.current_streak', 0)
+                ->where('streak.effective', 0));
+
+        $this->assertSame(4, $user->fresh()->current_streak);
     }
 }

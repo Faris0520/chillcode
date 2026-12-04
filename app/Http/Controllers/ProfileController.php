@@ -44,7 +44,7 @@ class ProfileController extends Controller
                 'level' => XpService::level($totalXp),
                 'xp' => $totalXp,
                 'level_progress' => $this->xp->levelProgress($totalXp),
-                'streak' => $this->streak->effective($user),
+                'streak' => $this->streak->effectiveStreak($user),
                 'longest_streak' => (int) $user->longest_streak,
                 'lessons_passed' => $statuses->filter(fn ($status): bool => $status->value === 'passed')->count(),
                 'lessons_total' => $statuses->count(),
