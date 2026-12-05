@@ -164,4 +164,42 @@ class LearnTest extends TestCase
                 ->where('units.0.lessons.0.best_accuracy', 100)
                 ->where('units.0.lessons.1.best_accuracy', 90));
     }
+
+    public function test_learning_map_counts_daily_goal_correctly_when_app_timezone_is_jakarta_and_syncs_with_daily_activity(): void
+    {
+        config(['app.timezone' => 'Asia/Jakarta']);
+        date_default_timezone_set('Asia/Jakarta');
+
+        try {
+            $this->travelTo('2026-12-01 21:00:00');
+            $this->seed([UnitSeeder::class, SampleContentSeeder::class]);
+
+            $user = User::factory()->learner()->create(['daily_goal' => 2]);
+            $firstLesson = Unit::query()->where('position', 1)->firstOrFail()->lessons()->orderBy('position')->firstOrFail();
+
+            LessonAttempt::query()->create([
+                'user_id' => $user->id,
+                'lesson_id' => $firstLesson->id,
+                'attempt_number' => 1,
+                'total_questions' => 8,
+                'correct_count' => 8,
+                'accuracy' => 100,
+                'passed' => true,
+                'xp_earned' => 46,
+                'translation_open_count' => 0,
+                'started_at' => now(),
+                'completed_at' => now(),
+            ]);
+
+            $this->actingAs($user)
+                ->get(route('learn'))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('summary.daily.completed', 1)
+                    ->where('summary.daily.goal', 2));
+        } finally {
+            config(['app.timezone' => 'UTC']);
+            date_default_timezone_set('UTC');
+        }
+    }
 }

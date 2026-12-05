@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Services\StreakService;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -99,7 +101,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return Attribute::get(fn (): int => $this->userTerms()
             ->where('mastered', false)
-            ->whereDate('next_review_at', '<=', now())
+            ->whereDate('next_review_at', '<=', CarbonImmutable::now(StreakService::TIMEZONE)->toDateString())
             ->count());
     }
 

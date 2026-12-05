@@ -335,7 +335,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                             onChange={(e) => profileForm.setData('name', e.target.value)}
                             placeholder="Nama kamu"
                             required
-                            maxLength={255}
+                            maxLength={100}
                             className="border-line text-ink focus:border-brand focus:ring-brand/20 w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-base font-semibold outline-none focus:ring-3"
                         />
                         <InputError message={profileForm.errors.name} />

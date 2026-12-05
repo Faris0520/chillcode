@@ -76,4 +76,30 @@ class HandleInertiaRequestsTest extends TestCase
 
         $this->assertSame(4, $user->fresh()->current_streak);
     }
+
+    public function test_shared_review_due_uses_wib_calendar_day_across_midnight(): void
+    {
+        // 2026-11-08 17:30:00 UTC is already 2026-11-09 00:30:00 WIB.
+        $this->travelTo(Carbon::parse('2026-11-08 17:30:00', 'UTC'));
+
+        $user = User::factory()->learner()->create();
+        $term = Term::factory()->create();
+
+        UserTerm::query()->create([
+            'user_id' => $user->id,
+            'term_id' => $term->id,
+            'mastered' => false,
+            'source' => TermSource::Lesson,
+            'next_review_at' => '2026-11-09',
+        ]);
+
+        $this->withoutVite();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.user.review_due', 1)
+                ->where('terms.due', 1));
+    }
 }

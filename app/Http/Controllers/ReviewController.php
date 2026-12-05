@@ -53,22 +53,31 @@ class ReviewController extends Controller
 
         $dueTerms = $this->leitner->due($user);
 
-        if ($dueTerms->isEmpty()) {
+        $validTerms = $dueTerms
+            ->filter(fn (UserTerm $userTerm): bool => $userTerm->term !== null)
+            ->values();
+
+        if ($validTerms->isEmpty()) {
             return response()->json([
                 'message' => 'Tidak ada istilah untuk diulang hari ini.',
             ], 422);
         }
 
+        $cardIds = $validTerms
+            ->map(fn (UserTerm $userTerm): int => (int) $userTerm->id)
+            ->all();
+
         $session = ReviewSession::query()->create([
             'user_id' => $user->id,
-            'total_terms' => $dueTerms->count(),
+            'total_terms' => $validTerms->count(),
             'correct_count' => 0,
             'xp_earned' => 0,
+            'card_ids' => $cardIds,
+            'answered_ids' => [],
             'started_at' => now(),
         ]);
 
-        $cards = $dueTerms
-            ->filter(fn (UserTerm $userTerm): bool => $userTerm->term !== null)
+        $cards = $validTerms
             ->map(fn (UserTerm $userTerm): array => [
                 'user_term_id' => $userTerm->id,
                 'term' => $userTerm->term->term,
@@ -77,7 +86,6 @@ class ReviewController extends Controller
                 'example' => $userTerm->term->example,
                 'box' => (int) $userTerm->box,
             ])
-            ->values()
             ->all();
 
         return response()->json([
@@ -120,13 +128,37 @@ class ReviewController extends Controller
                 ]);
             }
 
+            $sessionCardIds = is_array($current->card_ids)
+                ? array_map('intval', $current->card_ids)
+                : null;
+            $answeredIds = is_array($current->answered_ids)
+                ? array_map('intval', $current->answered_ids)
+                : [];
+
+            if ($sessionCardIds !== null && ! in_array((int) $userTerm->id, $sessionCardIds, true)) {
+                throw ValidationException::withMessages([
+                    'user_term_id' => 'Istilah ini tidak termasuk dalam sesi review ini.',
+                ]);
+            }
+
+            if (in_array((int) $userTerm->id, $answeredIds, true)) {
+                throw ValidationException::withMessages([
+                    'user_term_id' => 'Istilah ini sudah dijawab pada sesi review ini.',
+                ]);
+            }
+
             $previousBox = (int) $userTerm->box;
             $remembered = (bool) $validated['remembered'];
             $updated = $this->leitner->recordAnswer($userTerm, $remembered);
 
+            $answeredIds[] = (int) $userTerm->id;
+            $current->answered_ids = $answeredIds;
+
             if ($remembered && (int) $current->correct_count < (int) $current->total_terms) {
-                $current->increment('correct_count');
+                $current->correct_count = (int) $current->correct_count + 1;
             }
+
+            $current->save();
 
             return [
                 'user_term_id' => $updated->id,
@@ -172,6 +204,19 @@ class ReviewController extends Controller
                     'new_badges' => [],
                     'remaining_due' => $this->leitner->dueCount($user),
                 ];
+            }
+
+            $sessionCardIds = is_array($current->card_ids)
+                ? array_map('intval', $current->card_ids)
+                : null;
+            $answeredIds = is_array($current->answered_ids)
+                ? array_map('intval', $current->answered_ids)
+                : [];
+
+            if ($sessionCardIds !== null && array_diff($sessionCardIds, $answeredIds) !== []) {
+                throw ValidationException::withMessages([
+                    'session' => 'Selesaikan semua kartu sebelum menyelesaikan sesi review.',
+                ]);
             }
 
             $previousLevel = (int) $user->level;

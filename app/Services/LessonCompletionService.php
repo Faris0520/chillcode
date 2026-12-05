@@ -43,6 +43,10 @@ class LessonCompletionService
                         levelUp: $stored['level_up'],
                         newBadges: $stored['new_badges'],
                         nextLesson: $nextLesson,
+                        currentStreak: (int) ($stored['current_streak'] ?? 0),
+                        dailyGoalReached: (bool) ($stored['daily_goal_reached'] ?? false),
+                        dailyLessonsPassed: (int) ($stored['daily_lessons_passed'] ?? 0),
+                        dailyGoal: max(1, (int) ($stored['daily_goal'] ?? 1)),
                     );
                 }
 
@@ -137,7 +141,9 @@ class LessonCompletionService
         ?int $levelUp = null,
         array $newBadges = [],
     ): CompletionResult {
-        $attempt->loadMissing('lesson');
+        $attempt->loadMissing(['lesson', 'user']);
+        $user = $attempt->user;
+        $todayActivity = $user === null ? null : $this->streak->todayActivity($user);
 
         return new CompletionResult(
             accuracy: $accuracy ?? round((float) $attempt->accuracy, 2),
@@ -146,6 +152,10 @@ class LessonCompletionService
             levelUp: $levelUp,
             newBadges: $newBadges,
             nextLesson: $attempt->lesson === null ? null : $this->progress->nextLesson($attempt->lesson),
+            currentStreak: $user === null ? 0 : $this->streak->effectiveStreak($user),
+            dailyGoalReached: (bool) ($todayActivity?->goal_reached ?? false),
+            dailyLessonsPassed: (int) ($todayActivity?->lessons_passed ?? 0),
+            dailyGoal: max(1, (int) ($user?->daily_goal ?? 1)),
         );
     }
 }

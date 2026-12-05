@@ -18,7 +18,7 @@ class UpdateLearnerProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:100'],
             'daily_goal' => ['required', 'integer', 'between:1,5'],
         ];
     }
