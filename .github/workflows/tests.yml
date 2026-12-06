@@ -40,15 +40,13 @@ jobs:
       - name: Create SQLite Database
         run: touch database/database.sqlite
 
-<<<<<<< HEAD
-=======
+
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Build Assets
         run: npm run build
 
->>>>>>> 95b8cae178af2fc2f67250342c40702dd030a730
       - name: Copy Environment File
         run: cp .env.example .env
 
