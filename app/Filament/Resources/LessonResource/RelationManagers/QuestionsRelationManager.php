@@ -17,6 +17,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Exposed;
+use Filament\Support\Enums\FontFamily;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\DB;
@@ -214,10 +215,18 @@ class QuestionsRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('position')
                     ->label('Urutan')
+                    ->fontFamily(FontFamily::Mono)
                     ->sortable(),
                 TextColumn::make('type')
                     ->label('Tipe')
                     ->badge()
+                    ->color(static fn (QuestionType|string $state): string => match ($state instanceof QuestionType ? $state->value : $state) {
+                        QuestionType::MultipleChoice->value => 'primary',
+                        QuestionType::ArrangeCode->value => 'info',
+                        QuestionType::FillBlank->value => 'warning',
+                        QuestionType::FindBug->value => 'danger',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(static fn (QuestionType|string $state): string => match ($state instanceof QuestionType ? $state->value : $state) {
                         QuestionType::MultipleChoice->value => 'Pilihan Ganda',
                         QuestionType::ArrangeCode->value => 'Susun Kode',
@@ -232,6 +241,8 @@ class QuestionsRelationManager extends RelationManager
             ])
             ->defaultSort('position')
             ->reorderable('position')
+            ->emptyStateHeading('Belum ada soal di materi ini')
+            ->emptyStateDescription('Tambahkan soal latihan agar materi dapat dikerjakan oleh learner.')
             ->headerActions([
                 CreateAction::make()
                     ->mutateDataUsing(fn (array $data): array => self::normalizeQuestionPayload($data)),
