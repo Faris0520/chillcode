@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Filament\Widgets\AttemptStatusChart;
 use App\Filament\Widgets\HardestLessons;
+use App\Filament\Widgets\LearningActivityChart;
 use App\Filament\Widgets\StatsSummary;
 use App\Models\DailyActivity;
 use App\Models\Lesson;
@@ -23,6 +25,8 @@ class AdminStatisticsWidgetTest extends TestCase
         $learner = User::factory()->learner()->create();
 
         $this->assertFalse(StatsSummary::canView());
+        $this->assertFalse(AttemptStatusChart::canView());
+        $this->assertFalse(LearningActivityChart::canView());
         $this->assertFalse(HardestLessons::canView());
 
         $this->actingAs($learner)
@@ -30,6 +34,8 @@ class AdminStatisticsWidgetTest extends TestCase
             ->assertForbidden();
 
         $this->assertFalse(StatsSummary::canView());
+        $this->assertFalse(AttemptStatusChart::canView());
+        $this->assertFalse(LearningActivityChart::canView());
         $this->assertFalse(HardestLessons::canView());
     }
 
@@ -41,6 +47,8 @@ class AdminStatisticsWidgetTest extends TestCase
             ->get('/admin')
             ->assertOk()
             ->assertSeeLivewire(StatsSummary::class)
+            ->assertSeeLivewire(AttemptStatusChart::class)
+            ->assertSeeLivewire(LearningActivityChart::class)
             ->assertSeeLivewire(HardestLessons::class);
     }
 
@@ -132,6 +140,46 @@ class AdminStatisticsWidgetTest extends TestCase
             ->assertSee('33.33%')
             ->assertSee('70.00%')
             ->assertDontSee('Materi Dua Percobaan');
+    }
+
+    public function test_chart_widgets_render_empty_states_and_populated_data_with_period_filter(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-04 10:00:00', 'Asia/Jakarta'));
+
+        $admin = User::factory()->admin()->create();
+        $learner = User::factory()->learner()->create();
+
+        Livewire::actingAs($admin)
+            ->test(AttemptStatusChart::class)
+            ->assertSee('Belum ada percobaan selesai');
+
+        Livewire::actingAs($admin)
+            ->test(LearningActivityChart::class)
+            ->assertSee('Belum ada aktivitas pada rentang ini');
+
+        $unit = Unit::factory()->create(['position' => 1]);
+        $lesson = Lesson::factory()->for($unit)->create(['position' => 1]);
+        $this->recordAttempt($learner, $lesson, 1, passed: true, accuracy: 90.00);
+        $this->recordAttempt($learner, $lesson, 2, passed: false, accuracy: 40.00);
+
+        DailyActivity::query()->create([
+            'user_id' => $learner->id,
+            'date' => '2026-12-04',
+            'lessons_passed' => 1,
+            'reviews_completed' => 2,
+            'xp_earned' => 45,
+            'goal_reached' => false,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(AttemptStatusChart::class)
+            ->assertSee('Tingkat kelulusan 50.0% dari 2 percobaan selesai.');
+
+        Livewire::actingAs($admin)
+            ->test(LearningActivityChart::class)
+            ->assertSee('1 materi lulus, 2 sesi review, dan 45 XP dalam 14 hari terakhir (WIB).')
+            ->set('filter', '7')
+            ->assertSee('1 materi lulus, 2 sesi review, dan 45 XP dalam 7 hari terakhir (WIB).');
     }
 
     private function recordAttempt(
