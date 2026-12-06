@@ -29,11 +29,12 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('ChillCode Admin')
+            ->brandName('ChillCode Admin Panel')
             ->brandLogo(fn (): View => view('filament.admin.brand-logo'))
             ->brandLogoHeight('2rem')
             ->defaultThemeMode(ThemeMode::Dark)
             ->font('Plus Jakarta Sans')
+            ->monoFont('JetBrains Mono')
             ->colors([
                 'primary' => Color::Indigo,
                 'gray' => Color::Slate,

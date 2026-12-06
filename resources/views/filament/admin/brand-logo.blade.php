@@ -10,7 +10,7 @@
             ChillCode
         </span>
         <span class="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            Admin Console
+            Admin Panel
         </span>
     </span>
 </div>
