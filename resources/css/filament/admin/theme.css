@@ -149,7 +149,10 @@
     border-radius: 0.5rem;
     padding: 0.5rem 0.75rem;
     gap: 0.625rem;
-    transition: background-color 160ms var(--cc-ease), color 160ms var(--cc-ease), box-shadow 160ms var(--cc-ease);
+    transition:
+        background-color 160ms var(--cc-ease),
+        color 160ms var(--cc-ease),
+        box-shadow 160ms var(--cc-ease);
 }
 
 @media (max-width: 1023px) {
@@ -234,7 +237,9 @@
     padding: 1.25rem 1.5rem;
     box-shadow: none;
     --tw-ring-color: var(--cc-border);
-    transition: background-color 180ms var(--cc-ease), box-shadow 180ms var(--cc-ease);
+    transition:
+        background-color 180ms var(--cc-ease),
+        box-shadow 180ms var(--cc-ease);
 }
 
 .fi-wi-stats-overview-stat:hover {
@@ -399,7 +404,11 @@
 .fi-btn {
     border-radius: 0.625rem;
     font-weight: 500;
-    transition: background-color 150ms var(--cc-ease), border-color 150ms var(--cc-ease), color 150ms var(--cc-ease), transform 120ms var(--cc-ease);
+    transition:
+        background-color 150ms var(--cc-ease),
+        border-color 150ms var(--cc-ease),
+        color 150ms var(--cc-ease),
+        transform 120ms var(--cc-ease);
 }
 
 .fi-btn:active:not(:disabled) {
@@ -422,7 +431,9 @@
     background-color: var(--cc-canvas);
     box-shadow: none;
     --tw-ring-color: var(--cc-border);
-    transition: background-color 150ms var(--cc-ease), box-shadow 150ms var(--cc-ease);
+    transition:
+        background-color 150ms var(--cc-ease),
+        box-shadow 150ms var(--cc-ease);
 }
 
 .dark .fi-input-wrp {
