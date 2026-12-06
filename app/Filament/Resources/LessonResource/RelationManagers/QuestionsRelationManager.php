@@ -28,6 +28,8 @@ class QuestionsRelationManager extends RelationManager
 
     protected static ?string $title = 'Daftar Soal';
 
+    protected static ?string $modelLabel = 'soal';
+
     public function form(Schema $schema): Schema
     {
         return $schema
@@ -52,13 +54,16 @@ class QuestionsRelationManager extends RelationManager
                     ->default(fn (QuestionsRelationManager $livewire): int => ((int) $livewire->getOwnerRecord()->questions()->max('position')) + 1),
                 Textarea::make('question')
                     ->label('Pertanyaan')
+                    ->helperText(fn (Get $get): ?string => self::resolveType($get('type')) === QuestionType::FillBlank->value
+                        ? 'Tulis ___ pada setiap bagian yang harus diisi.'
+                        : null)
                     ->required()
                     ->rows(3)
                     ->columnSpanFull()
                     ->rules([
                         static fn (Get $get): Closure => static function (string $attribute, mixed $value, Closure $fail) use ($get): void {
                             if (self::resolveType($get('type')) === QuestionType::FillBlank->value && substr_count((string) $value, '___') < 1) {
-                                $fail('Pertanyaan tipe fill_blank harus memiliki setidaknya satu penanda bagian kosong (___).');
+                                $fail('Pertanyaan isi bagian kosong harus memuat minimal satu tanda ___.');
                             }
                         },
                     ]),
@@ -68,6 +73,8 @@ class QuestionsRelationManager extends RelationManager
                     ->columnSpanFull(),
                 Repeater::make('options')
                     ->label('Opsi / Baris Kode')
+                    ->helperText('Nomor 1 adalah item paling atas.')
+                    ->live()
                     ->simple(
                         TextInput::make('value')
                             ->label('Opsi'),
@@ -95,12 +102,13 @@ class QuestionsRelationManager extends RelationManager
                     ->mutateDehydratedStateUsing(static fn (mixed $state, Get $get): ?array => self::resolveType($get('type')) === QuestionType::FillBlank->value
                         ? null
                         : self::normalizeStringList($state)),
-                TextInput::make('answer_key.index')
-                    ->label('Indeks Jawaban Benar (0-based)')
+                Select::make('answer_key.index')
+                    ->label('Jawaban benar')
+                    ->helperText('Pilih teks opsi yang benar. Nomor 1 adalah opsi paling atas.')
+                    ->placeholder('Pilih jawaban benar')
+                    ->options(fn (Get $get): array => self::numberedChoices($get))
                     ->visible(static fn (Get $get): bool => self::resolveType($get('type')) === QuestionType::MultipleChoice->value)
                     ->required(static fn (Get $get): bool => self::resolveType($get('type')) === QuestionType::MultipleChoice->value)
-                    ->numeric()
-                    ->integer()
                     ->dehydrateStateUsing(static fn (mixed $state): ?int => $state !== null && $state !== '' ? (int) $state : null)
                     ->rules([
                         static fn (Get $get): Closure => static function (string $attribute, mixed $value, Closure $fail) use ($get): void {
@@ -109,18 +117,20 @@ class QuestionsRelationManager extends RelationManager
                             }
 
                             $options = self::normalizeStringList($get('options'));
+                            $number = (int) $value;
 
-                            if (! is_numeric($value) || (int) $value < 0 || (int) $value >= count($options)) {
-                                $fail('Indeks kunci jawaban harus mengacu pada indeks opsi yang tersedia.');
+                            if (! is_numeric($value) || $number < 1 || $number > count($options)) {
+                                $fail('Nomor jawaban harus sesuai dengan salah satu opsi, mulai dari 1.');
                             }
                         },
                     ]),
-                TextInput::make('answer_key.line')
-                    ->label('Nomor Baris Bug (1-based)')
+                Select::make('answer_key.line')
+                    ->label('Baris yang salah')
+                    ->helperText('Pilih baris yang berisi bug. Nomor 1 adalah baris paling atas.')
+                    ->placeholder('Pilih baris yang berisi bug')
+                    ->options(fn (Get $get): array => self::numberedChoices($get))
                     ->visible(static fn (Get $get): bool => self::resolveType($get('type')) === QuestionType::FindBug->value)
                     ->required(static fn (Get $get): bool => self::resolveType($get('type')) === QuestionType::FindBug->value)
-                    ->numeric()
-                    ->integer()
                     ->dehydrateStateUsing(static fn (mixed $state): ?int => $state !== null && $state !== '' ? (int) $state : null)
                     ->rules([
                         static fn (Get $get): Closure => static function (string $attribute, mixed $value, Closure $fail) use ($get): void {
@@ -131,12 +141,13 @@ class QuestionsRelationManager extends RelationManager
                             $options = self::normalizeStringList($get('options'));
 
                             if (! is_numeric($value) || (int) $value < 1 || (int) $value > count($options)) {
-                                $fail('Nomor baris bug harus mengacu pada nomor baris yang ada di opsi.');
+                                $fail('Pilih baris yang ada di daftar, mulai dari 1.');
                             }
                         },
                     ]),
                 Repeater::make('answer_key.position')
                     ->label('Urutan Baris Kode yang Benar')
+                    ->helperText('Salin setiap baris dari opsi. Urutan dari atas ke bawah adalah jawaban benar.')
                     ->simple(
                         TextInput::make('value')
                             ->label('Baris Kode'),
@@ -220,13 +231,7 @@ class QuestionsRelationManager extends RelationManager
                 TextColumn::make('type')
                     ->label('Tipe')
                     ->badge()
-                    ->color(static fn (QuestionType|string $state): string => match ($state instanceof QuestionType ? $state->value : $state) {
-                        QuestionType::MultipleChoice->value => 'primary',
-                        QuestionType::ArrangeCode->value => 'info',
-                        QuestionType::FillBlank->value => 'warning',
-                        QuestionType::FindBug->value => 'danger',
-                        default => 'gray',
-                    })
+                    ->color('gray')
                     ->formatStateUsing(static fn (QuestionType|string $state): string => match ($state instanceof QuestionType ? $state->value : $state) {
                         QuestionType::MultipleChoice->value => 'Pilihan Ganda',
                         QuestionType::ArrangeCode->value => 'Susun Kode',
@@ -237,6 +242,7 @@ class QuestionsRelationManager extends RelationManager
                 TextColumn::make('question')
                     ->label('Pertanyaan')
                     ->limit(60)
+                    ->tooltip(fn (?string $state): ?string => is_string($state) && mb_strlen($state) > 60 ? $state : null)
                     ->searchable(),
             ])
             ->defaultSort('position')
@@ -250,7 +256,13 @@ class QuestionsRelationManager extends RelationManager
             ->recordActions([
                 EditAction::make()
                     ->mutateRecordDataUsing(static function (array $data, Question $record): array {
-                        $data['answer_key'] = $record->answer_key;
+                        $answerKey = $record->answer_key;
+
+                        if (is_array($answerKey) && array_key_exists('index', $answerKey) && is_numeric($answerKey['index'])) {
+                            $answerKey['index'] = (int) $answerKey['index'] + 1;
+                        }
+
+                        $data['answer_key'] = $answerKey;
 
                         return $data;
                     })
@@ -346,6 +358,21 @@ class QuestionsRelationManager extends RelationManager
     }
 
     /**
+     * @return array<int, string>
+     */
+    private static function numberedChoices(Get $get): array
+    {
+        $choices = [];
+
+        foreach (self::normalizeStringList($get('options')) as $index => $option) {
+            $number = $index + 1;
+            $choices[$number] = $number.'. '.$option;
+        }
+
+        return $choices;
+    }
+
+    /**
      * @return list<string>
      */
     private static function normalizeStringList(mixed $items): array
@@ -420,7 +447,7 @@ class QuestionsRelationManager extends RelationManager
         $answerKey = is_array($data['answer_key'] ?? null) ? $data['answer_key'] : [];
 
         $data['answer_key'] = match ($type) {
-            QuestionType::MultipleChoice->value => ['index' => (int) ($answerKey['index'] ?? 0)],
+            QuestionType::MultipleChoice->value => ['index' => (int) ($answerKey['index'] ?? 1) - 1],
             QuestionType::FindBug->value => ['line' => (int) ($answerKey['line'] ?? 1)],
             QuestionType::ArrangeCode->value => ['position' => self::normalizeStringList($answerKey['position'] ?? [])],
             QuestionType::FillBlank->value => ['answer' => self::normalizeBlankAnswers($answerKey['answer'] ?? [])],

@@ -8,6 +8,8 @@ use App\Filament\Resources\UnitResource\Pages\EditUnit;
 use App\Filament\Resources\UnitResource\Pages\ListUnits;
 use App\Models\Unit;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -69,6 +71,7 @@ class UnitResource extends Resource
                             ->columnSpanFull(),
                         TextInput::make('position')
                             ->label('Urutan')
+                            ->helperText('Learner melihat unit dari nomor terkecil.')
                             ->required()
                             ->numeric()
                             ->integer()
@@ -76,14 +79,12 @@ class UnitResource extends Resource
                             ->unique(ignoreRecord: true),
                         Select::make('translation_level')
                             ->label('Tingkat Terjemahan')
+                            ->helperText(self::translationLevelHelp())
                             ->required()
-                            ->options([
-                                TranslationLevel::Full->value => 'Penuh',
-                                TranslationLevel::Partial->value => 'Sebagian',
-                                TranslationLevel::Minimal->value => 'Minimal',
-                            ]),
+                            ->options(self::translationLevelOptions()),
                         Textarea::make('description')
                             ->label('Deskripsi')
+                            ->placeholder('Tampilkan teks, simpan nilai, dan kenali tipe data.')
                             ->rows(3)
                             ->columnSpanFull(),
                     ]),
@@ -103,46 +104,45 @@ class UnitResource extends Resource
                     ->weight(FontWeight::Medium)
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('description')
+                    ->label('Deskripsi')
+                    ->placeholder('Belum ada deskripsi')
+                    ->limit(80)
+                    ->tooltip(fn (?string $state): ?string => is_string($state) && mb_strlen($state) > 80 ? $state : null)
+                    ->searchable(),
                 TextColumn::make('translation_level')
-                    ->label('Tingkat Terjemahan')
+                    ->label('Terjemahan')
                     ->badge()
-                    ->color(static fn (TranslationLevel|string $state): string => match ($state instanceof TranslationLevel ? $state->value : $state) {
-                        TranslationLevel::Full->value => 'success',
-                        TranslationLevel::Partial->value => 'info',
-                        TranslationLevel::Minimal->value => 'warning',
-                        default => 'gray',
-                    })
-                    ->formatStateUsing(static fn (TranslationLevel|string $state): string => match ($state instanceof TranslationLevel ? $state->value : $state) {
-                        TranslationLevel::Full->value => 'Penuh',
-                        TranslationLevel::Partial->value => 'Sebagian',
-                        TranslationLevel::Minimal->value => 'Minimal',
-                        default => (string) ($state instanceof TranslationLevel ? $state->value : $state),
+                    ->color('gray')
+                    ->formatStateUsing(static function (TranslationLevel|string $state): string {
+                        $level = $state instanceof TranslationLevel
+                            ? $state
+                            : TranslationLevel::tryFrom((string) $state);
+
+                        return $level?->label() ?? (string) ($state instanceof TranslationLevel ? $state->value : $state);
                     }),
                 TextColumn::make('lessons_count')
-                    ->label('Jumlah Materi')
+                    ->label('Materi')
                     ->counts('lessons')
                     ->fontFamily(FontFamily::Mono)
                     ->alignEnd()
-                    ->sortable(),
+                    ->sortable()
+                    ->url(fn (Unit $record): string => LessonResource::getUrl('index', [
+                        'filters' => [
+                            'unit_id' => ['value' => $record->id],
+                        ],
+                    ])),
             ])
             ->defaultSort('position')
             ->reorderable('position')
             ->emptyStateHeading('Belum ada unit kurikulum')
             ->emptyStateDescription('Buat unit pertama untuk menyusun urutan materi Python.')
+            ->emptyStateActions([
+                CreateAction::make(),
+            ])
             ->recordActions([
                 EditAction::make(),
-                DeleteAction::make()
-                    ->before(static function (DeleteAction $action, Unit $record): void {
-                        if ($record->lessons()->exists()) {
-                            Notification::make()
-                                ->danger()
-                                ->title('Unit tidak dapat dihapus')
-                                ->body('Unit yang masih memiliki materi tidak dapat dihapus.')
-                                ->send();
-
-                            $action->halt();
-                        }
-                    }),
+                self::deleteAction(),
             ]);
     }
 
@@ -156,5 +156,87 @@ class UnitResource extends Resource
             'create' => CreateUnit::route('/create'),
             'edit' => EditUnit::route('/{record}/edit'),
         ];
+    }
+
+    public static function deleteAction(): DeleteAction
+    {
+        return DeleteAction::make()
+            ->modalHeading(function (?Unit $record): string {
+                if ($record instanceof Unit && $record->lessons()->exists()) {
+                    return 'Unit ini masih punya materi';
+                }
+
+                return 'Hapus '.($record?->title ?? 'unit').'?';
+            })
+            ->modalDescription(function (?Unit $record): string {
+                $count = $record instanceof Unit ? $record->lessons()->count() : 0;
+
+                if ($count > 0) {
+                    return $count.' materi masih ada di unit ini. Pindahkan atau hapus materi itu dulu. Unit yang masih punya materi tidak ikut terhapus.';
+                }
+
+                return 'Unit ini belum punya materi. Menghapusnya tidak bisa dikembalikan.';
+            })
+            ->modalSubmitAction(function (Action $action, ?Unit $record): Action|false {
+                if ($record instanceof Unit && $record->lessons()->exists()) {
+                    return false;
+                }
+
+                return $action;
+            })
+            ->modalSubmitActionLabel('Hapus unit')
+            ->modalCancelActionLabel('Batal')
+            ->extraModalFooterActions(function (?Unit $record): array {
+                if (! $record instanceof Unit || ! $record->lessons()->exists()) {
+                    return [];
+                }
+
+                return [
+                    Action::make('openLessons')
+                        ->label('Lihat materi')
+                        ->url(LessonResource::getUrl('index', [
+                            'filters' => [
+                                'unit_id' => ['value' => $record->id],
+                            ],
+                        ]))
+                        ->color('gray'),
+                ];
+            })
+            ->before(static function (DeleteAction $action, Unit $record): void {
+                if ($record->lessons()->exists()) {
+                    Notification::make()
+                        ->danger()
+                        ->title('Unit tidak dapat dihapus')
+                        ->body('Unit yang masih memiliki materi tidak dapat dihapus. Pindahkan atau hapus materinya dulu.')
+                        ->send();
+
+                    $action->halt();
+                }
+            });
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function translationLevelOptions(): array
+    {
+        $options = [];
+
+        foreach (TranslationLevel::cases() as $level) {
+            $options[$level->value] = $level->label();
+        }
+
+        return $options;
+    }
+
+    public static function translationLevelHelp(): string
+    {
+        $parts = [];
+
+        foreach (TranslationLevel::cases() as $level) {
+            $parts[] = $level->label().': '.$level->learnerDescription();
+        }
+
+        return implode(' ', $parts);
     }
 }

@@ -24,9 +24,12 @@
 
                         <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                             <div class="min-w-0 space-y-1">
-                                <p class="fi-cc-fg truncate text-sm leading-none font-medium">
+                                <a
+                                    href="{{ $attempt['learner_url'] }}"
+                                    class="fi-cc-fg block truncate text-sm leading-none font-medium underline-offset-2 hover:underline focus-visible:underline"
+                                >
                                     {{ $attempt['learner_name'] }}
-                                </p>
+                                </a>
                                 <p class="fi-cc-muted truncate text-xs">
                                     <a
                                         href="{{ $attempt['lesson_url'] }}"

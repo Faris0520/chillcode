@@ -7,11 +7,17 @@ use App\Models\Lesson;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\DB;
 
 class ListLessons extends ListRecords
 {
     protected static string $resource = LessonResource::class;
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        return 'Materi dikelompokkan per unit. Filter satu unit, lalu seret baris untuk mengubah urutan di unit itu.';
+    }
 
     /**
      * @return array<Action>

@@ -32,7 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('ChillCode Admin Panel')
             ->brandLogo(fn (): View => view('filament.admin.brand-logo'))
             ->brandLogoHeight('2rem')
-            ->defaultThemeMode(ThemeMode::System)
+            ->defaultThemeMode(ThemeMode::Light)
             ->font('Inter')
             ->monoFont('JetBrains Mono')
             ->colors([
@@ -74,6 +74,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            ->bootUsing(function (): void {
+                app()->setLocale('id');
+            });
     }
 }

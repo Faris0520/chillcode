@@ -5,9 +5,12 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\TermResource\Pages\CreateTerm;
 use App\Filament\Resources\TermResource\Pages\EditTerm;
 use App\Filament\Resources\TermResource\Pages\ListTerms;
+use App\Models\Lesson;
 use App\Models\Term;
+use App\Models\Unit;
 use BackedEnum;
 use Closure;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -25,6 +28,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use UnitEnum;
 
@@ -58,62 +62,99 @@ class TermResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                Section::make('Identitas Istilah')
-                    ->description('Nama istilah teknis bahasa Inggris, slug otomatis, dan padanan bahasa Indonesia.')
-                    ->columns(2)
-                    ->columnSpanFull()
-                    ->schema([
-                        TextInput::make('term')
-                            ->label('Istilah')
-                            ->required()
-                            ->maxLength(100)
-                            ->unique(ignoreRecord: true)
-                            ->live(onBlur: true)
-                            ->afterStateUpdated(static fn (?string $state, Set $set): mixed => $set('slug', Str::slug((string) $state)))
-                            ->rule(static function (?Term $record): Closure {
-                                return static function (string $attribute, mixed $value, Closure $fail) use ($record): void {
-                                    self::ensureGeneratedSlugIsAvailable((string) $value, $record, $fail);
-                                };
-                            }),
-                        TextInput::make('slug')
-                            ->label('Slug')
-                            ->readOnly()
-                            ->maxLength(120)
-                            ->dehydrated()
-                            ->extraInputAttributes(['class' => 'font-mono'])
-                            ->mutateStateForValidationUsing(static fn (Get $get): string => Str::slug((string) $get('term')))
-                            ->dehydrateStateUsing(static fn (Get $get): string => Str::slug((string) $get('term'))),
-                        TextInput::make('meaning')
-                            ->label('Arti (Indonesia)')
-                            ->required()
-                            ->maxLength(255)
-                            ->columnSpanFull(),
-                    ]),
-                Section::make('Definisi dan Relasi Materi')
-                    ->description('Definisi teknis, contoh penggunaan kode, serta materi yang membahas istilah ini.')
-                    ->columnSpanFull()
-                    ->schema([
-                        Textarea::make('definition')
-                            ->label('Definisi (Inggris)')
-                            ->required()
-                            ->rows(3)
-                            ->columnSpanFull(),
-                        Textarea::make('example')
-                            ->label('Contoh')
-                            ->rows(4)
-                            ->extraInputAttributes(['class' => 'font-mono'])
-                            ->columnSpanFull(),
+        return $schema->components(self::formFields());
+    }
+
+    /**
+     * @return array<int, Section>
+     */
+    public static function formFields(bool $withLessons = true): array
+    {
+        $sections = [
+            Section::make('Identitas Istilah')
+                ->description('Nama istilah teknis bahasa Inggris, slug otomatis, dan padanan bahasa Indonesia.')
+                ->columns(2)
+                ->columnSpanFull()
+                ->schema([
+                    TextInput::make('term')
+                        ->label('Istilah')
+                        ->placeholder('variable')
+                        ->required()
+                        ->maxLength(100)
+                        ->unique(ignoreRecord: true)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(static fn (?string $state, Set $set): mixed => $set('slug', Str::slug((string) $state)))
+                        ->rule(static function (?Term $record): Closure {
+                            return static function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                                self::ensureGeneratedSlugIsAvailable((string) $value, $record, $fail);
+                            };
+                        }),
+                    TextInput::make('slug')
+                        ->label('Slug')
+                        ->helperText('Terisi otomatis dari istilah.')
+                        ->readOnly()
+                        ->maxLength(120)
+                        ->dehydrated()
+                        ->extraInputAttributes(['class' => 'font-mono'])
+                        ->mutateStateForValidationUsing(static fn (Get $get): string => Str::slug((string) $get('term')))
+                        ->dehydrateStateUsing(static fn (Get $get): string => Str::slug((string) $get('term'))),
+                    TextInput::make('meaning')
+                        ->label('Arti (Indonesia)')
+                        ->helperText('Padanan singkat yang muncul saat learner mengetuk istilah.')
+                        ->placeholder('variabel')
+                        ->required()
+                        ->maxLength(255)
+                        ->columnSpanFull(),
+                ]),
+            Section::make('Definisi dan Relasi Materi')
+                ->description('Definisi teknis, contoh penggunaan kode, serta materi yang membahas istilah ini.')
+                ->columnSpanFull()
+                ->schema([
+                    Textarea::make('definition')
+                        ->label('Definisi (Inggris)')
+                        ->helperText('Penjelasan bahasa Inggris untuk referensi, bukan teks popover.')
+                        ->required()
+                        ->rows(3)
+                        ->columnSpanFull(),
+                    Textarea::make('example')
+                        ->label('Contoh')
+                        ->helperText('Cuplikan kode singkat. Boleh dikosongkan.')
+                        ->rows(4)
+                        ->extraInputAttributes(['class' => 'font-mono'])
+                        ->columnSpanFull(),
+                    ...($withLessons ? [
                         Select::make('lessons')
                             ->label('Materi Terkait')
-                            ->relationship('lessons', 'title')
+                            ->helperText('Materi yang menampilkan istilah ini.')
+                            ->relationship(
+                                'lessons',
+                                'title',
+                                fn (Builder $query): Builder => $query
+                                    ->with('unit')
+                                    ->orderBy(
+                                        Unit::query()
+                                            ->select('position')
+                                            ->whereColumn('units.id', $query->qualifyColumn('unit_id'))
+                                            ->limit(1),
+                                    )
+                                    ->orderBy('position'),
+                            )
+                            ->getOptionLabelFromRecordUsing(function (Lesson $record): string {
+                                $unitPosition = $record->unit?->position;
+
+                                $prefix = $unitPosition === null ? '' : $record->unit?->title.' · ';
+
+                                return $prefix.$record->position.'. '.$record->title;
+                            })
                             ->multiple()
                             ->searchable()
                             ->preload()
                             ->columnSpanFull(),
-                    ]),
-            ]);
+                    ] : []),
+                ]),
+        ];
+
+        return $sections;
     }
 
     public static function table(Table $table): Table
@@ -130,13 +171,25 @@ class TermResource extends Resource
                     ->label('Arti')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('definition')
+                    ->label('Definisi')
+                    ->limit(80)
+                    ->tooltip(fn (?string $state): ?string => is_string($state) && mb_strlen($state) > 80 ? $state : null)
+                    ->searchable(),
+                TextColumn::make('lessons.title')
+                    ->label('Materi')
+                    ->listWithLineBreaks()
+                    ->limitList(2)
+                    ->placeholder('Belum ditautkan')
+                    ->tooltip(fn (Term $record): ?string => $record->lessons->pluck('title')->implode(', ') ?: null),
                 TextColumn::make('lessons_count')
-                    ->label('Jumlah Materi')
+                    ->label('Jumlah')
                     ->counts('lessons')
                     ->fontFamily(FontFamily::Mono)
                     ->alignEnd()
                     ->sortable(),
             ])
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['lessons:id,title']))
             ->filters([
                 SelectFilter::make('lessons')
                     ->label('Materi')
@@ -147,6 +200,9 @@ class TermResource extends Resource
             ->defaultSort('term')
             ->emptyStateHeading('Belum ada istilah teknis')
             ->emptyStateDescription('Tambahkan istilah pemrograman untuk muncul di popover materi dan sesi review.')
+            ->emptyStateActions([
+                CreateAction::make(),
+            ])
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),

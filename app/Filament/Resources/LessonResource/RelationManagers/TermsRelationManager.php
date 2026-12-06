@@ -2,9 +2,13 @@
 
 namespace App\Filament\Resources\LessonResource\RelationManagers;
 
+use App\Filament\Resources\TermResource;
 use Filament\Actions\AttachAction;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DetachAction;
+use Filament\Forms\Components\Select;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontFamily;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
@@ -15,6 +19,13 @@ class TermsRelationManager extends RelationManager
     protected static string $relationship = 'terms';
 
     protected static ?string $title = 'Daftar Istilah';
+
+    protected static ?string $modelLabel = 'istilah';
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components(TermResource::formFields(withLessons: false));
+    }
 
     public function table(Table $table): Table
     {
@@ -38,13 +49,28 @@ class TermsRelationManager extends RelationManager
             ])
             ->defaultSort('term')
             ->emptyStateHeading('Belum ada istilah terhubung')
-            ->emptyStateDescription('Tautkan istilah teknis yang muncul pada materi ini.')
+            ->emptyStateDescription('Buat istilah baru atau tautkan istilah yang sudah ada di kamus.')
+            ->emptyStateActions([
+                CreateAction::make()
+                    ->label('Buat istilah')
+                    ->createAnother(false),
+            ])
             ->headerActions([
+                CreateAction::make()
+                    ->label('Buat istilah')
+                    ->createAnother(false),
                 AttachAction::make()
-                    ->preloadRecordSelect(),
+                    ->label('Tautkan yang sudah ada')
+                    ->preloadRecordSelect()
+                    ->recordSelect(fn (Select $select): Select => $select->label('Istilah')),
             ])
             ->recordActions([
-                DetachAction::make(),
+                DetachAction::make()
+                    ->label('Lepaskan')
+                    ->modalHeading('Lepaskan istilah dari materi ini?')
+                    ->modalDescription('Istilah tetap ada di kamus. Hanya tautannya ke materi ini yang dilepas.')
+                    ->modalSubmitActionLabel('Lepaskan')
+                    ->modalCancelActionLabel('Batal'),
             ]);
     }
 }

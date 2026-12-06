@@ -94,8 +94,7 @@
     height: 2.125rem;
     border-radius: 0.375rem;
     background-color: color-mix(in oklch, var(--cc-muted) 40%, transparent);
-    box-shadow: none;
-    --tw-ring-color: var(--cc-input);
+    --tw-ring-color: #7c8599;
 }
 
 /* Collapsible monochrome sidebar */
@@ -508,15 +507,19 @@
     }
 }
 
-/* Inputs, badges, modals, and dropdowns */
+/* Inputs, badges, modals, and dropdowns.
+   The field edge is the ring. #7C8599 is 3.70:1 on white. */
 .fi-input-wrp {
     border-radius: 0.5rem;
     background-color: var(--cc-background);
-    box-shadow: none;
-    --tw-ring-color: var(--cc-input);
+    --tw-ring-color: #7c8599;
     transition:
         background-color 140ms var(--cc-ease),
         box-shadow 140ms var(--cc-ease);
+}
+
+.dark .fi-input-wrp {
+    --tw-ring-color: oklch(0.68 0.02 264);
 }
 
 @media screen and (max-width: 767px) {

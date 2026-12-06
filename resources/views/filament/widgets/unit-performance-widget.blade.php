@@ -10,7 +10,13 @@
                 icon-color="gray"
                 heading="Belum ada unit kurikulum"
                 description="Buat unit belajar pertama agar performa per unit dapat dipantau."
-            />
+            >
+                <x-slot name="footer">
+                    <x-filament::button tag="a" :href="$createUnitUrl">
+                        Buat unit
+                    </x-filament::button>
+                </x-slot>
+            </x-filament::empty-state>
         @else
             <ul class="space-y-4" role="list">
                 @foreach ($units as $unit)
@@ -29,7 +35,14 @@
                                     Unit {{ $unit['position'] }}: {{ $unit['unit_title'] }}
                                 </a>
                                 <p class="fi-cc-muted text-xs">
-                                    {{ number_format($unit['lessons_count']) }} materi · {{ number_format($unit['attempts_count']) }} percobaan
+                                    <a
+                                        href="{{ $unit['lessons_url'] }}"
+                                        class="underline-offset-2 hover:underline focus-visible:underline"
+                                    >
+                                        {{ number_format($unit['lessons_count']) }} materi
+                                        <span class="sr-only">di {{ $unit['unit_title'] }}</span>
+                                    </a>
+                                    <span>· {{ number_format($unit['attempts_count']) }} percobaan</span>
                                 </p>
                             </div>
                             <div class="shrink-0 text-end font-mono text-xs font-medium tabular-nums fi-cc-fg">

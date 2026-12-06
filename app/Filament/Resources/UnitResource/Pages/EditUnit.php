@@ -2,16 +2,22 @@
 
 namespace App\Filament\Resources\UnitResource\Pages;
 
+use App\Filament\Resources\LessonResource;
 use App\Filament\Resources\UnitResource;
 use App\Models\Unit;
 use Filament\Actions\Action;
-use Filament\Actions\DeleteAction;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
 class EditUnit extends EditRecord
 {
     protected static string $resource = UnitResource::class;
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        return 'Materi unit ini diatur dari daftar Materi, terfilter ke unit ini.';
+    }
 
     /**
      * @return array<Action>
@@ -19,18 +25,16 @@ class EditUnit extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()
-                ->before(static function (DeleteAction $action, Unit $record): void {
-                    if ($record->lessons()->exists()) {
-                        Notification::make()
-                            ->danger()
-                            ->title('Unit tidak dapat dihapus')
-                            ->body('Unit yang masih memiliki materi tidak dapat dihapus.')
-                            ->send();
-
-                        $action->halt();
-                    }
-                }),
+            Action::make('lessons')
+                ->label('Lihat materi')
+                ->icon(Heroicon::OutlinedBookOpen)
+                ->color('gray')
+                ->url(fn (): string => LessonResource::getUrl('index', [
+                    'filters' => [
+                        'unit_id' => ['value' => $this->getRecord() instanceof Unit ? $this->getRecord()->getKey() : null],
+                    ],
+                ])),
+            UnitResource::deleteAction(),
         ];
     }
 }
