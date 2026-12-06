@@ -32,11 +32,11 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('ChillCode Admin Panel')
             ->brandLogo(fn (): View => view('filament.admin.brand-logo'))
             ->brandLogoHeight('2rem')
-            ->defaultThemeMode(ThemeMode::Dark)
-            ->font('Plus Jakarta Sans')
+            ->defaultThemeMode(ThemeMode::System)
+            ->font('Inter')
             ->monoFont('JetBrains Mono')
             ->colors([
-                'primary' => Color::Indigo,
+                'primary' => Color::Slate,
                 'gray' => Color::Slate,
                 'success' => Color::Emerald,
                 'warning' => Color::Amber,
@@ -46,9 +46,11 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('16rem')
-            ->maxContentWidth(Width::Full)
+            ->maxContentWidth(Width::SevenExtraLarge)
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->navigationGroups([
+                NavigationGroup::make('Umum')
+                    ->collapsible(false),
                 NavigationGroup::make('Kurikulum')
                     ->collapsible(false),
             ])
