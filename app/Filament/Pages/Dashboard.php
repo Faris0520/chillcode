@@ -4,22 +4,34 @@ namespace App\Filament\Pages;
 
 use App\Filament\Resources\LessonResource;
 use App\Filament\Resources\UnitResource;
+use App\Filament\Widgets\AttemptStatusChart;
+use App\Filament\Widgets\HardestLessons;
+use App\Filament\Widgets\LearningActivityChart;
+use App\Filament\Widgets\RecentAttemptsWidget;
+use App\Filament\Widgets\StatsSummary;
+use App\Filament\Widgets\UnitPerformanceWidget;
 use Filament\Actions\Action;
 use Filament\Pages\Dashboard as BaseDashboard;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Livewire\Attributes\Url;
+use UnitEnum;
 
 class Dashboard extends BaseDashboard
 {
+    protected static string|UnitEnum|null $navigationGroup = 'Umum';
+
     protected static ?string $navigationLabel = 'Dashboard';
+
+    #[Url(as: 'tab')]
+    public string $activeTab = 'overview';
 
     public function getHeading(): string
     {
-        return 'Ringkasan Admin';
-    }
-
-    public function getSubheading(): string
-    {
-        return 'Pantau aktivitas belajar, tingkat kelulusan, dan materi yang perlu ditinjau.';
+        return 'Dashboard';
     }
 
     /**
@@ -29,9 +41,37 @@ class Dashboard extends BaseDashboard
     {
         return [
             'default' => 1,
-            'md' => 2,
-            'xl' => 12,
+            'lg' => 7,
         ];
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Tabs::make('Tampilan Dashboard')
+                    ->contained(false)
+                    ->livewireProperty('activeTab')
+                    ->tabPanels(false)
+                    ->tabs([
+                        'overview' => Tab::make('Ringkasan'),
+                        'analytics' => Tab::make('Analitik'),
+                    ]),
+                Grid::make($this->getColumns())
+                    ->schema(fn (): array => $this->getWidgetsSchemaComponents(
+                        $this->activeTab === 'analytics'
+                            ? [
+                                UnitPerformanceWidget::class,
+                                AttemptStatusChart::class,
+                            ]
+                            : [
+                                StatsSummary::class,
+                                LearningActivityChart::class,
+                                RecentAttemptsWidget::class,
+                                HardestLessons::class,
+                            ],
+                    )),
+            ]);
     }
 
     /**
