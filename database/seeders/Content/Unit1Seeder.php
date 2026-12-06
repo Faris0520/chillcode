@@ -18,8 +18,8 @@ class Unit1Seeder extends Seeder
         $unit = Unit::query()->updateOrCreate(
             ['position' => 1],
             [
-                'title' => 'Pengenalan Python',
-                'description' => 'Program pertama, print, dan variabel.',
+                'title' => 'Variables, Data Types & Basic I/O',
+                'description' => 'Sintaks dasar, print, variabel, tipe data, casting, dan input pengguna.',
                 'translation_level' => TranslationLevel::Full,
             ],
         );
@@ -96,157 +96,168 @@ class Unit1Seeder extends Seeder
     {
         return [
             'position' => 1,
-            'title' => 'Your First Program',
+            'title' => 'Print, Output & Basic Syntax',
             'content' => <<<'MD'
-# Your First Program
+# Print, Output & Basic Syntax
 
-Python is a beginner-friendly programming language with clean and simple syntax. To show text on the screen, use the built-in `print()` function. Text must be placed inside quotes (`"..."` or `'...'`), which is called a **string**. You can also write notes using `#` called a **comment**—Python ignores comments when running your code.
+Python executes code line by line from top to bottom. Every programming language has **syntax**: rules for writing valid code.
+
+Use the built-in `print()` function to display **output** on the screen. Text must be wrapped in single (`'...'`) or double (`"..."`) quotes, and commas inside `print()` automatically separate items with one space. Start a single-line comment with `#`; Python ignores comments when running your program.
+
+**Common Mistakes:**
+- Writing `Print("Hi")` with a capital `P` (Python is case-sensitive; use lowercase `print`).
+- Forgetting the closing quote, such as `print("Hello)`, which causes a `SyntaxError`.
 MD,
             'content_translation' => <<<'MD'
-# Program Pertamamu
+# Print, Keluaran & Sintaks Dasar
 
-Python adalah bahasa pemrograman yang ramah pemula dengan sintaksis yang bersih dan sederhana. Untuk menampilkan teks di layar, gunakan fungsi bawaan `print()`. Teks harus diletakkan di dalam tanda kutip (`"..."` atau `'...'`), yang disebut **string**. Kamu juga bisa menulis catatan menggunakan `#` yang disebut **komentar**—Python mengabaikan komentar saat menjalankan kodemu.
+Python menjalankan kode baris demi baris dari atas ke bawah. Setiap bahasa pemrograman memiliki **sintaks**: aturan untuk menulis kode yang valid.
+
+Gunakan fungsi bawaan `print()` untuk menampilkan **keluaran** di layar. Teks harus dibungkus tanda kutip tunggal (`'...'`) atau ganda (`"..."`), dan koma di dalam `print()` otomatis memisahkan item dengan satu spasi. Awali komentar satu baris dengan `#`; Python mengabaikan komentar saat menjalankan program.
+
+**Kesalahan Umum:**
+- Menulis `Print("Hi")` dengan huruf kapital `P` (Python peka huruf besar-kecil; gunakan `print` huruf kecil).
+- Lupa menutup tanda kutip, seperti `print("Hello)`, yang menyebabkan `SyntaxError`.
 MD,
-            'code_example' => "# Show a welcome message\nprint(\"Hello, ChillCode!\")\nprint(\"Welcome to Python\")\n",
+            'code_example' => "# Display a greeting message\nprint(\"Hello, ChillCode!\")\nprint(2026)\nprint(\"Score:\", 100)\n",
             'terms' => [
                 [
-                    'term' => 'print',
-                    'meaning' => 'cetak / tampilkan',
-                    'definition' => 'A built-in Python function used to display output on the screen.',
-                    'example' => 'print("Hello") displays Hello on the screen.',
+                    'term' => 'syntax',
+                    'meaning' => 'sintaks / aturan penulisan kode',
+                    'definition' => 'Rules that define valid code structure.',
+                    'example' => 'Python checks your code ___ before running the program.',
                 ],
                 [
-                    'term' => 'string',
-                    'meaning' => 'teks / string',
-                    'definition' => 'A piece of text enclosed in single or double quotes.',
-                    'example' => '"ChillCode" is a string.',
+                    'term' => 'print',
+                    'meaning' => 'mencetak (ke layar)',
+                    'definition' => 'Built-in function to display text or values to the console.',
+                    'example' => 'Use the ___ function to display a message in the console.',
                 ],
                 [
                     'term' => 'output',
                     'meaning' => 'keluaran',
-                    'definition' => 'Data or text displayed by a program when it runs.',
-                    'example' => 'The print() function produces output.',
-                ],
-                [
-                    'term' => 'comment',
-                    'meaning' => 'komentar',
-                    'definition' => 'A note in code starting with # that Python ignores during execution.',
-                    'example' => '# This line is a comment.',
+                    'definition' => 'Information displayed or produced by a program.',
+                    'example' => 'The expected ___ of `print(2 + 3)` is `5`.',
                 ],
             ],
             'questions' => [
                 [
                     'position' => 1,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'What does the `print()` function do?',
-                    'question_translation' => 'Apa yang dilakukan fungsi `print()`?',
+                    'question' => 'Which function displays text as output on the screen?',
+                    'question_translation' => 'Fungsi mana yang menampilkan teks sebagai keluaran di layar?',
                     'options' => [
-                        'Reads input from the keyboard',
-                        'Displays output on the screen',
-                        'Stores a value in a variable',
-                        'Stops the program',
+                        'show()',
+                        'print()',
+                        'echo()',
+                        'write()',
                     ],
                     'answer_key' => ['index' => 1],
-                    'explanation' => 'The print() function displays text or values as output on the screen.',
-                    'explanation_translation' => 'Fungsi print() menampilkan teks atau nilai sebagai keluaran (output) di layar.',
+                    'explanation' => 'print() is Python\'s built-in function to display output.',
+                    'explanation_translation' => 'print() adalah fungsi bawaan Python untuk menampilkan keluaran.',
                 ],
                 [
                     'position' => 2,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'What is a string?',
-                    'question_translation' => 'Apa itu string?',
+                    'question' => 'What is the output of `print("Python", 3)`?',
+                    'question_translation' => 'Apa keluaran dari `print("Python", 3)`?',
                     'options' => [
-                        'A piece of text in quotes',
-                        'A whole number',
-                        'An error message',
-                        'A Python file',
+                        'Python3',
+                        'Python 3',
+                        'Python, 3',
+                        'SyntaxError',
                     ],
-                    'answer_key' => ['index' => 0],
-                    'explanation' => 'A string is text wrapped in single quotes (\'...\') or double quotes ("...").',
-                    'explanation_translation' => 'String adalah teks yang dibungkus tanda kutip tunggal (\'...\') atau tanda kutip ganda ("...").',
+                    'answer_key' => ['index' => 1],
+                    'explanation' => 'Commas in print() separate items with a single space.',
+                    'explanation_translation' => 'Koma di dalam print() memisahkan item dengan satu spasi.',
                 ],
                 [
                     'position' => 3,
                     'type' => QuestionType::FillBlank,
-                    'question' => "Complete the code to show Hi on the screen.\n___(\"Hi\")",
-                    'question_translation' => 'Lengkapi kode agar Hi tampil di layar.',
+                    'question' => "Complete the code to print the word Ready.\n___(\"Ready\")",
+                    'question_translation' => 'Lengkapi kode untuk mencetak kata Ready.',
                     'options' => null,
                     'answer_key' => ['answer' => [['print']]],
-                    'explanation' => 'Use the print() function in lowercase to display "Hi" on the screen.',
-                    'explanation_translation' => 'Gunakan fungsi print() dengan huruf kecil untuk menampilkan "Hi" di layar.',
+                    'explanation' => 'Python is case-sensitive, so print must be lowercase.',
+                    'explanation_translation' => 'Python peka huruf besar-kecil, jadi print harus huruf kecil semua.',
                 ],
                 [
                     'position' => 4,
-                    'type' => QuestionType::FindBug,
-                    'question' => 'Find the line with a bug.',
-                    'question_translation' => 'Temukan baris yang mengandung bug.',
-                    'options' => [
-                        'print("Start")',
-                        'print("Middle)',
-                        'print("End")',
-                    ],
-                    'answer_key' => ['line' => 2],
-                    'explanation' => 'Line 2 is missing a closing double quote (") after Middle.',
-                    'explanation_translation' => 'Baris 2 kekurangan tanda kutip ganda penutup (") setelah kata Middle.',
+                    'type' => QuestionType::FillBlank,
+                    'question' => "Add the symbol that starts a single-line comment in Python.\n___ This is a note",
+                    'question_translation' => 'Tambahkan simbol untuk memulai komentar satu baris di Python.',
+                    'options' => null,
+                    'answer_key' => ['answer' => [['#']]],
+                    'explanation' => 'Python ignores any text after # on the same line.',
+                    'explanation_translation' => 'Python mengabaikan teks setelah # pada baris yang sama.',
                 ],
                 [
                     'position' => 5,
                     'type' => QuestionType::ArrangeCode,
-                    'question' => 'Arrange the code so it prints Ready, Set, Go on separate lines.',
-                    'question_translation' => 'Susun kode agar menampilkan Ready, Set, Go di baris terpisah.',
+                    'question' => 'Arrange the lines so the comment explains the output statement below it.',
+                    'question_translation' => 'Susun baris agar komentar menjelaskan perintah cetak di bawahnya.',
                     'options' => [
-                        'print("Go")',
-                        'print("Ready")',
-                        'print("Set")',
+                        'print("Done")',
+                        '# Show welcome text',
+                        'print("Welcome")',
                     ],
                     'answer_key' => [
                         'position' => [
-                            'print("Ready")',
-                            'print("Set")',
-                            'print("Go")',
+                            '# Show welcome text',
+                            'print("Welcome")',
+                            'print("Done")',
                         ],
                     ],
-                    'explanation' => 'Python runs lines from top to bottom, so Ready must come first, then Set, then Go.',
-                    'explanation_translation' => 'Python menjalankan baris dari atas ke bawah, jadi Ready harus pertama, lalu Set, lalu Go.',
+                    'explanation' => 'Comments sit above the code they describe, followed by Welcome then Done.',
+                    'explanation_translation' => 'Komentar diletakkan di atas kode yang dijelaskan, lalu mencetak Welcome dan Done.',
                 ],
                 [
                     'position' => 6,
-                    'type' => QuestionType::MultipleChoice,
-                    'question' => 'Which symbol starts a comment in Python?',
-                    'question_translation' => 'Simbol mana yang memulai komentar di Python?',
+                    'type' => QuestionType::ArrangeCode,
+                    'question' => 'Arrange the lines to print a header, a calculation, and a closing line.',
+                    'question_translation' => 'Susun baris untuk mencetak judul, hasil hitung, dan penutup.',
                     'options' => [
-                        '//',
-                        '#',
-                        '/*',
-                        '--',
+                        'print("End")',
+                        'print(10 + 5)',
+                        'print("Start")',
                     ],
-                    'answer_key' => ['index' => 1],
-                    'explanation' => 'In Python, any text after # on the same line is treated as a comment.',
-                    'explanation_translation' => 'Di Python, teks apa pun setelah simbol # pada baris yang sama dianggap sebagai komentar.',
+                    'answer_key' => [
+                        'position' => [
+                            'print("Start")',
+                            'print(10 + 5)',
+                            'print("End")',
+                        ],
+                    ],
+                    'explanation' => 'Python runs statements from top to bottom: Start, calculation, then End.',
+                    'explanation_translation' => 'Python menjalankan perintah dari atas ke bawah: Start, hitungan, lalu End.',
                 ],
                 [
                     'position' => 7,
-                    'type' => QuestionType::FillBlank,
-                    'question' => "Complete the code to print the word Hello as a string.\nprint(___)",
-                    'question_translation' => 'Lengkapi kode untuk mencetak kata Hello sebagai string.',
-                    'options' => null,
-                    'answer_key' => ['answer' => [['"Hello"', "'Hello'"]]],
-                    'explanation' => 'Text must be wrapped in quotes—either "Hello" or \'Hello\' is a valid string.',
-                    'explanation_translation' => 'Teks harus dibungkus tanda kutip—baik "Hello" maupun \'Hello\' adalah string yang valid.',
+                    'type' => QuestionType::FindBug,
+                    'question' => 'Tap the line with a syntax error in the print statement.',
+                    'question_translation' => 'Ketuk baris yang memiliki kesalahan sintaks pada perintah print.',
+                    'options' => [
+                        '# Greeting program',
+                        'Print("Hello")',
+                        'print("World")',
+                    ],
+                    'answer_key' => ['line' => 2],
+                    'explanation' => 'Print with a capital P is invalid; use lowercase print.',
+                    'explanation_translation' => 'Print dengan huruf kapital P tidak valid; gunakan print huruf kecil.',
                 ],
                 [
                     'position' => 8,
                     'type' => QuestionType::FindBug,
-                    'question' => 'Find the line with a bug.',
-                    'question_translation' => 'Temukan baris yang mengandung bug.',
+                    'question' => 'Tap the line with an unclosed text quote.',
+                    'question_translation' => 'Ketuk baris yang memiliki tanda kutip teks yang belum ditutup.',
                     'options' => [
-                        '# Greet the user',
-                        'print("Hello")',
-                        'Print("Python")',
+                        'print("Line 1")',
+                        'print("Line 2)',
+                        'print("Line 3")',
                     ],
-                    'answer_key' => ['line' => 3],
-                    'explanation' => 'Python is case-sensitive. The function name must be lowercase print(), not Print().',
-                    'explanation_translation' => 'Python peka terhadap huruf besar/kecil. Nama fungsinya harus print() huruf kecil, bukan Print().',
+                    'answer_key' => ['line' => 2],
+                    'explanation' => 'Every opening quote " must have a matching closing quote ".',
+                    'explanation_translation' => 'Setiap tanda kutip buka " harus ditutup dengan ".',
                 ],
             ],
         ];
@@ -259,157 +270,172 @@ MD,
     {
         return [
             'position' => 2,
-            'title' => 'Variables & Values',
+            'title' => 'Variables & Assignment',
             'content' => <<<'MD'
-# Variables & Values
+# Variables & Assignment
 
-A **variable** is a named container used to store a **value** in memory. You create a variable using the `=` operator, which is called **assignment**. Variable names can contain letters, numbers, and underscores (`_`), but cannot start with a number or contain spaces. Python is **case-sensitive**, so `age` and `Age` are two different variables.
+A **variable** is a named container that stores a **value** in memory. Python creates a variable the moment you first **assign** a value to it using `=`. You can reassign a variable to a new value anytime; the new value replaces the old one.
+
+**Naming Rules:**
+- Names must start with a letter or `_`, never with a number.
+- Names cannot contain spaces or `-`, and they are case-sensitive (`age` != `Age`).
+
+**Common Mistakes:**
+- Starting a variable name with a digit, such as `1st_score = 90`.
+- Wrapping a variable name in quotes: `print("semester")` prints the word `semester`, not its stored value.
 MD,
             'content_translation' => <<<'MD'
-# Variabel & Nilai
+# Variabel & Penetapan Nilai
 
-**Variabel** adalah wadah bernama untuk menyimpan **nilai** di dalam memori. Kamu membuat variabel menggunakan operator `=`, yang disebut **penugasan nilai** (*assignment*). Nama variabel boleh berisi huruf, angka, dan garis bawah (`_`), tetapi tidak boleh diawali angka atau mengandung spasi. Python bersifat **peka huruf besar/kecil** (*case-sensitive*), sehingga `age` dan `Age` adalah dua variabel yang berbeda.
+**Variabel** adalah wadah bernama untuk menyimpan sebuah **nilai** di memori. Python otomatis membuat variabel saat kamu pertama kali **menetapkan** nilainya memakai `=`. Kamu bisa menetapkan ulang nilai baru ke variabel kapan saja; nilai baru akan menggantikan nilai lama.
+
+**Aturan Penamaan:**
+- Nama harus diawali huruf atau `_`, tidak boleh diawali angka.
+- Nama tidak boleh mengandung spasi atau `-`, dan peka huruf besar-kecil (`age` != `Age`).
+
+**Kesalahan Umum:**
+- Mengawali nama variabel dengan angka, seperti `1st_score = 90`.
+- Membungkus nama variabel dengan tanda kutip: `print("semester")` mencetak kata `semester`, bukan nilai yang tersimpan.
 MD,
-            'code_example' => "name = \"Rina\"\nage = 19\nprint(name)\nprint(age)\n",
+            'code_example' => "student_name = \"Rina\"\nsemester = 1\nsemester = 2  # Update value\nprint(student_name)\nprint(semester)\n",
             'terms' => [
                 [
                     'term' => 'variable',
                     'meaning' => 'variabel',
-                    'definition' => 'A named storage container in memory that holds a value.',
-                    'example' => 'age = 19 creates a variable named age.',
+                    'definition' => 'A named container that stores a value in memory.',
+                    'example' => 'Create a ___ named `score` to store the student\'s grade.',
                 ],
                 [
-                    'term' => 'assignment',
-                    'meaning' => 'penugasan nilai',
-                    'definition' => 'Storing a value into a variable using the = operator.',
-                    'example' => 'score = 100 is an assignment.',
+                    'term' => 'assign',
+                    'meaning' => 'menetapkan (nilai)',
+                    'definition' => 'To store a value into a variable using =.',
+                    'example' => 'Use the `=` symbol to ___ a value to a variable.',
                 ],
                 [
                     'term' => 'value',
                     'meaning' => 'nilai',
-                    'definition' => 'The actual data stored inside a variable, such as text or a number.',
-                    'example' => 'In name = "Rina", "Rina" is the value.',
-                ],
-                [
-                    'term' => 'case-sensitive',
-                    'meaning' => 'peka huruf besar/kecil',
-                    'definition' => 'Treating uppercase and lowercase letters as different characters.',
-                    'example' => 'name and Name are different in Python.',
+                    'definition' => 'The actual data stored inside a variable.',
+                    'example' => 'In `age = 19`, the number `19` is the ___.',
                 ],
             ],
             'questions' => [
                 [
                     'position' => 1,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'What is a variable in Python?',
-                    'question_translation' => 'Apa itu variabel di Python?',
-                    'options' => [
-                        'A named container to store a value',
-                        'A tool to delete files',
-                        'A type of error message',
-                        'A symbol for comments',
-                    ],
-                    'answer_key' => ['index' => 0],
-                    'explanation' => 'A variable stores data under a name so you can reuse it later in your code.',
-                    'explanation_translation' => 'Variabel menyimpan data dengan sebuah nama agar bisa kamu gunakan kembali nanti di kodemu.',
-                ],
-                [
-                    'position' => 2,
-                    'type' => QuestionType::FillBlank,
-                    'question' => "Store the value 10 in the variable score.\nscore ___ 10",
-                    'question_translation' => 'Simpan nilai 10 ke dalam variabel score.',
-                    'options' => null,
-                    'answer_key' => ['answer' => [['=']]],
-                    'explanation' => 'Use a single equals sign (=) to assign a value to a variable.',
-                    'explanation_translation' => 'Gunakan satu tanda sama dengan (=) untuk memasukkan nilai ke dalam variabel.',
-                ],
-                [
-                    'position' => 3,
-                    'type' => QuestionType::MultipleChoice,
                     'question' => 'Which variable name is valid in Python?',
                     'question_translation' => 'Nama variabel mana yang valid di Python?',
                     'options' => [
-                        '2name',
-                        'first name',
-                        'user_name',
-                        'my-name',
+                        '2nd_score',
+                        'student-name',
+                        'student_age',
+                        'my score',
                     ],
                     'answer_key' => ['index' => 2],
-                    'explanation' => 'Variable names can use letters, numbers, and underscores, but cannot start with a number or use spaces or hyphens.',
-                    'explanation_translation' => 'Nama variabel boleh memakai huruf, angka, dan garis bawah (_), tetapi tidak boleh diawali angka atau memakai spasi/tanda hubung.',
+                    'explanation' => 'Variable names cannot start with digits, use hyphens, or contain spaces.',
+                    'explanation_translation' => 'Nama variabel tidak boleh diawali angka, memakai tanda hubung -, atau spasi.',
+                ],
+                [
+                    'position' => 2,
+                    'type' => QuestionType::MultipleChoice,
+                    'question' => 'What does this code output? `x = 4` then `x = 9` then `print(x)`',
+                    'question_translation' => 'Apa keluaran kode ini? `x = 4` lalu `x = 9` lalu `print(x)`',
+                    'options' => [
+                        '4',
+                        '9',
+                        '4 9',
+                        '13',
+                    ],
+                    'answer_key' => ['index' => 1],
+                    'explanation' => 'Reassigning x = 9 replaces the previous value 4.',
+                    'explanation_translation' => 'Menetapkan ulang x = 9 menggantikan nilai sebelumnya 4.',
+                ],
+                [
+                    'position' => 3,
+                    'type' => QuestionType::FillBlank,
+                    'question' => "Assign the value 100 to the variable points.\npoints ___ 100",
+                    'question_translation' => 'Tetapkan nilai 100 ke variabel points.',
+                    'options' => null,
+                    'answer_key' => ['answer' => [['=']]],
+                    'explanation' => 'A single equals sign = assigns a value to a variable.',
+                    'explanation_translation' => 'Satu tanda sama dengan = menetapkan nilai ke variabel.',
                 ],
                 [
                     'position' => 4,
-                    'type' => QuestionType::ArrangeCode,
-                    'question' => 'Arrange the code to store "Rina" in name, print it, then print "Done".',
-                    'question_translation' => 'Susun kode untuk menyimpan "Rina" di variabel name, mencetaknya, lalu mencetak "Done".',
-                    'options' => [
-                        'print("Done")',
-                        'name = "Rina"',
-                        'print(name)',
-                    ],
-                    'answer_key' => [
-                        'position' => [
-                            'name = "Rina"',
-                            'print(name)',
-                            'print("Done")',
-                        ],
-                    ],
-                    'explanation' => 'You must create the variable name before printing it, and "Done" comes last as requested.',
-                    'explanation_translation' => 'Kamu harus membuat variabel name terlebih dahulu sebelum mencetaknya, lalu "Done" di baris terakhir sesuai instruksi.',
+                    'type' => QuestionType::FillBlank,
+                    'question' => "Fill in the variable name to print the stored city.\ncity = \"Jambi\"\nprint(___)",
+                    'question_translation' => 'Isi nama variabel untuk mencetak kota yang tersimpan.',
+                    'options' => null,
+                    'answer_key' => ['answer' => [['city']]],
+                    'explanation' => 'Pass the variable name city without quotes to print its value.',
+                    'explanation_translation' => 'Tulis nama variabel city tanpa tanda kutip untuk mencetak nilainya.',
                 ],
                 [
                     'position' => 5,
-                    'type' => QuestionType::FillBlank,
-                    'question' => "Complete the code to print the value stored in age.\nage = 18\nprint(___)",
-                    'question_translation' => 'Lengkapi kode untuk menampilkan nilai yang tersimpan di age.',
-                    'options' => null,
-                    'answer_key' => ['answer' => [['age']]],
-                    'explanation' => 'Write the variable name age without quotes so Python prints its value (18).',
-                    'explanation_translation' => 'Tulis nama variabel age tanpa tanda kutip agar Python mencetak nilainya (18).',
+                    'type' => QuestionType::ArrangeCode,
+                    'question' => 'Arrange the code to assign a price, add tax, and print the total.',
+                    'question_translation' => 'Susun kode untuk menetapkan harga, menambah pajak, lalu mencetak total.',
+                    'options' => [
+                        'print(total)',
+                        'price = 50',
+                        'total = price + 5',
+                    ],
+                    'answer_key' => [
+                        'position' => [
+                            'price = 50',
+                            'total = price + 5',
+                            'print(total)',
+                        ],
+                    ],
+                    'explanation' => 'price must be assigned before total uses it, and total before print().',
+                    'explanation_translation' => 'price harus dibuat sebelum total memakainya, lalu cetak total.',
                 ],
                 [
                     'position' => 6,
-                    'type' => QuestionType::FindBug,
-                    'question' => 'Find the line with a bug.',
-                    'question_translation' => 'Temukan baris yang mengandung bug.',
+                    'type' => QuestionType::ArrangeCode,
+                    'question' => 'Arrange the code to build and print a full greeting.',
+                    'question_translation' => 'Susun kode untuk menyusun dan mencetak sapaan lengkap.',
                     'options' => [
-                        'name = "Budi"',
-                        '1age = 20',
-                        'print(name)',
+                        'msg = "Hi " + name',
+                        'print(msg)',
+                        'name = "Dika"',
                     ],
-                    'answer_key' => ['line' => 2],
-                    'explanation' => 'Line 2 is invalid because variable names cannot start with a number.',
-                    'explanation_translation' => 'Baris 2 tidak valid karena nama variabel tidak boleh diawali dengan angka.',
+                    'answer_key' => [
+                        'position' => [
+                            'name = "Dika"',
+                            'msg = "Hi " + name',
+                            'print(msg)',
+                        ],
+                    ],
+                    'explanation' => 'Define name first, build msg using name, then print msg.',
+                    'explanation_translation' => 'Buat name dulu, susun msg memakai name, lalu cetak msg.',
                 ],
                 [
                     'position' => 7,
-                    'type' => QuestionType::MultipleChoice,
-                    'question' => 'If `x = 5` and then `x = 8`, what does `print(x)` show?',
-                    'question_translation' => 'Jika `x = 5` lalu `x = 8`, apa yang ditampilkan `print(x)`?',
+                    'type' => QuestionType::FindBug,
+                    'question' => 'Tap the line that uses an invalid variable name.',
+                    'question_translation' => 'Ketuk baris yang menggunakan nama variabel tidak valid.',
                     'options' => [
-                        '5',
-                        '8',
-                        '58',
-                        'x',
+                        'user_id = 10',
+                        '1st_place = "Ana"',
+                        'print(user_id)',
                     ],
-                    'answer_key' => ['index' => 1],
-                    'explanation' => 'Assigning a new value to x replaces the old value, so print(x) displays 8.',
-                    'explanation_translation' => 'Memberi nilai baru pada x menggantikan nilai lama, sehingga print(x) menampilkan 8.',
+                    'answer_key' => ['line' => 2],
+                    'explanation' => 'Variable names cannot begin with a number like 1.',
+                    'explanation_translation' => 'Nama variabel tidak boleh diawali angka seperti 1.',
                 ],
                 [
                     'position' => 8,
                     'type' => QuestionType::FindBug,
-                    'question' => 'Find the line with a bug.',
-                    'question_translation' => 'Temukan baris yang mengandung bug.',
+                    'question' => 'Tap the line that tries to print an undefined variable.',
+                    'question_translation' => 'Ketuk baris yang mencoba mencetak variabel yang belum didefinisikan.',
                     'options' => [
-                        'score = 90',
-                        'print("Your score:")',
+                        'score = 80',
+                        'bonus = 5',
                         'print(Score)',
                     ],
                     'answer_key' => ['line' => 3],
-                    'explanation' => 'Python is case-sensitive. The variable is named score (lowercase), not Score.',
-                    'explanation_translation' => 'Python peka huruf besar/kecil. Nama variabelnya adalah score (huruf kecil), bukan Score.',
+                    'explanation' => 'Score with a capital S is different from score.',
+                    'explanation_translation' => 'Score dengan huruf kapital S berbeda dari score.',
                 ],
             ],
         ];
@@ -422,157 +448,174 @@ MD,
     {
         return [
             'position' => 3,
-            'title' => 'Basic Data Types',
+            'title' => 'Data Types, Casting & User Input',
             'content' => <<<'MD'
-# Basic Data Types
+# Data Types, Casting & User Input
 
-Every value in Python has a **data type**. The four most common types are **integer (`int`)** for whole numbers like `10`, **float (`float`)** for decimal numbers like `3.5`, **string (`str`)** for text in quotes like `"Python"`, and **boolean (`bool`)** for `True` or `False`. Use `type()` to check a value's type, and `int()`, `float()`, or `str()` to convert between types.
+Python has built-in data types: **string** (`str`, text in quotes), **integer** (`int`, whole numbers), and **float** (decimal numbers).
+
+The `input()` function pauses the program and reads text typed by the user. Remember that `input()` always returns a **string**. To do math with user **input**, convert the string using casting: `int("20")` becomes `20`, and `float("3.5")` becomes `3.5`.
+
+**Common Mistakes:**
+- Adding a string and an integer directly (`"19" + 1`) raises a `TypeError`.
+- Casting non-numeric text (`int("ten")`) raises a `ValueError`.
 MD,
             'content_translation' => <<<'MD'
-# Tipe Data Dasar
+# Tipe Data, Casting & Masukan Pengguna
 
-Setiap nilai di Python memiliki **tipe data**. Empat tipe yang paling umum adalah **integer (`int`)** untuk bilangan bulat seperti `10`, **float (`float`)** untuk bilangan desimal seperti `3.5`, **string (`str`)** untuk teks di dalam kutip seperti `"Python"`, dan **boolean (`bool`)** untuk `True` atau `False`. Gunakan `type()` untuk mengecek tipe nilai, serta `int()`, `float()`, atau `str()` untuk mengubah antar tipe data.
+Python memiliki tipe data bawaan: **string** (`str`, teks berkutip), **integer** (`int`, bilangan bulat), dan **float** (bilangan desimal).
+
+Fungsi `input()` menghentikan program sejenak untuk membaca ketikan pengguna. Ingat bahwa `input()` selalu mengembalikan **string**. Untuk menghitung angka dari **masukan** pengguna, ubah tipenya dengan casting: `int("20")` menjadi `20`, dan `float("3.5")` menjadi `3.5`.
+
+**Kesalahan Umum:**
+- Menjumlahkan string dan integer secara langsung (`"19" + 1`) memicu `TypeError`.
+- Mengubah teks non-angka (`int("ten")`) memicu `ValueError`.
 MD,
-            'code_example' => "age = 20\nprice = 4.5\ncourse = \"Python\"\nis_ready = True\n\nprint(type(age))\nprint(int(\"5\") + 2)\n",
+            'code_example' => "name = input(\"Name: \")\nraw_age = input(\"Age: \")\nage = int(raw_age)\ngpa = 3.85\n\nprint(\"Hi\", name)\nprint(\"Next year:\", age + 1)\nprint(\"GPA:\", gpa)\n",
             'terms' => [
                 [
-                    'term' => 'data type',
-                    'meaning' => 'tipe data',
-                    'definition' => 'A classification that tells Python what kind of value is stored.',
-                    'example' => 'int, float, str, and bool are basic data types.',
+                    'term' => 'string',
+                    'meaning' => 'string / teks',
+                    'definition' => 'A sequence of characters enclosed in quotes.',
+                    'example' => 'Wrap text in quotes to create a ___ in Python.',
                 ],
                 [
                     'term' => 'integer',
                     'meaning' => 'bilangan bulat',
                     'definition' => 'A whole number without a decimal point.',
-                    'example' => '25 is an integer.',
+                    'example' => 'The number `42` is an ___ data type.',
                 ],
                 [
                     'term' => 'float',
                     'meaning' => 'bilangan desimal',
                     'definition' => 'A number that contains a decimal point.',
-                    'example' => '3.14 is a float.',
+                    'example' => 'Use a ___ to represent decimal values like `3.75`.',
                 ],
                 [
-                    'term' => 'boolean',
-                    'meaning' => 'boolean',
-                    'definition' => 'A data type with only two possible values: True or False.',
-                    'example' => 'is_ready = True stores a boolean.',
+                    'term' => 'input',
+                    'meaning' => 'masukan (dari pengguna)',
+                    'definition' => 'Data received from the user via input().',
+                    'example' => 'The `input()` function reads user ___ as a string.',
                 ],
             ],
             'questions' => [
                 [
                     'position' => 1,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'Which value is an integer (`int`)?',
-                    'question_translation' => 'Nilai mana yang merupakan integer (`int`)?',
+                    'question' => 'What data type is returned by `input("Enter age: ")` even if the user types `20`?',
+                    'question_translation' => 'Tipe data apa yang dikembalikan `input("Enter age: ")` walau pengguna mengetik `20`?',
                     'options' => [
-                        '3.14',
-                        '"25"',
-                        '25',
-                        'True',
+                        'integer',
+                        'float',
+                        'string',
+                        'boolean',
                     ],
                     'answer_key' => ['index' => 2],
-                    'explanation' => '25 is a whole number without quotes or a decimal point, so it is an integer.',
-                    'explanation_translation' => '25 adalah bilangan bulat tanpa tanda kutip maupun titik desimal, sehingga bertipe integer.',
+                    'explanation' => 'input() always returns user input as a string.',
+                    'explanation_translation' => 'input() selalu mengembalikan masukan pengguna sebagai string.',
                 ],
                 [
                     'position' => 2,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'Which two values belong to the boolean (`bool`) type?',
-                    'question_translation' => 'Dua nilai mana yang termasuk tipe boolean (`bool`)?',
+                    'question' => 'Which value is a `float` in Python?',
+                    'question_translation' => 'Nilai mana yang bertipe `float` di Python?',
                     'options' => [
-                        'Yes and No',
-                        'True and False',
-                        '1 and 2',
-                        'On and Off',
+                        '42',
+                        '"3.14"',
+                        '3.14',
+                        'True',
                     ],
-                    'answer_key' => ['index' => 1],
-                    'explanation' => 'In Python, boolean values are strictly True and False with capital first letters.',
-                    'explanation_translation' => 'Di Python, nilai boolean hanya True dan False dengan huruf pertama kapital.',
+                    'answer_key' => ['index' => 2],
+                    'explanation' => '3.14 has a decimal point without quotes, making it a float.',
+                    'explanation_translation' => '3.14 memiliki titik desimal tanpa tanda kutip sehingga bertipe float.',
                 ],
                 [
                     'position' => 3,
                     'type' => QuestionType::FillBlank,
-                    'question' => "Complete the code to check the data type of score.\nscore = 100\nprint(___(score))",
-                    'question_translation' => 'Lengkapi kode untuk memeriksa tipe data dari score.',
+                    'question' => "Convert the string \"25\" into an integer.\nnum = ___(\"25\")",
+                    'question_translation' => 'Ubah string "25" menjadi bilangan bulat (integer).',
                     'options' => null,
-                    'answer_key' => ['answer' => [['type']]],
-                    'explanation' => 'The built-in type() function returns the data type of a variable or value.',
-                    'explanation_translation' => 'Fungsi bawaan type() mengembalikan tipe data dari sebuah variabel atau nilai.',
+                    'answer_key' => ['answer' => [['int']]],
+                    'explanation' => 'int() converts a numeric string into an integer.',
+                    'explanation_translation' => 'int() mengubah string angka menjadi integer.',
                 ],
                 [
                     'position' => 4,
                     'type' => QuestionType::FillBlank,
-                    'question' => "Convert the text \"10\" into an integer.\nnum = ___(\"10\")",
-                    'question_translation' => 'Ubah teks "10" menjadi bilangan bulat (integer).',
+                    'question' => "Use the built-in function to read text from the user.\nmajor = ___(\"Major: \")",
+                    'question_translation' => 'Gunakan fungsi bawaan untuk membaca teks dari pengguna.',
                     'options' => null,
-                    'answer_key' => ['answer' => [['int']]],
-                    'explanation' => 'Use int() to convert a numeric string like "10" into an integer.',
-                    'explanation_translation' => 'Gunakan int() untuk mengubah string angka seperti "10" menjadi integer.',
+                    'answer_key' => ['answer' => [['input']]],
+                    'explanation' => 'input() prompts the user and returns the typed text.',
+                    'explanation_translation' => 'input() meminta masukan pengguna dan mengembalikan teksnya.',
                 ],
                 [
                     'position' => 5,
                     'type' => QuestionType::ArrangeCode,
-                    'question' => 'Arrange the code to convert "5" to an integer, add 3, and print the result.',
-                    'question_translation' => 'Susun kode untuk mengubah "5" menjadi integer, menambahkan 3, lalu mencetak hasilnya.',
+                    'question' => 'Arrange the lines to read an age, convert it to an integer, and add 1.',
+                    'question_translation' => 'Susun baris untuk membaca usia, mengubahnya ke integer, dan menambah 1.',
                     'options' => [
-                        'print(total)',
-                        'text = "5"',
-                        'total = int(text) + 3',
+                        'print(age + 1)',
+                        'raw = input("Age: ")',
+                        'age = int(raw)',
                     ],
                     'answer_key' => [
                         'position' => [
-                            'text = "5"',
-                            'total = int(text) + 3',
-                            'print(total)',
+                            'raw = input("Age: ")',
+                            'age = int(raw)',
+                            'print(age + 1)',
                         ],
                     ],
-                    'explanation' => 'Define text first, convert and add 3 into total, then print total.',
-                    'explanation_translation' => 'Buat variabel text terlebih dahulu, ubah ke integer dan tambah 3 ke variabel total, lalu cetak total.',
+                    'explanation' => 'Read the string first, cast it with int(), then perform addition.',
+                    'explanation_translation' => 'Baca string dulu, ubah dengan int(), lalu lakukan penjumlahan.',
                 ],
                 [
                     'position' => 6,
-                    'type' => QuestionType::FindBug,
-                    'question' => 'Find the line with a bug.',
-                    'question_translation' => 'Temukan baris yang mengandung bug.',
+                    'type' => QuestionType::ArrangeCode,
+                    'question' => 'Arrange the lines to convert a decimal string to float and double it.',
+                    'question_translation' => 'Susun baris untuk mengubah string desimal ke float lalu mengalikannya dengan 2.',
                     'options' => [
-                        'name = "Ani"',
-                        'is_active = true',
-                        'print(is_active)',
+                        'price = float(text)',
+                        'print(price * 2)',
+                        'text = "2.5"',
                     ],
-                    'answer_key' => ['line' => 2],
-                    'explanation' => 'Boolean values must start with an uppercase letter: write True, not true.',
-                    'explanation_translation' => 'Nilai boolean harus diawali huruf kapital: tulis True, bukan true.',
+                    'answer_key' => [
+                        'position' => [
+                            'text = "2.5"',
+                            'price = float(text)',
+                            'print(price * 2)',
+                        ],
+                    ],
+                    'explanation' => 'Define text, convert to float, then multiply and print.',
+                    'explanation_translation' => 'Buat text, ubah ke float, lalu kalikan dan cetak.',
                 ],
                 [
                     'position' => 7,
-                    'type' => QuestionType::MultipleChoice,
-                    'question' => 'What is the data type of `3.5`?',
-                    'question_translation' => 'Apa tipe data dari `3.5`?',
+                    'type' => QuestionType::FindBug,
+                    'question' => 'Tap the line that causes a `TypeError` when adding a string and an integer.',
+                    'question_translation' => 'Ketuk baris yang menyebabkan `TypeError` saat menjumlahkan string dan integer.',
                     'options' => [
-                        'int',
-                        'float',
-                        'str',
-                        'bool',
+                        'age = "19"',
+                        'next_age = age + 1',
+                        'print(next_age)',
                     ],
-                    'answer_key' => ['index' => 1],
-                    'explanation' => 'Any number with a decimal point like 3.5 is a float.',
-                    'explanation_translation' => 'Setiap angka yang memiliki titik desimal seperti 3.5 bertipe float.',
+                    'answer_key' => ['line' => 2],
+                    'explanation' => 'You cannot add a string ("19") and an integer (1) without int(age).',
+                    'explanation_translation' => 'Tidak bisa menjumlahkan string ("19") dan integer (1) tanpa int(age).',
                 ],
                 [
                     'position' => 8,
                     'type' => QuestionType::FindBug,
-                    'question' => 'Find the line with a bug.',
-                    'question_translation' => 'Temukan baris yang mengandung bug.',
+                    'question' => 'Tap the line that fails to convert a non-numeric string into an integer.',
+                    'question_translation' => 'Ketuk baris yang gagal mengubah string bukan angka menjadi integer.',
                     'options' => [
-                        'price = 10.5',
-                        'count = "2"',
-                        'total = price + count',
+                        'a = int("10")',
+                        'b = int("ten")',
+                        'print(a + b)',
                     ],
-                    'answer_key' => ['line' => 3],
-                    'explanation' => 'You cannot add a float (10.5) and a string ("2") directly without converting count first.',
-                    'explanation_translation' => 'Kamu tidak bisa langsung menjumlahkan float (10.5) dan string ("2") tanpa mengubah count terlebih dahulu.',
+                    'answer_key' => ['line' => 2],
+                    'explanation' => '"ten" contains letters, so int("ten") raises a ValueError.',
+                    'explanation_translation' => '"ten" berisi huruf sehingga int("ten") memicu ValueError.',
                 ],
             ],
         ];
