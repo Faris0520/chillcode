@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class AdminStatisticsService
 {
@@ -242,5 +243,134 @@ class AdminStatisticsService
             'total_reviews_completed' => array_sum($reviewsCompleted),
             'total_xp_earned' => array_sum($xpEarned),
         ];
+    }
+
+    /**
+     * List the most recent completed lesson attempts by learners.
+     *
+     * @return Collection<int, array{
+     *     attempt_id: int,
+     *     lesson_id: int,
+     *     learner_name: string,
+     *     learner_email: string,
+     *     learner_initials: string,
+     *     lesson_title: string,
+     *     unit_title: string,
+     *     accuracy: float,
+     *     passed: bool,
+     *     xp_earned: int,
+     *     completed_at: CarbonImmutable,
+     * }>
+     */
+    public function recentLessonAttempts(int $limit = 5): Collection
+    {
+        if ($limit <= 0) {
+            return collect();
+        }
+
+        return LessonAttempt::query()
+            ->join('users', 'users.id', '=', 'lesson_attempts.user_id')
+            ->join('lessons', 'lessons.id', '=', 'lesson_attempts.lesson_id')
+            ->join('units', 'units.id', '=', 'lessons.unit_id')
+            ->where('users.role', UserRole::Learner->value)
+            ->whereNotNull('lesson_attempts.completed_at')
+            ->orderByDesc('lesson_attempts.completed_at')
+            ->orderByDesc('lesson_attempts.id')
+            ->limit($limit)
+            ->select([
+                'lesson_attempts.id as attempt_id',
+                'lesson_attempts.lesson_id',
+                'lesson_attempts.accuracy',
+                'lesson_attempts.passed',
+                'lesson_attempts.xp_earned',
+                'lesson_attempts.completed_at',
+                'users.name as learner_name',
+                'users.email as learner_email',
+                'lessons.title as lesson_title',
+                'units.title as unit_title',
+            ])
+            ->toBase()
+            ->get()
+            ->map(function (object $row): array {
+                $name = trim((string) $row->learner_name);
+
+                return [
+                    'attempt_id' => (int) $row->attempt_id,
+                    'lesson_id' => (int) $row->lesson_id,
+                    'learner_name' => $name,
+                    'learner_email' => (string) $row->learner_email,
+                    'learner_initials' => self::extractInitials($name),
+                    'lesson_title' => (string) $row->lesson_title,
+                    'unit_title' => (string) $row->unit_title,
+                    'accuracy' => round((float) ($row->accuracy ?? 0), 1),
+                    'passed' => (bool) $row->passed,
+                    'xp_earned' => (int) ($row->xp_earned ?? 0),
+                    'completed_at' => CarbonImmutable::parse((string) $row->completed_at)->setTimezone(self::TIMEZONE),
+                ];
+            })
+            ->values();
+    }
+
+    /**
+     * Summarize curriculum coverage and learner completion metrics per unit.
+     *
+     * @return Collection<int, array{
+     *     unit_id: int,
+     *     position: int,
+     *     unit_title: string,
+     *     lessons_count: int,
+     *     attempts_count: int,
+     *     passed_count: int,
+     *     pass_rate: float,
+     *     average_accuracy: float,
+     * }>
+     */
+    public function unitPerformanceBreakdown(): Collection
+    {
+        $attemptStats = LessonAttempt::query()
+            ->join('lessons', 'lessons.id', '=', 'lesson_attempts.lesson_id')
+            ->whereNotNull('lesson_attempts.completed_at')
+            ->groupBy('lessons.unit_id')
+            ->select('lessons.unit_id')
+            ->selectRaw('COUNT(lesson_attempts.id) as attempts_count')
+            ->selectRaw('SUM(CASE WHEN COALESCE(lesson_attempts.passed, 0) = 1 THEN 1 ELSE 0 END) as passed_count')
+            ->selectRaw('AVG(COALESCE(lesson_attempts.accuracy, 0)) as average_accuracy')
+            ->toBase()
+            ->get()
+            ->keyBy('unit_id');
+
+        return Unit::query()
+            ->withCount('lessons')
+            ->orderBy('position')
+            ->get(['id', 'position', 'title'])
+            ->map(function (Unit $unit) use ($attemptStats): array {
+                $stats = $attemptStats->get($unit->id);
+                $attemptsCount = (int) ($stats->attempts_count ?? 0);
+                $passedCount = (int) ($stats->passed_count ?? 0);
+
+                return [
+                    'unit_id' => $unit->id,
+                    'position' => (int) $unit->position,
+                    'unit_title' => (string) $unit->title,
+                    'lessons_count' => (int) $unit->lessons_count,
+                    'attempts_count' => $attemptsCount,
+                    'passed_count' => $passedCount,
+                    'pass_rate' => $attemptsCount > 0 ? round(($passedCount / $attemptsCount) * 100, 1) : 0.0,
+                    'average_accuracy' => $attemptsCount > 0 ? round((float) ($stats->average_accuracy ?? 0), 1) : 0.0,
+                ];
+            })
+            ->values();
+    }
+
+    private static function extractInitials(string $name): string
+    {
+        $parts = preg_split('/\s+/', trim($name)) ?: [];
+        $initials = collect($parts)
+            ->filter()
+            ->take(2)
+            ->map(static fn (string $part): string => Str::upper(Str::substr($part, 0, 1)))
+            ->implode('');
+
+        return $initials !== '' ? $initials : 'LR';
     }
 }

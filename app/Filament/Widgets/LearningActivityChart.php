@@ -9,7 +9,7 @@ use Filament\Widgets\ChartWidget;
 
 class LearningActivityChart extends ChartWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 2;
 
     protected ?string $pollingInterval = null;
 
@@ -17,13 +17,12 @@ class LearningActivityChart extends ChartWidget
 
     protected int|string|array $columnSpan = [
         'default' => 'full',
-        'md' => 1,
-        'xl' => 8,
+        'lg' => 4,
     ];
 
-    protected ?string $heading = 'Aktivitas Belajar Harian';
+    protected ?string $heading = 'Ringkasan Aktivitas';
 
-    protected ?string $maxHeight = '272px';
+    protected ?string $maxHeight = '320px';
 
     protected ?string $emptyStateHeading = 'Belum ada aktivitas pada rentang ini';
 
@@ -114,18 +113,24 @@ class LearningActivityChart extends ChartWidget
                 [
                     'label' => 'Materi Lulus',
                     'data' => $trend['lessons_passed'],
-                    'backgroundColor' => '#6366F1',
-                    'borderColor' => '#6366F1',
-                    'borderRadius' => 6,
-                    'maxBarThickness' => 20,
+                    'borderRadius' => [
+                        'topLeft' => 4,
+                        'topRight' => 4,
+                    ],
+                    'borderSkipped' => 'bottom',
+                    'maxBarThickness' => 24,
                 ],
                 [
                     'label' => 'Review Selesai',
                     'data' => $trend['reviews_completed'],
-                    'backgroundColor' => '#38BDF8',
-                    'borderColor' => '#38BDF8',
-                    'borderRadius' => 6,
-                    'maxBarThickness' => 20,
+                    'backgroundColor' => 'rgba(148, 163, 184, 0.45)',
+                    'borderColor' => 'rgba(148, 163, 184, 0.45)',
+                    'borderRadius' => [
+                        'topLeft' => 4,
+                        'topRight' => 4,
+                    ],
+                    'borderSkipped' => 'bottom',
+                    'maxBarThickness' => 24,
                 ],
             ],
         ];
