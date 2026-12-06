@@ -17,7 +17,7 @@ class StatsSummary extends StatsOverviewWidget
     protected int|array|null $columns = [
         'default' => 1,
         'sm' => 2,
-        'xl' => 4,
+        'lg' => 4,
     ];
 
     public static function canView(): bool

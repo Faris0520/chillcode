@@ -15,13 +15,12 @@ class AttemptStatusChart extends ChartWidget
 
     protected int|string|array $columnSpan = [
         'default' => 'full',
-        'md' => 1,
-        'xl' => 4,
+        'lg' => 3,
     ];
 
     protected ?string $heading = 'Status Percobaan Materi';
 
-    protected ?string $maxHeight = '272px';
+    protected ?string $maxHeight = '280px';
 
     protected ?string $emptyStateHeading = 'Belum ada percobaan selesai';
 
@@ -104,14 +103,10 @@ class AttemptStatusChart extends ChartWidget
                         $breakdown['failed_count'],
                     ],
                     'backgroundColor' => [
-                        '#22C55E',
-                        '#EF4444',
+                        '#10B981',
+                        '#F43F5E',
                     ],
-                    'borderColor' => [
-                        '#151C26',
-                        '#151C26',
-                    ],
-                    'borderWidth' => 3,
+                    'borderWidth' => 0,
                     'hoverOffset' => 4,
                 ],
             ],
