@@ -18,8 +18,8 @@ class Unit2Seeder extends Seeder
         $unit = Unit::query()->updateOrCreate(
             ['position' => 2],
             [
-                'title' => 'Logika & Alur Program',
-                'description' => 'Operator, perbandingan, dan percabangan if.',
+                'title' => 'Conditionals & Boolean Logic',
+                'description' => 'Boolean, operator perbandingan, percabangan if/elif/else, dan operator logika.',
                 'translation_level' => TranslationLevel::Partial,
             ],
         );
@@ -96,153 +96,182 @@ class Unit2Seeder extends Seeder
     {
         return [
             'position' => 1,
-            'title' => 'Math & Text Operators',
+            'title' => 'Booleans & Comparison Operators',
             'content' => <<<'MD'
-# Math & Text Operators
+# Booleans & Comparison Operators
 
-Python uses arithmetic **operators** to build math **expressions**: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `//` (whole-number division), and `%` (**modulo**, which returns the remainder). For strings, `+` joins text together—this is called **concatenation**. To join text with a number, convert the number using `str()` first.
+A **boolean** data type represents only two values: `True` or `False`. When you compare two values using a **comparison** **operator**, Python will **evaluate** the expression and return a boolean result.
+
+Common comparison operators:
+- `==` : Equal to
+- `!=` : Not equal to
+- `>` / `<` : Greater than / Less than
+- `>=` / `<=` : Greater than or equal / Less than or equal
+
+**Common Mistakes:**
+- Confusing `=` (assignment) with `==` (comparison).
+- Writing `=<` or `=>` instead of `<=` and `>=`.
 MD,
             'content_translation' => <<<'MD'
-# Operator Matematika & Teks
+# Boolean & Operator Perbandingan
 
-Python menggunakan **operator** aritmetika untuk membentuk **ekspresi** matematika: `+` (tambah), `-` (kurang), `*` (kali), `/` (bagi), `//` (pembagian bilangan bulat), dan `%` (**modulo**, yang menghasilkan sisa bagi). Untuk string, `+` menggabungkan teks—ini disebut **concatenation**. Untuk menggabungkan teks dengan angka, ubah angka memakai `str()` terlebih dahulu.
+Tipe data **boolean** hanya memiliki dua nilai: `True` atau `False`. Saat membandingkan dua nilai dengan **operator perbandingan**, Python akan **mengevaluasi** ekspresi tersebut menjadi hasil boolean.
+
+Operator perbandingan umum:
+- `==` : Sama dengan
+- `!=` : Tidak sama dengan
+- `>` / `<` : Lebih besar / Lebih kecil
+- `>=` / `<=` : Lebih besar atau sama dengan / Lebih kecil atau sama dengan
+
+**Kesalahan Umum:**
+- Tertukar antara `=` (penetapan nilai) dan `==` (perbandingan).
+- Menulis `=<` atau `=>` alih-alih `<=` dan `>=`.
 MD,
-            'code_example' => "a = 10\nb = 3\nprint(a + b)\nprint(a % b)\n\ngreeting = \"Hi, \" + \"Dika\"\nprint(greeting)\n",
+            'code_example' => "score = 75\npassed = score >= 70\nprint(passed)        # True\nprint(score == 100)  # False\nprint(score != 50)   # True\n",
             'terms' => [
+                [
+                    'term' => 'boolean',
+                    'meaning' => 'boolean (benar/salah)',
+                    'definition' => 'A data type with only two values: True or False.',
+                    'example' => 'A comparison always produces a ___ result.',
+                ],
                 [
                     'term' => 'operator',
                     'meaning' => 'operator',
-                    'definition' => 'A symbol that performs an action on values, such as + or *.',
-                    'example' => 'The * symbol is a multiplication operator.',
+                    'definition' => 'A symbol that performs an operation on values.',
+                    'example' => 'The `==` ___ checks whether two values are equal.',
                 ],
                 [
-                    'term' => 'expression',
-                    'meaning' => 'ekspresi',
-                    'definition' => 'A combination of values, variables, and operators that produces a result.',
-                    'example' => '4 * 5 is an expression equal to 20.',
+                    'term' => 'comparison',
+                    'meaning' => 'perbandingan',
+                    'definition' => 'Comparing two values to produce True or False.',
+                    'example' => '`x > 10` is a ___ that checks if `x` is greater than 10.',
                 ],
                 [
-                    'term' => 'modulo',
-                    'meaning' => 'sisa bagi / modulo',
-                    'definition' => 'The % operator that returns the remainder of a division.',
-                    'example' => '10 % 3 returns 1.',
-                ],
-                [
-                    'term' => 'concatenation',
-                    'meaning' => 'penggabungan teks',
-                    'definition' => 'Joining two or more strings end-to-end using +.',
-                    'example' => '"Hi " + "Ana" is string concatenation.',
+                    'term' => 'evaluate',
+                    'meaning' => 'mengevaluasi / menilai hasil',
+                    'definition' => 'To compute the final value of an expression.',
+                    'example' => 'Python will ___ `5 > 3` to `True`.',
                 ],
             ],
             'questions' => [
                 [
                     'position' => 1,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'What is the result of `10 % 3` in Python?',
-                    'question_translation' => 'Berapa hasil dari `10 % 3` di Python?',
+                    'question' => 'Which operator checks whether two values are equal?',
+                    'question_translation' => 'Operator mana yang memeriksa apakah dua nilai sama besar?',
                     'options' => [
-                        '3',
-                        '1',
-                        '0',
-                        '13',
+                        '=',
+                        '==',
+                        '!=',
+                        '<=',
                     ],
                     'answer_key' => ['index' => 1],
-                    'explanation' => '10 divided by 3 is 3 with a remainder of 1, so 10 % 3 returns 1.',
-                    'explanation_translation' => '10 dibagi 3 menghasilkan 3 dengan sisa 1, jadi 10 % 3 bernilai 1.',
+                    'explanation' => '== compares equality, while = assigns a value.',
+                    'explanation_translation' => '== membandingkan kesamaan, sedangkan = menetapkan nilai.',
                 ],
                 [
                     'position' => 2,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'What is string concatenation?',
-                    'question_translation' => 'Apa itu string concatenation?',
+                    'question' => 'What does `15 != 10` evaluate to?',
+                    'question_translation' => 'Apa hasil evaluasi dari `15 != 10`?',
                     'options' => [
-                        'Deleting a string',
-                        'Joining two or more strings using +',
-                        'Turning a string into a number',
-                        'Counting letters in a word',
+                        'True',
+                        'False',
+                        '15',
+                        '5',
                     ],
-                    'answer_key' => ['index' => 1],
-                    'explanation' => 'Concatenation means combining two or more strings into one string using the + operator.',
-                    'explanation_translation' => 'Concatenation berarti menggabungkan dua atau lebih string menjadi satu string menggunakan operator +.',
+                    'answer_key' => ['index' => 0],
+                    'explanation' => '!= means "not equal", and 15 is not equal to 10, so it is True.',
+                    'explanation_translation' => '!= berarti "tidak sama dengan", dan 15 memang tidak sama dengan 10, jadi hasilnya True.',
                 ],
                 [
                     'position' => 3,
                     'type' => QuestionType::FillBlank,
-                    'question' => "Complete the code to multiply 4 and 5.\nresult = 4 ___ 5",
-                    'question_translation' => 'Lengkapi kode untuk mengalikan 4 dan 5.',
+                    'question' => "Fill in the comparison operator to check if age is at least 18.\nis_adult = age ___ 18",
+                    'question_translation' => 'Isi operator perbandingan untuk memeriksa apakah age minimal 18.',
                     'options' => null,
-                    'answer_key' => ['answer' => [['*']]],
-                    'explanation' => 'Python uses the asterisk (*) operator for multiplication.',
-                    'explanation_translation' => 'Python menggunakan simbol bintang (*) sebagai operator perkalian.',
+                    'answer_key' => ['answer' => [['>=']]],
+                    'explanation' => '>= means "greater than or equal to".',
+                    'explanation_translation' => '>= berarti "lebih besar dari atau sama dengan".',
                 ],
                 [
                     'position' => 4,
                     'type' => QuestionType::FillBlank,
-                    'question' => "Join the two strings so it prints \"Hi Ana\".\nprint(\"Hi \" ___ \"Ana\")",
-                    'question_translation' => 'Gabungkan dua string agar mencetak "Hi Ana".',
+                    'question' => "Complete the expression so it checks if a is not equal to b.\nprint(a ___ b)",
+                    'question_translation' => 'Lengkapi ekspresi agar memeriksa apakah a tidak sama dengan b.',
                     'options' => null,
-                    'answer_key' => ['answer' => [['+']]],
-                    'explanation' => 'Use the + operator to concatenate two strings.',
-                    'explanation_translation' => 'Gunakan operator + untuk menggabungkan dua string.',
+                    'answer_key' => ['answer' => [['!=']]],
+                    'explanation' => 'Use != to test inequality in Python.',
+                    'explanation_translation' => 'Gunakan != untuk menguji ketidaksamaan di Python.',
                 ],
                 [
                     'position' => 5,
                     'type' => QuestionType::ArrangeCode,
-                    'question' => 'Arrange the code to store 6 in x, double it into y, and print y.',
-                    'question_translation' => 'Susun kode untuk menyimpan 6 di x, mengalikannya dengan 2 ke y, lalu mencetak y.',
+                    'question' => 'Arrange the lines to compare `temp` with 30 and print the boolean result.',
+                    'question_translation' => 'Susun baris untuk membandingkan `temp` dengan 30 lalu mencetak hasil boolean.',
                     'options' => [
-                        'print(y)',
-                        'x = 6',
-                        'y = x * 2',
+                        'print(is_hot)',
+                        'temp = 34',
+                        'is_hot = temp > 30',
                     ],
                     'answer_key' => [
                         'position' => [
-                            'x = 6',
-                            'y = x * 2',
-                            'print(y)',
+                            'temp = 34',
+                            'is_hot = temp > 30',
+                            'print(is_hot)',
                         ],
                     ],
-                    'explanation' => 'Define x first, compute y using x, and finally print y.',
-                    'explanation_translation' => 'Tentukan x dulu, hitung y memakai x, lalu terakhir cetak y.',
+                    'explanation' => 'Set temp first, evaluate is_hot, then print is_hot.',
+                    'explanation_translation' => 'Tetapkan temp dulu, evaluasi is_hot, lalu cetak is_hot.',
                 ],
                 [
                     'position' => 6,
-                    'type' => QuestionType::FindBug,
-                    'question' => 'Find the line with a bug.',
-                    'question_translation' => 'Temukan baris yang mengandung bug.',
+                    'type' => QuestionType::ArrangeCode,
+                    'question' => 'Arrange the lines to test if a score equals the target.',
+                    'question_translation' => 'Susun baris untuk menguji apakah skor sama dengan target.',
                     'options' => [
-                        'age = 20',
-                        'msg = "Age: " + age',
-                        'print(msg)',
+                        'exact = score == 90',
+                        'print(exact)',
+                        'score = 90',
                     ],
-                    'answer_key' => ['line' => 2],
-                    'explanation' => 'You cannot join a string and an integer directly. Use str(age) instead.',
-                    'explanation_translation' => 'Kamu tidak bisa langsung menggabungkan string dengan integer. Gunakan str(age).',
+                    'answer_key' => [
+                        'position' => [
+                            'score = 90',
+                            'exact = score == 90',
+                            'print(exact)',
+                        ],
+                    ],
+                    'explanation' => 'Assign score, compare it to 90, and output exact.',
+                    'explanation_translation' => 'Tetapkan score, bandingkan dengan 90, lalu tampilkan exact.',
                 ],
                 [
                     'position' => 7,
-                    'type' => QuestionType::MultipleChoice,
-                    'question' => 'Which operator gives whole-number (floor) division in Python?',
-                    'question_translation' => 'Operator mana yang menghasilkan pembagian bilangan bulat di Python?',
+                    'type' => QuestionType::FindBug,
+                    'question' => 'Tap the line that mistakenly uses assignment instead of comparison.',
+                    'question_translation' => 'Ketuk baris yang keliru memakai penetapan nilai alih-alih perbandingan.',
                     'options' => [
-                        '/',
-                        '//',
-                        '%',
-                        '**',
+                        'x = 5',
+                        'print(x = 5)',
+                        'print(x > 2)',
                     ],
-                    'answer_key' => ['index' => 1],
-                    'explanation' => 'The // operator divides two numbers and drops the decimal part.',
-                    'explanation_translation' => 'Operator // membagi dua angka dan membuang bagian desimalnya.',
+                    'answer_key' => ['line' => 2],
+                    'explanation' => 'Inside print(), use x == 5 to compare values, not x = 5.',
+                    'explanation_translation' => 'Di dalam print(), gunakan x == 5 untuk perbandingan, bukan x = 5.',
                 ],
                 [
                     'position' => 8,
-                    'type' => QuestionType::FillBlank,
-                    'question' => "Convert age to a string so it can be joined with text.\nage = 17\nprint(\"Age: \" + ___(age))",
-                    'question_translation' => 'Ubah age menjadi string agar bisa digabungkan dengan teks.',
-                    'options' => null,
-                    'answer_key' => ['answer' => [['str']]],
-                    'explanation' => 'str(age) converts the integer 17 into the string "17" so + can join them.',
-                    'explanation_translation' => 'str(age) mengubah integer 17 menjadi string "17" agar bisa digabungkan dengan +.',
+                    'type' => QuestionType::FindBug,
+                    'question' => 'Tap the line with an invalid comparison operator.',
+                    'question_translation' => 'Ketuk baris yang memiliki operator perbandingan tidak valid.',
+                    'options' => [
+                        'a = 10',
+                        'b = 20',
+                        'print(a =< b)',
+                    ],
+                    'answer_key' => ['line' => 3],
+                    'explanation' => 'The correct "less than or equal" operator is <=, not =<.',
+                    'explanation_translation' => 'Operator "kurang dari atau sama dengan" yang benar adalah <=, bukan =<.',
                 ],
             ],
         ];
@@ -255,147 +284,172 @@ MD,
     {
         return [
             'position' => 2,
-            'title' => 'Comparisons & Logic',
+            'title' => 'If, Elif, Else & Indentation',
             'content' => <<<'MD'
-# Comparisons & Logic
+# If, Elif, Else & Indentation
 
-**Comparison** operators compare two values and return `True` or `False`: `==` (equal), `!=` (not equal), `>` (greater than), `<` (less than), `>=` (greater or equal), and `<=` (less or equal). Remember: `=` assigns a value, while `==` checks equality. You can combine **conditions** with **logical operators**: `and` (both True), `or` (at least one True), and `not` (flips True/False).
+An `if` statement tests a **condition**. If the condition evaluates to `True`, Python runs the code inside that **branch**.
+
+Python uses **indentation** (4 leading spaces) instead of curly braces `{}` to define a code block. Every `if` or `elif` header must end with a colon (`:`). Use `elif` ("else if") to test another condition when the previous one is `False`.
+
+**Common Mistakes:**
+- Forgetting the colon `:` at the end of `if score >= 70:`.
+- Forgetting to **indent** the code inside the `if` block (`IndentationError`).
+- Writing `elseif` instead of `elif`.
 MD,
             'content_translation' => <<<'MD'
-# Perbandingan & Logika
+# If, Elif, Else & Indentasi
 
-Operator **perbandingan** membandingkan dua nilai dan menghasilkan `True` atau `False`: `==` (sama dengan), `!=` (tidak sama dengan), `>` (lebih besar), `<` (lebih kecil), `>=` (lebih besar atau sama dengan), dan `<=` (lebih kecil atau sama dengan). Ingat: `=` untuk memberi nilai, sedangkan `==` untuk mengecek kesamaan. Kamu bisa menggabungkan **kondisi** dengan **operator logika**: `and` (keduanya True), `or` (minimal satu True), dan `not` (membalik True/False).
+Pernyataan `if` menguji suatu **kondisi**. Jika bernilai `True`, Python menjalankan kode di dalam **cabang** tersebut.
+
+Python memakai **indentasi** (4 spasi di awal baris), bukan kurung kurawal `{}`, untuk menandai blok kode. Setiap baris header `if` atau `elif` wajib diakhiri titik dua (`:`). Gunakan `elif` ("else if") untuk menguji kondisi berikutnya jika kondisi sebelumnya bernilai `False`.
+
+**Kesalahan Umum:**
+- Lupa menulis titik dua `:` di akhir `if score >= 70:`.
+- Lupa memberi indentasi pada kode di dalam blok `if` (`IndentationError`).
+- Menulis `elseif` alih-alih `elif`.
 MD,
-            'code_example' => "score = 80\nprint(score >= 70)\nprint(score == 100)\nprint(score >= 70 and score <= 100)\nprint(not False)\n",
+            'code_example' => "score = 78\nif score >= 85:\n    print(\"Grade A\")\nelif score >= 70:\n    print(\"Grade B\")\n",
             'terms' => [
                 [
-                    'term' => 'comparison',
-                    'meaning' => 'perbandingan',
-                    'definition' => 'Checking the relationship between two values, producing True or False.',
-                    'example' => 'score >= 70 is a comparison.',
-                ],
-                [
                     'term' => 'condition',
-                    'meaning' => 'kondisi',
-                    'definition' => 'An expression that evaluates to True or False to guide program logic.',
-                    'example' => 'age >= 17 is a condition.',
+                    'meaning' => 'kondisi / syarat',
+                    'definition' => 'An expression tested to decide which code runs.',
+                    'example' => 'The code inside `if` runs only when the ___ is true.',
                 ],
                 [
-                    'term' => 'logical operator',
-                    'meaning' => 'operator logika',
-                    'definition' => 'A keyword (and, or, not) that combines or reverses boolean values.',
-                    'example' => 'Use and to require two True conditions.',
+                    'term' => 'branch',
+                    'meaning' => 'cabang (alur program)',
+                    'definition' => 'A path of execution chosen by a conditional statement.',
+                    'example' => 'Each `elif` adds another ___ to the decision logic.',
+                ],
+                [
+                    'term' => 'indent',
+                    'meaning' => 'indentasi / spasi menjorok',
+                    'definition' => 'Leading spaces that define a code block in Python.',
+                    'example' => 'Always ___ code inside an `if` block with four spaces.',
                 ],
             ],
             'questions' => [
                 [
                     'position' => 1,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'Which operator checks if two values are equal?',
-                    'question_translation' => 'Operator mana yang memeriksa apakah dua nilai sama?',
+                    'question' => 'What symbol must appear at the end of an `if` condition line?',
+                    'question_translation' => 'Simbol apa yang wajib ada di akhir baris kondisi `if`?',
                     'options' => [
-                        '=',
-                        '==',
-                        '!=',
-                        '<=',
+                        ';',
+                        ':',
+                        '.',
+                        ',',
                     ],
                     'answer_key' => ['index' => 1],
-                    'explanation' => 'Use double equals (==) for comparison. Single equals (=) is only for variable assignment.',
-                    'explanation_translation' => 'Gunakan sama dengan ganda (==) untuk perbandingan. Sama dengan tunggal (=) hanya untuk memberi nilai ke variabel.',
+                    'explanation' => 'Python requires a colon : to start an indented block.',
+                    'explanation_translation' => 'Python mewajibkan titik dua : untuk memulai blok terindentasi.',
                 ],
                 [
                     'position' => 2,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'What does `5 > 3 and 2 > 10` evaluate to?',
-                    'question_translation' => 'Apa hasil evaluasi dari `5 > 3 and 2 > 10`?',
+                    'question' => 'Which keyword checks an additional condition when the first `if` is false?',
+                    'question_translation' => 'Kata kunci mana yang menguji kondisi tambahan saat `if` pertama bernilai salah?',
                     'options' => [
-                        'True',
-                        'False',
-                        '5',
-                        'Error',
+                        'elseif',
+                        'elif',
+                        'other',
+                        'next',
                     ],
                     'answer_key' => ['index' => 1],
-                    'explanation' => '5 > 3 is True, but 2 > 10 is False. With and, both sides must be True to return True.',
-                    'explanation_translation' => '5 > 3 bernilai True, tetapi 2 > 10 bernilai False. Pada and, kedua sisi harus True agar hasilnya True.',
+                    'explanation' => 'Python shortens "else if" into the keyword elif.',
+                    'explanation_translation' => 'Python menyingkat "else if" menjadi kata kunci elif.',
                 ],
                 [
                     'position' => 3,
                     'type' => QuestionType::FillBlank,
-                    'question' => "Complete the code to check if score is greater than or equal to 70.\npassed = score ___ 70",
-                    'question_translation' => 'Lengkapi kode untuk memeriksa apakah score lebih besar atau sama dengan 70.',
+                    'question' => "Complete the conditional header to test if score is 70 or higher.\n___ score >= 70:\n    print(\"Pass\")",
+                    'question_translation' => 'Lengkapi header kondisi untuk menguji apakah score 70 atau lebih.',
                     'options' => null,
-                    'answer_key' => ['answer' => [['>=']]],
-                    'explanation' => 'The >= operator means "greater than or equal to".',
-                    'explanation_translation' => 'Operator >= berarti "lebih besar atau sama dengan".',
+                    'answer_key' => ['answer' => [['if']]],
+                    'explanation' => 'Start a conditional branch with the if keyword.',
+                    'explanation_translation' => 'Mulai cabang kondisional dengan kata kunci if.',
                 ],
                 [
                     'position' => 4,
                     'type' => QuestionType::FillBlank,
-                    'question' => "Complete the code so it returns True when at least one condition is True.\nis_allowed = is_admin ___ is_member",
-                    'question_translation' => 'Lengkapi kode agar mengembalikan True jika minimal satu kondisi bernilai True.',
+                    'question' => "Add the missing character at the end of the elif condition.\nif x > 10:\n    print(\"Big\")\nelif x > 5___\n    print(\"Medium\")",
+                    'question_translation' => 'Tambahkan karakter yang hilang di akhir kondisi elif.',
                     'options' => null,
-                    'answer_key' => ['answer' => [['or']]],
-                    'explanation' => 'The or operator returns True as long as at least one side is True.',
-                    'explanation_translation' => 'Operator or mengembalikan True selama minimal satu sisi bernilai True.',
+                    'answer_key' => ['answer' => [[':']]],
+                    'explanation' => 'Every if and elif line must end with a colon :.',
+                    'explanation_translation' => 'Setiap baris if dan elif wajib diakhiri titik dua :.',
                 ],
                 [
                     'position' => 5,
                     'type' => QuestionType::ArrangeCode,
-                    'question' => 'Arrange the code to set age to 18, check if it is at least 17, and print the result.',
-                    'question_translation' => 'Susun kode untuk mengisi age dengan 18, mengecek apakah minimal 17, lalu mencetak hasilnya.',
+                    'question' => 'Arrange the lines into a valid `if` branch.',
+                    'question_translation' => 'Susun baris menjadi cabang `if` yang valid.',
                     'options' => [
-                        'print(can_drive)',
-                        'age = 18',
-                        'can_drive = age >= 17',
+                        '    print("Low")',
+                        'battery = 15',
+                        'if battery < 20:',
                     ],
                     'answer_key' => [
                         'position' => [
-                            'age = 18',
-                            'can_drive = age >= 17',
-                            'print(can_drive)',
+                            'battery = 15',
+                            'if battery < 20:',
+                            '    print("Low")',
                         ],
                     ],
-                    'explanation' => 'Create age first, evaluate can_drive using age, then print can_drive.',
-                    'explanation_translation' => 'Buat variabel age dulu, cek can_drive menggunakan age, lalu cetak can_drive.',
+                    'explanation' => 'Define battery, write the if condition, then indent the action line.',
+                    'explanation_translation' => 'Buat battery, tulis kondisi if, lalu indentasi baris aksi.',
                 ],
                 [
                     'position' => 6,
-                    'type' => QuestionType::FindBug,
-                    'question' => 'Find the line with a bug.',
-                    'question_translation' => 'Temukan baris yang mengandung bug.',
+                    'type' => QuestionType::ArrangeCode,
+                    'question' => 'Arrange the lines to check Grade A before Grade B.',
+                    'question_translation' => 'Susun baris untuk memeriksa Grade A sebelum Grade B.',
                     'options' => [
-                        'x = 10',
-                        'is_ten = (x = 10)',
-                        'print(is_ten)',
+                        'elif score >= 70:',
+                        '    print("A")',
+                        'if score >= 85:',
+                        '    print("B")',
                     ],
-                    'answer_key' => ['line' => 2],
-                    'explanation' => 'Line 2 uses = instead of == inside the comparison. Use x == 10 to compare values.',
-                    'explanation_translation' => 'Baris 2 memakai = padahal seharusnya == di dalam perbandingan. Gunakan x == 10 untuk membandingkan nilai.',
+                    'answer_key' => [
+                        'position' => [
+                            'if score >= 85:',
+                            '    print("A")',
+                            'elif score >= 70:',
+                            '    print("B")',
+                        ],
+                    ],
+                    'explanation' => 'if comes first with its indented print("A"), followed by elif and print("B").',
+                    'explanation_translation' => 'if ditulis lebih dulu bersama print("A"), diikuti elif dan print("B").',
                 ],
                 [
                     'position' => 7,
-                    'type' => QuestionType::MultipleChoice,
-                    'question' => 'What does the `not` operator do?',
-                    'question_translation' => 'Apa yang dilakukan operator `not`?',
+                    'type' => QuestionType::FindBug,
+                    'question' => 'Tap the line containing a syntax error in this conditional branch.',
+                    'question_translation' => 'Ketuk baris yang mengandung kesalahan sintaks pada cabang kondisional ini.',
                     'options' => [
-                        'Adds two numbers',
-                        'Reverses a boolean value',
-                        'Joins two strings',
-                        'Stops a program',
+                        'score = 75',
+                        'if score >= 70',
+                        '    print("Passed")',
                     ],
-                    'answer_key' => ['index' => 1],
-                    'explanation' => 'The not operator flips True to False and False to True.',
-                    'explanation_translation' => 'Operator not membalik True menjadi False dan False menjadi True.',
+                    'answer_key' => ['line' => 2],
+                    'explanation' => 'Python requires a colon (:) after an if condition.',
+                    'explanation_translation' => 'Python mewajibkan titik dua (:) setelah kondisi if.',
                 ],
                 [
                     'position' => 8,
-                    'type' => QuestionType::FillBlank,
-                    'question' => "Complete the code to check if password is NOT equal to \"1234\".\nis_safe = password ___ \"1234\"",
-                    'question_translation' => 'Lengkapi kode untuk memeriksa apakah password TIDAK sama dengan "1234".',
-                    'options' => null,
-                    'answer_key' => ['answer' => [['!=']]],
-                    'explanation' => 'The != operator checks whether two values are not equal.',
-                    'explanation_translation' => 'Operator != memeriksa apakah dua nilai tidak sama.',
+                    'type' => QuestionType::FindBug,
+                    'question' => 'Tap the line that causes an `IndentationError`.',
+                    'question_translation' => 'Ketuk baris yang menyebabkan `IndentationError`.',
+                    'options' => [
+                        'temp = 38',
+                        'if temp > 37:',
+                        'print("Fever")',
+                    ],
+                    'answer_key' => ['line' => 3],
+                    'explanation' => 'Statements inside an if block must be indented.',
+                    'explanation_translation' => 'Pernyataan di dalam blok if wajib diberi indentasi.',
                 ],
             ],
         ];
@@ -408,164 +462,177 @@ MD,
     {
         return [
             'position' => 3,
-            'title' => 'Making Decisions with if',
+            'title' => 'Logical Operators & Boolean Values',
             'content' => <<<'MD'
-# Making Decisions with if
+# Logical Operators & Boolean Values
 
-**Conditional** statements let your program choose what to do based on a condition. Use `if` to run a **block** of code when a condition is `True`. Add `elif` ("else if") to test another condition, and `else` as a fallback when all previous conditions are `False`. Always end the condition line with a **colon** (`:`) and use **indentation** (4 spaces) for the lines inside the block.
+Use `else:` as a fallback branch when all previous `if` and `elif` conditions are **False**. Note that `else:` never takes a condition.
+
+You can combine multiple conditions using logical operators:
+- `and`: Returns **True** only if both conditions are `True`.
+- `or`: Returns **True** if at least one condition is `True`.
+- `not`: Reverses the boolean result (`not True` is `False`; `not False` is `True`).
+
+**Common Mistakes:**
+- Writing lowercase `true` or `false` instead of capitalized `True` / `False`.
+- Adding a condition after `else` (for example, `else x < 0:`).
 MD,
             'content_translation' => <<<'MD'
-# Mengambil Keputusan dengan if
+# Operator Logika & Nilai Boolean
 
-Pernyataan **kondisional** membuat program memilih tindakan berdasarkan kondisi. Gunakan `if` untuk menjalankan **blok** kode saat kondisi bernilai `True`. Tambahkan `elif` ("else if") untuk mengecek kondisi lain, dan `else` sebagai cadangan saat semua kondisi sebelumnya `False`. Selalu akhiri baris kondisi dengan **titik dua** (`:`) dan gunakan **indentasi** (4 spasi) untuk baris di dalam blok.
+Gunakan `else:` sebagai cabang cadangan saat semua kondisi `if` dan `elif` sebelumnya bernilai **False**. Perlu diingat bahwa `else:` tidak pernah menerima kondisi.
+
+Kamu dapat menggabungkan beberapa kondisi dengan operator logika:
+- `and`: Menghasilkan **True** hanya jika kedua kondisi bernilai `True`.
+- `or`: Menghasilkan **True** jika minimal satu kondisi bernilai `True`.
+- `not`: Membalik nilai boolean (`not True` menjadi `False`; `not False` menjadi `True`).
+
+**Kesalahan Umum:**
+- Menulis `true` atau `false` dengan huruf kecil alih-alih `True` / `False`.
+- Menambahkan kondisi setelah `else` (misalnya `else x < 0:`).
 MD,
-            'code_example' => "score = 75\n\nif score >= 85:\n    print(\"Grade A\")\nelif score >= 70:\n    print(\"Grade B\")\nelse:\n    print(\"Try again\")\n",
+            'code_example' => "has_id = True\nregistered = False\n\nif has_id and registered:\n    print(\"Allowed\")\nelse:\n    print(\"Denied\")\n",
             'terms' => [
                 [
-                    'term' => 'conditional',
-                    'meaning' => 'kondisional / percabangan',
-                    'definition' => 'A statement (if, elif, else) that runs code based on a condition.',
-                    'example' => 'An if statement is a conditional.',
+                    'term' => 'else',
+                    'meaning' => 'selain itu / cabang cadangan',
+                    'definition' => 'Keyword for the fallback block when all conditions are false.',
+                    'example' => 'The ___ block executes when the `if` condition fails.',
                 ],
                 [
-                    'term' => 'indentation',
-                    'meaning' => 'indentasi',
-                    'definition' => 'Leading spaces at the start of a line used by Python to group code blocks.',
-                    'example' => 'Indent lines inside an if block with 4 spaces.',
+                    'term' => 'true',
+                    'meaning' => 'benar (True)',
+                    'definition' => 'Boolean value indicating a condition is met.',
+                    'example' => '`10 == 10` evaluates to ___.',
                 ],
                 [
-                    'term' => 'block',
-                    'meaning' => 'blok kode',
-                    'definition' => 'One or more indented lines of code that run together under a header.',
-                    'example' => 'The indented print() line is an if block.',
-                ],
-                [
-                    'term' => 'colon',
-                    'meaning' => 'titik dua',
-                    'definition' => 'The : symbol placed at the end of an if, elif, or else header.',
-                    'example' => 'Always put a colon after if score >= 70:',
+                    'term' => 'false',
+                    'meaning' => 'salah (False)',
+                    'definition' => 'Boolean value indicating a condition is not met.',
+                    'example' => '`3 > 7` evaluates to ___.',
                 ],
             ],
             'questions' => [
                 [
                     'position' => 1,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'What does `elif` mean in Python?',
-                    'question_translation' => 'Apa arti `elif` di Python?',
+                    'question' => 'What does `True and False` evaluate to?',
+                    'question_translation' => 'Apa hasil evaluasi dari `True and False`?',
                     'options' => [
-                        'End of file',
-                        'Else if',
-                        'Equal list',
-                        'Exit loop',
+                        'True',
+                        'False',
+                        'None',
+                        'Error',
                     ],
                     'answer_key' => ['index' => 1],
-                    'explanation' => 'elif is short for "else if" and checks another condition if the previous if was False.',
-                    'explanation_translation' => 'elif adalah singkatan dari "else if" untuk memeriksa kondisi lain jika if sebelumnya bernilai False.',
+                    'explanation' => 'and returns True only if both sides are True.',
+                    'explanation_translation' => 'and hanya menghasilkan True jika kedua sisi bernilai True.',
                 ],
                 [
                     'position' => 2,
                     'type' => QuestionType::MultipleChoice,
-                    'question' => 'How does Python know which lines belong inside an `if` block?',
-                    'question_translation' => 'Bagaimana Python tahu baris mana yang termasuk di dalam blok `if`?',
+                    'question' => 'What does `not False` evaluate to?',
+                    'question_translation' => 'Apa hasil evaluasi dari `not False`?',
                     'options' => [
-                        'By using curly braces {}',
-                        'By indentation (spaces at the start)',
-                        'By writing end at the bottom',
-                        'By using semicolons ;',
+                        'False',
+                        'True',
+                        '0',
+                        'Error',
                     ],
                     'answer_key' => ['index' => 1],
-                    'explanation' => 'Python uses indentation (usually 4 spaces) instead of curly braces to define code blocks.',
-                    'explanation_translation' => 'Python menggunakan indentasi (biasanya 4 spasi), bukan kurung kurawal, untuk menentukan blok kode.',
+                    'explanation' => 'not reverses a boolean value, turning False into True.',
+                    'explanation_translation' => 'not membalik nilai boolean, mengubah False menjadi True.',
                 ],
                 [
                     'position' => 3,
                     'type' => QuestionType::FillBlank,
-                    'question' => "Add the missing symbol at the end of the if line.\nif score >= 70___\n    print(\"Pass\")",
-                    'question_translation' => 'Tambahkan simbol yang hilang di akhir baris if.',
+                    'question' => "Add the fallback keyword that runs when if is False.\nif age >= 17:\n    print(\"Yes\")\n___:\n    print(\"No\")",
+                    'question_translation' => 'Tambahkan kata kunci cadangan yang berjalan saat if bernilai False.',
                     'options' => null,
-                    'answer_key' => ['answer' => [[':']]],
-                    'explanation' => 'Every if statement header in Python must end with a colon (:).',
-                    'explanation_translation' => 'Setiap baris kepala if di Python wajib diakhiri dengan tanda titik dua (:).',
+                    'answer_key' => ['answer' => [['else']]],
+                    'explanation' => 'else: handles all cases where the if condition is False.',
+                    'explanation_translation' => 'else: menangani semua kasus saat kondisi if bernilai False.',
                 ],
                 [
                     'position' => 4,
                     'type' => QuestionType::FillBlank,
-                    'question' => "Complete the keyword to run fallback code when the if condition is False.\nif age >= 17:\n    print(\"Adult\")\n___:\n    print(\"Minor\")",
-                    'question_translation' => 'Lengkapi kata kunci untuk menjalankan kode cadangan saat kondisi if bernilai False.',
+                    'question' => "Fill in the logical operator so either condition makes the check True.\nif is_admin ___ is_mentor:\n    print(\"Access\")",
+                    'question_translation' => 'Isi operator logika agar salah satu kondisi saja cukup membuat hasil True.',
                     'options' => null,
-                    'answer_key' => ['answer' => [['else']]],
-                    'explanation' => 'The else block runs automatically when the if condition is False.',
-                    'explanation_translation' => 'Blok else dijalankan otomatis ketika kondisi if bernilai False.',
+                    'answer_key' => ['answer' => [['or']]],
+                    'explanation' => 'or evaluates to True if at least one condition is True.',
+                    'explanation_translation' => 'or bernilai True jika minimal salah satu kondisi bernilai True.',
                 ],
                 [
                     'position' => 5,
                     'type' => QuestionType::ArrangeCode,
-                    'question' => 'Arrange the code to set score to 80 and print "Pass" if score is at least 70.',
-                    'question_translation' => 'Susun kode untuk mengisi score dengan 80 lalu mencetak "Pass" jika score minimal 70.',
+                    'question' => 'Arrange the lines to handle both `True` and `False` cases of `is_open`.',
+                    'question_translation' => 'Susun baris untuk menangani kondisi `True` dan `False` dari `is_open`.',
                     'options' => [
-                        '    print("Pass")',
-                        'score = 80',
-                        'if score >= 70:',
+                        'else:',
+                        '    print("Enter")',
+                        '    print("Closed")',
+                        'if is_open:',
                     ],
                     'answer_key' => [
                         'position' => [
-                            'score = 80',
-                            'if score >= 70:',
-                            '    print("Pass")',
+                            'if is_open:',
+                            '    print("Enter")',
+                            'else:',
+                            '    print("Closed")',
                         ],
                     ],
-                    'explanation' => 'Assign score first, write the if header, then put the indented print() line inside it.',
-                    'explanation_translation' => 'Isi score terlebih dahulu, tulis baris if, lalu letakkan baris print() yang berindentasi di bawahnya.',
+                    'explanation' => 'if prints Enter when open; else prints Closed otherwise.',
+                    'explanation_translation' => 'if mencetak Enter saat terbuka; else mencetak Closed jika tidak.',
                 ],
                 [
                     'position' => 6,
-                    'type' => QuestionType::FindBug,
-                    'question' => 'Find the line with a bug.',
-                    'question_translation' => 'Temukan baris yang mengandung bug.',
+                    'type' => QuestionType::ArrangeCode,
+                    'question' => 'Arrange the lines to assign a boolean and negate it.',
+                    'question_translation' => 'Susun baris untuk menetapkan boolean lalu membalik nilainya.',
                     'options' => [
-                        'temp = 35',
-                        'if temp > 30',
-                        '    print("Hot")',
+                        '    print("Login")',
+                        'logged_in = False',
+                        'if not logged_in:',
                     ],
-                    'answer_key' => ['line' => 2],
-                    'explanation' => 'Line 2 is missing a colon (:) at the end of the if condition.',
-                    'explanation_translation' => 'Baris 2 kekurangan tanda titik dua (:) di akhir kondisi if.',
+                    'answer_key' => [
+                        'position' => [
+                            'logged_in = False',
+                            'if not logged_in:',
+                            '    print("Login")',
+                        ],
+                    ],
+                    'explanation' => 'Define logged_in first, test not logged_in, then print Login.',
+                    'explanation_translation' => 'Buat logged_in dulu, uji not logged_in, lalu cetak Login.',
                 ],
                 [
                     'position' => 7,
                     'type' => QuestionType::FindBug,
-                    'question' => 'Find the line with a bug.',
-                    'question_translation' => 'Temukan baris yang mengandung bug.',
+                    'question' => 'Tap the line that uses lowercase `true` instead of Python\'s boolean `True`.',
+                    'question_translation' => 'Ketuk baris yang memakai `true` huruf kecil alih-alih boolean `True`.',
                     'options' => [
-                        'is_raining = True',
-                        'if is_raining:',
-                        'print("Bring an umbrella")',
+                        'active = true',
+                        'if active:',
+                        '    print("Online")',
                     ],
-                    'answer_key' => ['line' => 3],
-                    'explanation' => 'Line 3 must be indented (4 spaces) so Python knows it belongs inside the if block.',
-                    'explanation_translation' => 'Baris 3 harus diberi indentasi (4 spasi) agar Python tahu baris itu berada di dalam blok if.',
+                    'answer_key' => ['line' => 1],
+                    'explanation' => 'Boolean literals in Python must be capitalized: True and False.',
+                    'explanation_translation' => 'Nilai boolean di Python wajib diawali huruf kapital: True dan False.',
                 ],
                 [
                     'position' => 8,
-                    'type' => QuestionType::ArrangeCode,
-                    'question' => 'Arrange the code to print "Great" if score is 90 or more, otherwise print "Good".',
-                    'question_translation' => 'Susun kode untuk mencetak "Great" jika score 90 atau lebih, jika tidak cetak "Good".',
+                    'type' => QuestionType::FindBug,
+                    'question' => 'Tap the line where `else` mistakenly includes a condition.',
+                    'question_translation' => 'Ketuk baris di mana `else` keliru diberi kondisi.',
                     'options' => [
-                        'else:',
-                        '    print("Great")',
-                        '    print("Good")',
-                        'if score >= 90:',
+                        'if x > 0:',
+                        '    print("Pos")',
+                        'else x <= 0:',
+                        '    print("Non-pos")',
                     ],
-                    'answer_key' => [
-                        'position' => [
-                            'if score >= 90:',
-                            '    print("Great")',
-                            'else:',
-                            '    print("Good")',
-                        ],
-                    ],
-                    'explanation' => 'The if block comes first with "Great", followed by else and its indented "Good" block.',
-                    'explanation_translation' => 'Blok if beserta "Great" berada di atas, diikuti oleh else dan blok "Good" yang berindentasi.',
+                    'answer_key' => ['line' => 3],
+                    'explanation' => 'else: never takes a condition; use elif if you need another condition.',
+                    'explanation_translation' => 'else: tidak pernah menerima kondisi; gunakan elif jika butuh kondisi tambahan.',
                 ],
             ],
         ];
