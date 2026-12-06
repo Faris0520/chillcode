@@ -9,9 +9,11 @@ use App\Models\Question;
 use App\Models\Term;
 use App\Models\Unit;
 use App\Services\AnswerChecker;
+use App\Services\TranslationService;
 use Database\Seeders\ContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ContentValidityTest extends TestCase
@@ -41,14 +43,43 @@ class ContentValidityTest extends TestCase
         ];
 
         $this->assertSame([
-            'units' => 2,
-            'lessons' => 6,
-            'questions' => 48,
-            'terms' => 23,
-            'lesson_term' => 23,
+            'units' => 4,
+            'lessons' => 12,
+            'questions' => 96,
+            'terms' => 40,
+            'lesson_term' => 44,
         ], $firstCounts);
 
         $this->assertSame($firstCounts, $secondCounts);
+    }
+
+    public function test_units_have_expected_translation_tiers_and_three_lessons_each(): void
+    {
+        $this->seed(ContentSeeder::class);
+
+        $units = Unit::query()->with('lessons')->orderBy('position')->get();
+
+        $this->assertCount(4, $units);
+
+        $expectedTiers = [
+            1 => TranslationLevel::Full,
+            2 => TranslationLevel::Partial,
+            3 => TranslationLevel::Partial,
+            4 => TranslationLevel::Minimal,
+        ];
+
+        foreach ($units as $unit) {
+            $this->assertSame(
+                $expectedTiers[$unit->position],
+                $unit->translation_level,
+                "Unit #{$unit->position} has unexpected translation_level.",
+            );
+            $this->assertCount(
+                3,
+                $unit->lessons,
+                "Unit #{$unit->position} must have 3 lessons.",
+            );
+        }
     }
 
     public function test_all_questions_have_valid_payloads_and_pass_answer_checker(): void
@@ -58,7 +89,7 @@ class ContentValidityTest extends TestCase
         $checker = new AnswerChecker;
         $questions = Question::query()->with('lesson.unit')->get();
 
-        $this->assertCount(48, $questions);
+        $this->assertCount(96, $questions);
 
         foreach ($questions as $question) {
             $key = $question->answer_key;
@@ -73,13 +104,13 @@ class ContentValidityTest extends TestCase
         }
     }
 
-    public function test_every_lesson_contains_all_four_question_types(): void
+    public function test_every_lesson_has_eight_questions_covering_all_four_types(): void
     {
         $this->seed(ContentSeeder::class);
 
         $lessons = Lesson::query()->with('questions')->get();
 
-        $this->assertCount(6, $lessons);
+        $this->assertCount(12, $lessons);
 
         $expectedTypes = [
             QuestionType::MultipleChoice->value,
@@ -89,58 +120,108 @@ class ContentValidityTest extends TestCase
         ];
 
         foreach ($lessons as $lesson) {
-            $this->assertCount(8, $lesson->questions, "Lesson '{$lesson->title}' must have 8 questions.");
+            $questionCount = $lesson->questions->count();
+            $this->assertGreaterThanOrEqual(7, $questionCount, "Lesson '{$lesson->title}' must have at least 7 questions.");
+            $this->assertLessThanOrEqual(10, $questionCount, "Lesson '{$lesson->title}' must have at most 10 questions.");
+            $this->assertSame(8, $questionCount, "Lesson '{$lesson->title}' must have 8 questions.");
 
-            $presentTypes = $lesson->questions
-                ->map(fn (Question $question): string => $question->type->value)
-                ->unique()
-                ->values()
+            $countsByType = $lesson->questions
+                ->countBy(fn (Question $question): string => $question->type->value)
                 ->all();
 
             foreach ($expectedTypes as $type) {
-                $this->assertContains($type, $presentTypes, "Lesson '{$lesson->title}' is missing question type '{$type}'.");
+                $this->assertArrayHasKey($type, $countsByType, "Lesson '{$lesson->title}' is missing question type '{$type}'.");
+                $this->assertSame(2, $countsByType[$type], "Lesson '{$lesson->title}' must have 2 '{$type}' questions.");
             }
         }
     }
 
-    public function test_full_and_partial_units_have_non_empty_explanations_and_translations(): void
+    public function test_translation_tiers_and_minimal_term_highlighting_are_valid(): void
     {
         $this->seed(ContentSeeder::class);
 
-        $questions = Question::query()->with('lesson.unit')->get();
+        $translationService = new TranslationService;
+        $lessons = Lesson::query()->with(['unit', 'terms', 'questions'])->get();
 
-        foreach ($questions as $question) {
-            $level = $question->lesson?->unit?->translation_level;
+        foreach ($lessons as $lesson) {
+            $level = $lesson->unit?->translation_level;
 
-            $this->assertNotEmpty(trim((string) $question->explanation), "Question #{$question->id} missing explanation.");
+            $this->assertNotEmpty(trim((string) $lesson->content), "Lesson '{$lesson->title}' missing content.");
 
             if (in_array($level, [TranslationLevel::Full, TranslationLevel::Partial], true)) {
                 $this->assertNotEmpty(
-                    trim((string) $question->explanation_translation),
-                    "Question #{$question->id} missing explanation_translation.",
+                    trim((string) $lesson->content_translation),
+                    "Lesson '{$lesson->title}' missing content_translation.",
                 );
-                $this->assertNotEmpty(
-                    trim((string) $question->question_translation),
-                    "Question #{$question->id} missing question_translation.",
+            }
+
+            if ($level === TranslationLevel::Minimal) {
+                $this->assertNull($lesson->content_translation, "Minimal lesson '{$lesson->title}' must not have full content_translation.");
+                $this->assertStringNotContainsString('[[', $lesson->content, "Lesson '{$lesson->title}' must not contain raw [[term]] markers.");
+
+                $highlighted = $translationService->highlightTerms(
+                    Str::markdown($lesson->content, ['html_input' => 'strip', 'allow_unsafe_links' => false]),
+                    $lesson->terms,
                 );
+                $this->assertStringContainsString(
+                    '<mark data-term="',
+                    $highlighted,
+                    "Minimal lesson '{$lesson->title}' must highlight linked terms for popover.",
+                );
+            }
+
+            foreach ($lesson->questions as $question) {
+                $this->assertNotEmpty(trim((string) $question->explanation), "Question #{$question->id} missing explanation.");
+                $this->assertStringNotContainsString('[[', $question->question, "Question #{$question->id} must not contain raw [[term]] markers.");
+
+                if (in_array($level, [TranslationLevel::Full, TranslationLevel::Partial], true)) {
+                    $this->assertNotEmpty(
+                        trim((string) $question->explanation_translation),
+                        "Question #{$question->id} missing explanation_translation.",
+                    );
+                    $this->assertNotEmpty(
+                        trim((string) $question->question_translation),
+                        "Question #{$question->id} missing question_translation.",
+                    );
+                }
+
+                if ($level === TranslationLevel::Minimal) {
+                    $this->assertNull(
+                        $question->question_translation,
+                        "Minimal question #{$question->id} must not have full question_translation.",
+                    );
+                }
             }
         }
     }
 
-    public function test_every_lesson_has_linked_technical_terms(): void
+    public function test_glossary_has_at_least_35_unique_terms_and_all_are_linked_to_lessons(): void
     {
         $this->seed(ContentSeeder::class);
 
         $lessons = Lesson::query()->with('terms')->get();
+        $terms = Term::query()->with('lessons')->get();
 
-        $this->assertCount(6, $lessons);
+        $this->assertCount(12, $lessons);
+        $this->assertGreaterThanOrEqual(35, $terms->count());
+        $this->assertCount(40, $terms);
 
         foreach ($lessons as $lesson) {
             $this->assertGreaterThanOrEqual(
-                1,
+                3,
                 $lesson->terms->count(),
-                "Lesson '{$lesson->title}' must have at least one linked term.",
+                "Lesson '{$lesson->title}' must have at least 3 linked terms.",
             );
+        }
+
+        foreach ($terms as $term) {
+            $this->assertGreaterThanOrEqual(
+                1,
+                $term->lessons->count(),
+                "Term '{$term->term}' must be linked to at least one lesson.",
+            );
+            $this->assertNotEmpty(trim((string) $term->meaning), "Term '{$term->term}' missing meaning.");
+            $this->assertNotEmpty(trim((string) $term->definition), "Term '{$term->term}' missing definition.");
         }
     }
 
@@ -197,6 +278,11 @@ class ContentValidityTest extends TestCase
         $this->assertIsArray($options);
         $this->assertIsArray($expectedOrder);
         $this->assertCount(count($expectedOrder), $options);
+        $this->assertNotSame(
+            $expectedOrder,
+            $options,
+            "ArrangeCode question #{$question->id} options must be scrambled.",
+        );
 
         $sortedOptions = $options;
         $sortedExpected = $expectedOrder;
