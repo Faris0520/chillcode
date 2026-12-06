@@ -246,6 +246,73 @@ class AdminStatisticsServiceTest extends TestCase
         $this->assertTrue($this->service->hardestLessons(0)->isEmpty());
     }
 
+    public function test_attempt_outcome_breakdown_summarizes_completed_attempts_and_curriculum_counts(): void
+    {
+        $unit = Unit::factory()->create(['position' => 1]);
+        $lesson = Lesson::factory()->for($unit)->create(['position' => 1]);
+        $learner = User::factory()->learner()->create();
+
+        $this->recordAttempt($learner, $lesson, 1, passed: true, accuracy: 80.00);
+        $this->recordAttempt($learner, $lesson, 2, passed: true, accuracy: 100.00);
+        $this->recordAttempt($learner, $lesson, 3, passed: false, accuracy: 50.00);
+        $this->recordAttempt($learner, $lesson, 4, passed: null, accuracy: null, completed: false);
+
+        $breakdown = $this->service->attemptOutcomeBreakdown();
+
+        $this->assertSame(3, $breakdown['total_attempts']);
+        $this->assertSame(2, $breakdown['passed_count']);
+        $this->assertSame(1, $breakdown['failed_count']);
+        $this->assertSame(66.7, $breakdown['pass_rate']);
+        $this->assertSame(76.7, $breakdown['average_accuracy']);
+        $this->assertSame(1, $breakdown['units_count']);
+        $this->assertSame(1, $breakdown['lessons_count']);
+    }
+
+    public function test_daily_learning_trend_aggregates_learner_activity_in_wib_and_excludes_admins(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-04 10:00:00', 'Asia/Jakarta'));
+
+        $admin = User::factory()->admin()->create();
+        $learnerOne = User::factory()->learner()->create();
+        $learnerTwo = User::factory()->learner()->create();
+
+        DailyActivity::query()->create([
+            'user_id' => $admin->id,
+            'date' => '2026-12-04',
+            'lessons_passed' => 9,
+            'reviews_completed' => 9,
+            'xp_earned' => 999,
+            'goal_reached' => true,
+        ]);
+
+        DailyActivity::query()->create([
+            'user_id' => $learnerOne->id,
+            'date' => '2026-12-04',
+            'lessons_passed' => 2,
+            'reviews_completed' => 1,
+            'xp_earned' => 60,
+            'goal_reached' => true,
+        ]);
+
+        DailyActivity::query()->create([
+            'user_id' => $learnerTwo->id,
+            'date' => '2026-12-02',
+            'lessons_passed' => 1,
+            'reviews_completed' => 2,
+            'xp_earned' => 45,
+            'goal_reached' => false,
+        ]);
+
+        $trend = $this->service->dailyLearningTrend(7);
+
+        $this->assertCount(7, $trend['labels']);
+        $this->assertSame(3, $trend['total_lessons_passed']);
+        $this->assertSame(3, $trend['total_reviews_completed']);
+        $this->assertSame(105, $trend['total_xp_earned']);
+        $this->assertSame(2, $trend['lessons_passed'][6]);
+        $this->assertSame(1, $trend['lessons_passed'][4]);
+    }
+
     private function recordDailyActivity(User $user, string $date): void
     {
         DailyActivity::query()->create([
