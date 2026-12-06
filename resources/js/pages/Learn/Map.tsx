@@ -68,6 +68,83 @@ function formatAccuracy(value: number): string {
     return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value);
 }
 
+function LessonPopover({ open, children }: { open: boolean; children: React.ReactNode }) {
+    const [present, setPresent] = useState(open);
+
+    useEffect(() => {
+        if (open) {
+            setPresent(true);
+        }
+    }, [open]);
+
+    if (!present) {
+        return null;
+    }
+
+    return (
+        <div
+            data-open={open ? 'true' : 'false'}
+            onTransitionEnd={(event) => {
+                if (event.target !== event.currentTarget || event.propertyName !== 'opacity' || open) {
+                    return;
+                }
+
+                setPresent(false);
+            }}
+            className={cn(
+                'border-line z-20 mt-3 w-64 max-w-full origin-top rounded-2xl border-2 bg-white p-4 text-center shadow-lg',
+                'scale-[0.96] opacity-0 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
+                'data-[open=true]:scale-100 data-[open=true]:opacity-100',
+                'data-[open=false]:pointer-events-none',
+                'starting:scale-[0.96] starting:opacity-0',
+                'motion-reduce:scale-100 motion-reduce:transition-opacity motion-reduce:duration-150 motion-reduce:starting:scale-100',
+            )}
+        >
+            {children}
+        </div>
+    );
+}
+
+function MeterFill({ pct, className }: { pct: number; className: string }) {
+    const [shown, setShown] = useState(false);
+
+    useEffect(() => {
+        const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        if (media.matches) {
+            setShown(true);
+
+            return;
+        }
+
+        let inner = 0;
+        const outer = requestAnimationFrame(() => {
+            inner = requestAnimationFrame(() => setShown(true));
+        });
+
+        return () => {
+            cancelAnimationFrame(outer);
+
+            if (inner !== 0) {
+                cancelAnimationFrame(inner);
+            }
+        };
+    }, []);
+
+    return (
+        <div
+            className={cn(
+                'h-full origin-left rounded-full transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none',
+                className,
+            )}
+            style={{
+                width: `${pct}%`,
+                transform: shown ? 'scaleX(1)' : 'scaleX(0)',
+            }}
+        />
+    );
+}
+
 export default function Map({ units, summary }: LearnMapProps) {
     const { auth } = usePage<SharedData>().props;
     const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -139,7 +216,7 @@ export default function Map({ units, summary }: LearnMapProps) {
                                 aria-valuemax={summary.daily.goal}
                                 aria-valuenow={summary.daily.completed}
                             >
-                                <div className="bg-flame h-full rounded-full transition-[width] duration-500" style={{ width: `${dailyPct}%` }} />
+                                <MeterFill pct={dailyPct} className="bg-flame" />
                             </div>
                         </div>
 
@@ -163,7 +240,7 @@ export default function Map({ units, summary }: LearnMapProps) {
                                 aria-valuemax={summary.level.target_xp}
                                 aria-valuenow={summary.level.current_xp}
                             >
-                                <div className="bg-sun h-full rounded-full transition-[width] duration-500" style={{ width: `${levelPct}%` }} />
+                                <MeterFill pct={levelPct} className="bg-sun" />
                             </div>
                         </div>
                     </div>
@@ -172,7 +249,7 @@ export default function Map({ units, summary }: LearnMapProps) {
                         {summary.active_lesson ? (
                             <Link
                                 href={route('lessons.show', summary.active_lesson.id)}
-                                className="bg-brand hover:bg-brand-hover focus-visible:outline-focus flex h-[54px] w-full items-center justify-center gap-2 rounded-[20px] px-4 text-center text-base font-black text-white shadow-[0_4px_0_var(--color-brand-dark)] transition-[transform,background-color,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-1 motion-safe:active:shadow-none"
+                                className="bg-brand hover:bg-brand-hover focus-visible:outline-focus flex h-[54px] w-full items-center justify-center gap-2 rounded-[20px] px-4 text-center text-base font-black text-white shadow-[0_4px_0_var(--color-brand-dark)] transition-[transform,background-color,box-shadow] duration-100 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-1 motion-safe:active:shadow-none motion-safe:active:duration-160"
                             >
                                 <span className="truncate">Lanjutkan: {summary.active_lesson.title}</span>
                                 <ArrowRight className="h-5 w-5 shrink-0 stroke-[2.5]" aria-hidden="true" />
@@ -224,19 +301,12 @@ export default function Map({ units, summary }: LearnMapProps) {
                                                 : null;
 
                                         return (
-                                            <div
-                                                key={lesson.id}
-                                                data-lesson-stop
-                                                className="relative my-3 flex w-full flex-col items-center"
-                                            >
-                                                <div
-                                                    className="relative flex flex-col items-center"
-                                                    style={{ transform: `translateX(${offset}px)` }}
-                                                >
+                                            <div key={lesson.id} data-lesson-stop className="relative my-3 flex w-full flex-col items-center">
+                                                <div className="relative flex flex-col items-center" style={{ transform: `translateX(${offset}px)` }}>
                                                     {isCurrent && (
                                                         <div
                                                             className={cn(
-                                                                'absolute -top-8 z-10 rounded-full px-3.5 py-1 text-[11px] font-black text-white shadow-md motion-safe:animate-bounce',
+                                                                'motion-safe:animate-settle absolute -top-8 z-10 rounded-full px-3.5 py-1 text-[11px] font-black text-white shadow-md',
                                                                 theme.bubble,
                                                             )}
                                                         >
@@ -259,7 +329,7 @@ export default function Map({ units, summary }: LearnMapProps) {
                                                             setSelectedId((current) => (current === lesson.id ? null : lesson.id));
                                                         }}
                                                         className={cn(
-                                                            'focus-visible:outline-focus relative flex h-[60px] w-[72px] items-center justify-center rounded-[50%] transition-transform focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-1',
+                                                            'focus-visible:outline-focus relative flex h-[60px] w-[72px] items-center justify-center rounded-[50%] transition-transform duration-100 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-1 motion-safe:active:duration-160',
                                                             lesson.status === 'locked'
                                                                 ? 'bg-line text-muted cursor-not-allowed shadow-[0_5px_0_var(--color-line-strong)]'
                                                                 : theme.node,
@@ -274,19 +344,17 @@ export default function Map({ units, summary }: LearnMapProps) {
                                                     </button>
                                                 </div>
 
-                                                {isSelected && lesson.status !== 'locked' && (
-                                                    <div className="border-line z-20 mt-3 w-64 max-w-full rounded-2xl border-2 bg-white p-4 text-center shadow-lg">
-                                                        <span className="text-muted text-xs font-extrabold">Pelajaran {lesson.position}</span>
-                                                        <h4 className="text-ink mt-1 text-base font-black">{lesson.title}</h4>
-                                                        {accuracyText && <p className="text-forest mt-1 text-xs font-bold">{accuracyText}</p>}
-                                                        <Link
-                                                            href={route('lessons.show', lesson.id)}
-                                                            className="bg-brand hover:bg-brand-hover focus-visible:outline-focus mt-3 flex min-h-12 w-full items-center justify-center rounded-xl text-sm font-black text-white shadow-[0_3px_0_var(--color-brand-dark)] focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-1 motion-safe:active:shadow-none"
-                                                        >
-                                                            {lesson.status === 'passed' ? 'Ulangi' : 'Mulai'}
-                                                        </Link>
-                                                    </div>
-                                                )}
+                                                <LessonPopover open={isSelected && lesson.status !== 'locked'}>
+                                                    <span className="text-muted text-xs font-extrabold">Pelajaran {lesson.position}</span>
+                                                    <h4 className="text-ink mt-1 text-base font-black">{lesson.title}</h4>
+                                                    {accuracyText && <p className="text-forest mt-1 text-xs font-bold">{accuracyText}</p>}
+                                                    <Link
+                                                        href={route('lessons.show', lesson.id)}
+                                                        className="bg-brand hover:bg-brand-hover focus-visible:outline-focus mt-3 flex min-h-12 w-full items-center justify-center rounded-xl text-sm font-black text-white shadow-[0_3px_0_var(--color-brand-dark)] focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-1 motion-safe:active:shadow-none"
+                                                    >
+                                                        {lesson.status === 'passed' ? 'Ulangi' : 'Mulai'}
+                                                    </Link>
+                                                </LessonPopover>
                                             </div>
                                         );
                                     })}
