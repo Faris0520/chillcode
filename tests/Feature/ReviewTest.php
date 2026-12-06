@@ -213,4 +213,120 @@ class ReviewTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_duplicate_answer_for_same_card_in_session_returns_422(): void
+    {
+        $this->travelTo('2026-12-01 10:00:00+07:00');
+
+        $user = User::factory()->learner()->create();
+        $term = Term::factory()->create();
+
+        $userTerm = UserTerm::query()->create([
+            'user_id' => $user->id,
+            'term_id' => $term->id,
+            'box' => 1,
+            'mastered' => false,
+            'source' => TermSource::Manual,
+            'next_review_at' => '2026-12-01',
+        ]);
+
+        $sessionId = $this->actingAs($user)
+            ->postJson(route('review.start'))
+            ->assertOk()
+            ->json('session_id');
+
+        $this->actingAs($user)
+            ->postJson(route('review.answer', $sessionId), [
+                'user_term_id' => $userTerm->id,
+                'remembered' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('box', 2);
+
+        $this->actingAs($user)
+            ->postJson(route('review.answer', $sessionId), [
+                'user_term_id' => $userTerm->id,
+                'remembered' => true,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('user_term_id');
+
+        $this->assertSame(2, $userTerm->refresh()->box);
+        $this->assertSame(1, ReviewSession::query()->findOrFail($sessionId)->correct_count);
+    }
+
+    public function test_answer_for_card_outside_session_returns_422(): void
+    {
+        $this->travelTo('2026-12-01 10:00:00+07:00');
+
+        $user = User::factory()->learner()->create();
+        $dueTerm = Term::factory()->create();
+        $futureTerm = Term::factory()->create();
+
+        UserTerm::query()->create([
+            'user_id' => $user->id,
+            'term_id' => $dueTerm->id,
+            'box' => 1,
+            'mastered' => false,
+            'source' => TermSource::Manual,
+            'next_review_at' => '2026-12-01',
+        ]);
+
+        $futureUserTerm = UserTerm::query()->create([
+            'user_id' => $user->id,
+            'term_id' => $futureTerm->id,
+            'box' => 2,
+            'mastered' => false,
+            'source' => TermSource::Manual,
+            'next_review_at' => '2026-12-10',
+        ]);
+
+        $sessionId = $this->actingAs($user)
+            ->postJson(route('review.start'))
+            ->assertOk()
+            ->json('session_id');
+
+        $this->actingAs($user)
+            ->postJson(route('review.answer', $sessionId), [
+                'user_term_id' => $futureUserTerm->id,
+                'remembered' => true,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('user_term_id');
+
+        $this->assertSame(2, $futureUserTerm->refresh()->box);
+        $this->assertSame('2026-12-10', $futureUserTerm->next_review_at->toDateString());
+    }
+
+    public function test_completing_session_before_answering_all_cards_returns_422(): void
+    {
+        $this->travelTo('2026-12-01 10:00:00+07:00');
+
+        $user = User::factory()->learner()->create(['xp' => 0, 'level' => 1]);
+        $term = Term::factory()->create();
+
+        UserTerm::query()->create([
+            'user_id' => $user->id,
+            'term_id' => $term->id,
+            'box' => 1,
+            'mastered' => false,
+            'source' => TermSource::Manual,
+            'next_review_at' => '2026-12-01',
+        ]);
+
+        $sessionId = $this->actingAs($user)
+            ->postJson(route('review.start'))
+            ->assertOk()
+            ->json('session_id');
+
+        $this->actingAs($user)
+            ->postJson(route('review.complete', $sessionId))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('session');
+
+        $session = ReviewSession::query()->findOrFail($sessionId);
+        $this->assertNull($session->completed_at);
+        $this->assertSame(0, $session->xp_earned);
+        $this->assertSame(0, $user->refresh()->xp);
+    }
 }

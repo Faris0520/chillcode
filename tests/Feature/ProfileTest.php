@@ -137,4 +137,19 @@ class ProfileTest extends TestCase
 
         $this->assertTrue(Hash::check('password', $user->refresh()->password));
     }
+
+    public function test_profile_update_rejects_name_longer_than_100_characters(): void
+    {
+        $user = User::factory()->learner()->create(['name' => 'Rani']);
+
+        $this->actingAs($user)
+            ->from(route('profile'))
+            ->patch(route('profile.update'), [
+                'name' => str_repeat('a', 101),
+                'daily_goal' => 1,
+            ])
+            ->assertSessionHasErrors('name');
+
+        $this->assertSame('Rani', $user->fresh()->name);
+    }
 }

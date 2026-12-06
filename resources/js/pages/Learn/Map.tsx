@@ -228,50 +228,54 @@ export default function Map({ units, summary }: LearnMapProps) {
                                                 key={lesson.id}
                                                 data-lesson-stop
                                                 className="relative my-3 flex w-full flex-col items-center"
-                                                style={{ transform: `translateX(${offset}px)` }}
                                             >
-                                                {isCurrent && (
-                                                    <div
-                                                        className={cn(
-                                                            'absolute -top-8 z-10 rounded-full px-3.5 py-1 text-[11px] font-black text-white shadow-md motion-safe:animate-bounce',
-                                                            theme.bubble,
-                                                        )}
-                                                    >
-                                                        MULAI
+                                                <div
+                                                    className="relative flex flex-col items-center"
+                                                    style={{ transform: `translateX(${offset}px)` }}
+                                                >
+                                                    {isCurrent && (
                                                         <div
                                                             className={cn(
-                                                                'absolute -bottom-1 left-1/2 -translate-x-1/2 border-4 border-transparent',
-                                                                theme.tail,
+                                                                'absolute -top-8 z-10 rounded-full px-3.5 py-1 text-[11px] font-black text-white shadow-md motion-safe:animate-bounce',
+                                                                theme.bubble,
                                                             )}
-                                                        />
-                                                    </div>
-                                                )}
+                                                        >
+                                                            MULAI
+                                                            <div
+                                                                className={cn(
+                                                                    'absolute -bottom-1 left-1/2 -translate-x-1/2 border-4 border-transparent',
+                                                                    theme.tail,
+                                                                )}
+                                                            />
+                                                        </div>
+                                                    )}
 
-                                                <button
-                                                    type="button"
-                                                    disabled={lesson.status === 'locked'}
-                                                    aria-expanded={lesson.status === 'locked' ? undefined : isSelected}
-                                                    aria-label={`${lesson.title}, ${statusLabels[lesson.status]}${accuracyText ? `, ${accuracyText}` : ''}`}
-                                                    onClick={() => {
-                                                        setSelectedId((current) => (current === lesson.id ? null : lesson.id));
-                                                    }}
-                                                    className={cn(
-                                                        'focus-visible:outline-focus relative flex h-[60px] w-[72px] items-center justify-center rounded-[50%] transition-transform focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-1',
-                                                        lesson.status === 'locked'
-                                                            ? 'bg-line text-muted cursor-not-allowed shadow-[0_5px_0_var(--color-line-strong)]'
-                                                            : theme.node,
-                                                        isCurrent && theme.ring,
-                                                    )}
-                                                >
-                                                    {lesson.status === 'passed' && <Check className="h-7 w-7 stroke-[4]" aria-hidden="true" />}
-                                                    {lesson.status === 'unlocked' && (
-                                                        <Star className="h-7 w-7 fill-white stroke-none" aria-hidden="true" />
-                                                    )}
-                                                    {lesson.status === 'locked' && <Lock className="h-6 w-6 stroke-[2.5]" aria-hidden="true" />}
-                                                </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled={lesson.status === 'locked'}
+                                                        aria-expanded={lesson.status === 'locked' ? undefined : isSelected}
+                                                        aria-label={`${lesson.title}, ${statusLabels[lesson.status]}${accuracyText ? `, ${accuracyText}` : ''}`}
+                                                        onClick={() => {
+                                                            setSelectedId((current) => (current === lesson.id ? null : lesson.id));
+                                                        }}
+                                                        className={cn(
+                                                            'focus-visible:outline-focus relative flex h-[60px] w-[72px] items-center justify-center rounded-[50%] transition-transform focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-1',
+                                                            lesson.status === 'locked'
+                                                                ? 'bg-line text-muted cursor-not-allowed shadow-[0_5px_0_var(--color-line-strong)]'
+                                                                : theme.node,
+                                                            isCurrent && theme.ring,
+                                                        )}
+                                                    >
+                                                        {lesson.status === 'passed' && <Check className="h-7 w-7 stroke-[4]" aria-hidden="true" />}
+                                                        {lesson.status === 'unlocked' && (
+                                                            <Star className="h-7 w-7 fill-white stroke-none" aria-hidden="true" />
+                                                        )}
+                                                        {lesson.status === 'locked' && <Lock className="h-6 w-6 stroke-[2.5]" aria-hidden="true" />}
+                                                    </button>
+                                                </div>
 
                                                 {isSelected && lesson.status !== 'locked' && (
-                                                    <div className="border-line z-20 mt-3 w-64 rounded-2xl border-2 bg-white p-4 text-center shadow-lg">
+                                                    <div className="border-line z-20 mt-3 w-64 max-w-full rounded-2xl border-2 bg-white p-4 text-center shadow-lg">
                                                         <span className="text-muted text-xs font-extrabold">Pelajaran {lesson.position}</span>
                                                         <h4 className="text-ink mt-1 text-base font-black">{lesson.title}</h4>
                                                         {accuracyText && <p className="text-forest mt-1 text-xs font-bold">{accuracyText}</p>}

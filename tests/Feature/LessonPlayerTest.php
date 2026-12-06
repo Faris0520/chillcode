@@ -609,6 +609,64 @@ class LessonPlayerTest extends TestCase
         $this->assertNull($attempt->refresh()->completed_at);
     }
 
+    public function test_complete_returns_accurate_daily_goal_progress_and_updated_streak(): void
+    {
+        $this->travelTo('2026-11-15 10:00:00+07:00');
+
+        ['user' => $user, 'lesson' => $lesson, 'nextLesson' => $nextLesson] = $this->openLesson();
+        $user->update(['daily_goal' => 2]);
+
+        $q1 = $this->multipleChoice($lesson, 1);
+        $attempt1 = LessonAttempt::query()->create([
+            'user_id' => $user->id,
+            'lesson_id' => $lesson->id,
+            'attempt_number' => 1,
+            'total_questions' => 1,
+            'started_at' => now(),
+        ]);
+        AnswerAttempt::query()->create([
+            'lesson_attempt_id' => $attempt1->id,
+            'question_id' => $q1->id,
+            'answer' => ['index' => 1],
+            'is_correct' => true,
+            'is_retry' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->postJson(route('attempts.complete', $attempt1))
+            ->assertOk()
+            ->assertJsonPath('passed', true)
+            ->assertJsonPath('daily_goal_reached', false)
+            ->assertJsonPath('daily_lessons_passed', 1)
+            ->assertJsonPath('daily_goal', 2)
+            ->assertJsonPath('current_streak', 0);
+
+        $q2 = $this->multipleChoice($nextLesson, 1);
+        $attempt2 = LessonAttempt::query()->create([
+            'user_id' => $user->id,
+            'lesson_id' => $nextLesson->id,
+            'attempt_number' => 1,
+            'total_questions' => 1,
+            'started_at' => now(),
+        ]);
+        AnswerAttempt::query()->create([
+            'lesson_attempt_id' => $attempt2->id,
+            'question_id' => $q2->id,
+            'answer' => ['index' => 1],
+            'is_correct' => true,
+            'is_retry' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->postJson(route('attempts.complete', $attempt2))
+            ->assertOk()
+            ->assertJsonPath('passed', true)
+            ->assertJsonPath('daily_goal_reached', true)
+            ->assertJsonPath('daily_lessons_passed', 2)
+            ->assertJsonPath('daily_goal', 2)
+            ->assertJsonPath('current_streak', 1);
+    }
+
     /**
      * @param  array<string, mixed>  $lessonAttributes
      * @return array{user: User, lesson: Lesson, nextLesson: Lesson}

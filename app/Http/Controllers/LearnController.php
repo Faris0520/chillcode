@@ -9,13 +9,19 @@ use App\Models\LessonAttempt;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\ProgressService;
+use App\Services\StreakService;
+use App\Services\XpService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class LearnController extends Controller
 {
-    public function __construct(public ProgressService $progressService) {}
+    public function __construct(
+        public ProgressService $progressService,
+        private StreakService $streakService,
+    ) {}
 
     /**
      * Display the learning roadmap with units and lessons.
@@ -85,17 +91,24 @@ class LearnController extends Controller
             }
         }
 
-        $today = now('Asia/Jakarta');
-        $dailyCompleted = LessonAttempt::query()
-            ->where('user_id', $user->id)
-            ->where('passed', true)
-            ->whereBetween('completed_at', [
-                $today->copy()->startOfDay()->utc(),
-                $today->copy()->endOfDay()->utc(),
-            ])
-            ->distinct()
-            ->pluck('lesson_id')
-            ->count();
+        $todayActivity = $this->streakService->todayActivity($user);
+
+        if ($todayActivity !== null) {
+            $dailyCompleted = (int) $todayActivity->lessons_passed;
+        } else {
+            $appTimezone = (string) config('app.timezone', 'UTC');
+            $today = CarbonImmutable::now(StreakService::TIMEZONE);
+            $dailyCompleted = LessonAttempt::query()
+                ->where('user_id', $user->id)
+                ->where('passed', true)
+                ->whereBetween('completed_at', [
+                    $today->startOfDay()->setTimezone($appTimezone),
+                    $today->endOfDay()->setTimezone($appTimezone),
+                ])
+                ->distinct()
+                ->pluck('lesson_id')
+                ->count();
+        }
 
         $xp = (int) $user->xp;
 
@@ -108,9 +121,9 @@ class LearnController extends Controller
                     'goal' => max(1, (int) $user->daily_goal),
                 ],
                 'level' => [
-                    'level' => max(1, (int) $user->level),
-                    'current_xp' => $xp % 100,
-                    'target_xp' => 100,
+                    'level' => XpService::level($xp),
+                    'current_xp' => $xp % XpService::XP_PER_LEVEL,
+                    'target_xp' => XpService::XP_PER_LEVEL,
                 ],
             ],
         ]);

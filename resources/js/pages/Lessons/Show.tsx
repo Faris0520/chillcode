@@ -9,8 +9,7 @@ import { type AnswerResult, type PlayerQuestion, type QuestionAnswer } from '@/c
 import { ToastContainer, fireToast } from '@/components/Toast';
 import { Translation } from '@/components/Translation';
 import { errorMessage, http } from '@/lib/http';
-import { type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Award, BookmarkPlus, Flame, TrendingUp, X, Zap } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -40,6 +39,10 @@ interface Summary {
     level_up: number | null;
     new_badges: { code: string; name: string }[];
     next_lesson: { id: number; title: string } | null;
+    current_streak: number;
+    daily_goal_reached: boolean;
+    daily_lessons_passed: number;
+    daily_goal: number;
 }
 
 interface LessonShowProps {
@@ -61,7 +64,6 @@ function formatAccuracy(value: number): string {
 }
 
 export default function Show({ lesson, terms, question_count: questionCount }: LessonShowProps) {
-    const { auth } = usePage<SharedData>().props;
     const [step, setStep] = useState<Step>('lesson');
     const [attemptId, setAttemptId] = useState<number | null>(null);
     const [queue, setQueue] = useState<PlayerQuestion[]>([]);
@@ -190,6 +192,8 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             if (data.level_up !== null) {
                 fireToast('success', `Level naik ke ${data.level_up}`);
             }
+
+            router.reload({ only: ['auth'] });
         } catch (caught) {
             setError(errorMessage(caught));
         } finally {
@@ -372,7 +376,11 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                             onOpen={recordTranslationOpen}
                                         />
                                     </div>
-                                    {lastResult.retry && <p className="text-muted mt-1 text-xs font-bold">Soal ini diulang sekali di akhir.</p>}
+                                    {lastResult.retry && (
+                                        <p className="text-muted mt-1 text-xs font-bold">
+                                            Soal ini diulang sekali di akhir. Ulangan tidak mengubah akurasi putaran pertama.
+                                        </p>
+                                    )}
                                 </div>
                                 <ChillButton
                                     type="button"
@@ -439,12 +447,21 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 {summary.passed && (
                                     <div className="border-line bg-snow flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm">
                                         <Flame className="text-flame fill-flame h-5 w-5 shrink-0" aria-hidden="true" />
-                                        <p className="text-body leading-snug font-medium">
-                                            <span className="text-ink font-black">Target harian tercapai</span>{' '}
-                                            {auth.user?.current_streak && auth.user.current_streak > 0
-                                                ? `Streak kamu sekarang ${auth.user.current_streak} hari.`
-                                                : 'Langkah bagus untuk menjaga ritme belajarmu.'}
-                                        </p>
+                                        {summary.daily_goal_reached ? (
+                                            <p className="text-body leading-snug font-medium">
+                                                <span className="text-ink font-black">Target harian tercapai.</span>{' '}
+                                                {summary.current_streak > 0
+                                                    ? `Streak kamu sekarang ${summary.current_streak} hari.`
+                                                    : 'Langkah bagus untuk menjaga ritme belajarmu.'}
+                                            </p>
+                                        ) : (
+                                            <p className="text-body leading-snug font-medium tabular-nums">
+                                                <span className="text-ink font-black">
+                                                    Progres harian {summary.daily_lessons_passed}/{summary.daily_goal} pelajaran.
+                                                </span>{' '}
+                                                Selesaikan {Math.max(1, summary.daily_goal - summary.daily_lessons_passed)} pelajaran lagi untuk mencapai target hari ini.
+                                            </p>
+                                        )}
                                     </div>
                                 )}
 
