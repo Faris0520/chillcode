@@ -313,6 +313,60 @@ class AdminStatisticsServiceTest extends TestCase
         $this->assertSame(1, $trend['lessons_passed'][4]);
     }
 
+    public function test_recent_lesson_attempts_returns_latest_learner_completions_excluding_admins_and_incomplete(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-04 10:00:00', 'Asia/Jakarta'));
+
+        $admin = User::factory()->admin()->create(['name' => 'Admin Utama']);
+        $learner = User::factory()->learner()->create(['name' => 'Rani Putri']);
+        $unit = Unit::factory()->create(['title' => 'Dasar Python', 'position' => 1]);
+        $lessonOne = Lesson::factory()->for($unit)->create(['title' => 'Print Output', 'position' => 1]);
+        $lessonTwo = Lesson::factory()->for($unit)->create(['title' => 'Variables', 'position' => 2]);
+
+        $this->recordAttempt($admin, $lessonOne, 1, passed: true, accuracy: 100.00);
+        $this->recordAttempt($learner, $lessonOne, 1, passed: false, accuracy: 50.00);
+        $this->travel(5)->minutes();
+        $this->recordAttempt($learner, $lessonTwo, 1, passed: true, accuracy: 90.00);
+        $this->recordAttempt($learner, $lessonTwo, 2, passed: null, accuracy: null, completed: false);
+
+        $recent = $this->service->recentLessonAttempts(5);
+
+        $this->assertCount(2, $recent);
+        $this->assertSame('Variables', $recent[0]['lesson_title']);
+        $this->assertSame('RP', $recent[0]['learner_initials']);
+        $this->assertTrue($recent[0]['passed']);
+        $this->assertSame(90.0, $recent[0]['accuracy']);
+        $this->assertSame('Print Output', $recent[1]['lesson_title']);
+        $this->assertFalse($recent[1]['passed']);
+        $this->assertTrue($this->service->recentLessonAttempts(0)->isEmpty());
+    }
+
+    public function test_unit_performance_breakdown_summarizes_lessons_and_pass_rates_per_unit(): void
+    {
+        $learner = User::factory()->learner()->create();
+        $unitOne = Unit::factory()->create(['title' => 'Unit Dasar', 'position' => 1]);
+        $unitTwo = Unit::factory()->create(['title' => 'Unit Logika', 'position' => 2]);
+
+        $lessonA = Lesson::factory()->for($unitOne)->create(['position' => 1]);
+        Lesson::factory()->for($unitOne)->create(['position' => 2]);
+        Lesson::factory()->for($unitTwo)->create(['position' => 1]);
+
+        $this->recordAttempt($learner, $lessonA, 1, passed: true, accuracy: 100.00);
+        $this->recordAttempt($learner, $lessonA, 2, passed: false, accuracy: 50.00);
+
+        $units = $this->service->unitPerformanceBreakdown();
+
+        $this->assertCount(2, $units);
+        $this->assertSame('Unit Dasar', $units[0]['unit_title']);
+        $this->assertSame(2, $units[0]['lessons_count']);
+        $this->assertSame(2, $units[0]['attempts_count']);
+        $this->assertSame(50.0, $units[0]['pass_rate']);
+        $this->assertSame(75.0, $units[0]['average_accuracy']);
+        $this->assertSame('Unit Logika', $units[1]['unit_title']);
+        $this->assertSame(0, $units[1]['attempts_count']);
+        $this->assertSame(0.0, $units[1]['pass_rate']);
+    }
+
     private function recordDailyActivity(User $user, string $date): void
     {
         DailyActivity::query()->create([

@@ -5,7 +5,9 @@ namespace Tests\Feature\Filament;
 use App\Filament\Widgets\AttemptStatusChart;
 use App\Filament\Widgets\HardestLessons;
 use App\Filament\Widgets\LearningActivityChart;
+use App\Filament\Widgets\RecentAttemptsWidget;
 use App\Filament\Widgets\StatsSummary;
+use App\Filament\Widgets\UnitPerformanceWidget;
 use App\Models\DailyActivity;
 use App\Models\Lesson;
 use App\Models\LessonAttempt;
@@ -27,6 +29,8 @@ class AdminStatisticsWidgetTest extends TestCase
         $this->assertFalse(StatsSummary::canView());
         $this->assertFalse(AttemptStatusChart::canView());
         $this->assertFalse(LearningActivityChart::canView());
+        $this->assertFalse(RecentAttemptsWidget::canView());
+        $this->assertFalse(UnitPerformanceWidget::canView());
         $this->assertFalse(HardestLessons::canView());
 
         $this->actingAs($learner)
@@ -36,6 +40,8 @@ class AdminStatisticsWidgetTest extends TestCase
         $this->assertFalse(StatsSummary::canView());
         $this->assertFalse(AttemptStatusChart::canView());
         $this->assertFalse(LearningActivityChart::canView());
+        $this->assertFalse(RecentAttemptsWidget::canView());
+        $this->assertFalse(UnitPerformanceWidget::canView());
         $this->assertFalse(HardestLessons::canView());
     }
 
@@ -46,10 +52,18 @@ class AdminStatisticsWidgetTest extends TestCase
         $this->actingAs($admin)
             ->get('/admin')
             ->assertOk()
+            ->assertSee('Ringkasan')
+            ->assertSee('Analitik')
             ->assertSeeLivewire(StatsSummary::class)
-            ->assertSeeLivewire(AttemptStatusChart::class)
             ->assertSeeLivewire(LearningActivityChart::class)
+            ->assertSeeLivewire(RecentAttemptsWidget::class)
             ->assertSeeLivewire(HardestLessons::class);
+
+        $this->actingAs($admin)
+            ->get('/admin?tab=analytics')
+            ->assertOk()
+            ->assertSeeLivewire(UnitPerformanceWidget::class)
+            ->assertSeeLivewire(AttemptStatusChart::class);
     }
 
     public function test_stats_summary_widget_displays_learner_and_completion_metrics_for_admin(): void
@@ -180,6 +194,39 @@ class AdminStatisticsWidgetTest extends TestCase
             ->assertSee('1 materi lulus, 2 sesi review, dan 45 XP dalam 14 hari terakhir (WIB).')
             ->set('filter', '7')
             ->assertSee('1 materi lulus, 2 sesi review, dan 45 XP dalam 7 hari terakhir (WIB).');
+    }
+
+    public function test_recent_attempts_and_unit_performance_widgets_render_empty_and_populated_states(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-04 10:00:00', 'Asia/Jakarta'));
+
+        $admin = User::factory()->admin()->create();
+        $learner = User::factory()->learner()->create(['name' => 'Budi Santoso']);
+
+        Livewire::actingAs($admin)
+            ->test(RecentAttemptsWidget::class)
+            ->assertSee('Belum ada aktivitas belajar');
+
+        Livewire::actingAs($admin)
+            ->test(UnitPerformanceWidget::class)
+            ->assertSee('Belum ada unit kurikulum');
+
+        $unit = Unit::factory()->create(['title' => 'Dasar Python', 'position' => 1]);
+        $lesson = Lesson::factory()->for($unit)->create(['title' => 'Variabel', 'position' => 1]);
+        $this->recordAttempt($learner, $lesson, 1, passed: true, accuracy: 87.50);
+
+        Livewire::actingAs($admin)
+            ->test(RecentAttemptsWidget::class)
+            ->assertSee('Budi Santoso')
+            ->assertSee('BS')
+            ->assertSee('Variabel')
+            ->assertSee('87.5%')
+            ->assertSee('+30 XP');
+
+        Livewire::actingAs($admin)
+            ->test(UnitPerformanceWidget::class)
+            ->assertSee('Unit 1: Dasar Python')
+            ->assertSee('100.0% lulus');
     }
 
     private function recordAttempt(
