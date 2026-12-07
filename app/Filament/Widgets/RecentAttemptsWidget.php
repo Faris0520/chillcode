@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\LearnerResource;
 use App\Filament\Resources\LessonResource;
 use App\Models\User;
 use App\Services\AdminStatisticsService;
@@ -44,6 +45,7 @@ class RecentAttemptsWidget extends Widget
         /** @var Collection<int, array<string, mixed>> $attempts */
         $attempts = $service->recentLessonAttempts(5)->map(static function (array $attempt): array {
             $attempt['lesson_url'] = LessonResource::getUrl('edit', ['record' => $attempt['lesson_id']]);
+            $attempt['learner_url'] = LearnerResource::getUrl('view', ['record' => $attempt['user_id']]);
 
             return $attempt;
         });

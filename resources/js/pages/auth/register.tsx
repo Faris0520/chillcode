@@ -4,8 +4,7 @@ import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import AuthLayout from '@/layouts/auth-layout';
 import { Head, useForm } from '@inertiajs/react';
-import { Loader2 } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { FormEventHandler, useEffect } from 'react';
 
 type RegisterForm = {
     name: string;
@@ -15,23 +14,35 @@ type RegisterForm = {
 };
 
 export default function Register() {
-    const { data, setData, post, processing, errors, reset } = useForm<RegisterForm>({
+    const { data, setData, post, processing, errors } = useForm<RegisterForm>({
         name: '',
         email: '',
         password: '',
         password_confirmation: '',
     });
 
+    const passwordIsLongEnough = data.password.length >= 8;
+
+    useEffect(() => {
+        const fieldId = Object.keys(errors)[0];
+
+        if (fieldId) {
+            document.getElementById(fieldId)?.focus();
+        }
+    }, [errors]);
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(route('register'), {
-            onFinish: () => reset('password', 'password_confirmation'),
-        });
+        post(route('register'));
     };
 
     return (
-        <AuthLayout title="Buat akun" description="Belajar Python santai, 5–10 menit sehari.">
-            <Head title="Daftar" />
+        <AuthLayout
+            title="Buat akun"
+            description="Progres, streak, dan kamus istilahmu tersimpan di sini."
+            headerLink={{ href: route('login'), label: 'Masuk' }}
+        >
+            <Head title="Buat akun" />
 
             <form className="flex flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-5">
@@ -50,7 +61,7 @@ export default function Register() {
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                             disabled={processing}
-                            placeholder="Nama lengkap"
+                            placeholder="Sari"
                             aria-invalid={errors.name ? true : undefined}
                             aria-describedby={errors.name ? 'name-error' : undefined}
                             className={authFieldClass}
@@ -93,8 +104,7 @@ export default function Register() {
                             autoComplete="new-password"
                             error={errors.password}
                             disabled={processing}
-                            placeholder="Minimal 8 karakter"
-                            minLength={8}
+                            hint={passwordIsLongEnough ? 'Minimal 8 karakter. Panjangnya cukup.' : 'Minimal 8 karakter.'}
                         />
                     </div>
 
@@ -109,21 +119,13 @@ export default function Register() {
                             autoComplete="new-password"
                             error={errors.password_confirmation}
                             disabled={processing}
-                            placeholder="Ulangi kata sandi"
-                            minLength={8}
+                            showLabel="Tampilkan pengulangan kata sandi"
+                            hideLabel="Sembunyikan pengulangan kata sandi"
                         />
                     </div>
 
-                    <ChillButton type="submit" className="w-full" disabled={processing} aria-busy={processing || undefined}>
-                        {processing && (
-                            <Loader2
-                                className="absolute start-4 size-4 motion-safe:animate-spin"
-                                strokeWidth={2.5}
-                                absoluteStrokeWidth
-                                aria-hidden="true"
-                            />
-                        )}
-                        Buat akun
+                    <ChillButton type="submit" className="w-full" loading={processing} disabled={processing} aria-busy={processing || undefined}>
+                        {processing ? 'Menyiapkan akun…' : 'Buat akun'}
                     </ChillButton>
                 </div>
 

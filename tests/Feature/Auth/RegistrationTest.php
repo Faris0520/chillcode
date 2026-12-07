@@ -45,7 +45,7 @@ class RegistrationTest extends TestCase
             'password_confirmation' => '',
         ]);
 
-        $response->assertSessionHasErrors(['name', 'email', 'password']);
+        $response->assertSessionHasErrors(['name', 'email', 'password', 'password_confirmation']);
         $this->assertGuest();
     }
 
@@ -60,7 +60,38 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $response->assertSessionHasErrors(['email']);
+        $response->assertSessionHasErrors([
+            'email' => 'Email ini sudah terdaftar. Masuk dengan email itu, atau pakai email lain.',
+        ]);
+        $this->assertGuest();
+    }
+
+    public function test_registration_stores_a_mixed_case_email_in_lowercase()
+    {
+        $response = $this->post('/register', [
+            'name' => 'Sari',
+            'email' => 'Sari@Example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('learn', absolute: false));
+        $this->assertDatabaseHas('users', ['email' => 'sari@example.com']);
+    }
+
+    public function test_registration_fails_when_the_password_confirmation_does_not_match()
+    {
+        $response = $this->post('/register', [
+            'name' => 'Sari',
+            'email' => 'sari@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password2',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'password_confirmation' => 'Kata sandi dan ulangannya belum sama.',
+        ]);
         $this->assertGuest();
     }
 

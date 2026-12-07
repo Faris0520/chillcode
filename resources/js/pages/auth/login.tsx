@@ -5,8 +5,7 @@ import TextLink from '@/components/text-link';
 import { Checkbox } from '@/components/ui/checkbox';
 import AuthLayout from '@/layouts/auth-layout';
 import { Head, useForm } from '@inertiajs/react';
-import { Loader2 } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { FormEventHandler, useEffect } from 'react';
 
 type LoginForm = {
     email: string;
@@ -20,21 +19,27 @@ interface LoginProps {
 }
 
 export default function Login({ status, canResetPassword }: LoginProps) {
-    const { data, setData, post, processing, errors, reset } = useForm<LoginForm>({
+    const { data, setData, post, processing, errors } = useForm<LoginForm>({
         email: '',
         password: '',
         remember: false,
     });
 
+    useEffect(() => {
+        const fieldId = Object.keys(errors)[0];
+
+        if (fieldId) {
+            document.getElementById(fieldId)?.focus();
+        }
+    }, [errors]);
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(route('login'), {
-            onFinish: () => reset('password'),
-        });
+        post(route('login'));
     };
 
     return (
-        <AuthLayout title="Masuk" description="Lanjutkan belajar Python dari tempat terakhir.">
+        <AuthLayout title="Masuk" description="Lanjutkan dari pelajaran terakhirmu." headerLink={{ href: route('register'), label: 'Daftar' }}>
             <Head title="Masuk" />
 
             <form className="flex flex-col gap-6" onSubmit={submit}>
@@ -95,7 +100,6 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             autoComplete="current-password"
                             error={errors.password}
                             disabled={processing}
-                            placeholder="Kata sandi"
                         />
                     </div>
 
@@ -112,16 +116,8 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         </label>
                     </div>
 
-                    <ChillButton type="submit" className="w-full" disabled={processing} aria-busy={processing || undefined}>
-                        {processing && (
-                            <Loader2
-                                className="absolute start-4 size-4 motion-safe:animate-spin"
-                                strokeWidth={2.5}
-                                absoluteStrokeWidth
-                                aria-hidden="true"
-                            />
-                        )}
-                        Masuk
+                    <ChillButton type="submit" className="w-full" loading={processing} disabled={processing} aria-busy={processing || undefined}>
+                        {processing ? 'Memeriksa…' : 'Masuk'}
                     </ChillButton>
                 </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\LessonResource;
 use App\Filament\Resources\UnitResource;
 use App\Models\User;
 use App\Services\AdminStatisticsService;
@@ -34,6 +35,7 @@ class UnitPerformanceWidget extends Widget
         if (! static::canView()) {
             return [
                 'units' => collect(),
+                'createUnitUrl' => UnitResource::getUrl('create'),
             ];
         }
 
@@ -42,12 +44,18 @@ class UnitPerformanceWidget extends Widget
             ->unitPerformanceBreakdown()
             ->map(static function (array $unit): array {
                 $unit['edit_url'] = UnitResource::getUrl('edit', ['record' => $unit['unit_id']]);
+                $unit['lessons_url'] = LessonResource::getUrl('index', [
+                    'filters' => [
+                        'unit_id' => ['value' => $unit['unit_id']],
+                    ],
+                ]);
 
                 return $unit;
             });
 
         return [
             'units' => $units,
+            'createUnitUrl' => UnitResource::getUrl('create'),
         ];
     }
 }

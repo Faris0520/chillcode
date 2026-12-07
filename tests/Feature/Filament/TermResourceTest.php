@@ -13,6 +13,7 @@ use App\Models\Term;
 use App\Models\Unit;
 use App\Models\User;
 use Filament\Actions\AttachAction;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DetachAction;
 use Filament\Actions\Testing\TestAction;
@@ -338,6 +339,33 @@ class TermResourceTest extends TestCase
             ->assertCanNotSeeTableRecords([$term]);
 
         $this->assertDatabaseMissing('lesson_term', [
+            'lesson_id' => $lesson->id,
+            'term_id' => $term->id,
+        ]);
+    }
+
+    public function test_admin_can_create_a_term_from_the_lesson_and_it_is_attached(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $lesson = Lesson::factory()->create(['position' => 1]);
+
+        Livewire::actingAs($admin)
+            ->test(TermsRelationManager::class, [
+                'ownerRecord' => $lesson,
+                'pageClass' => EditLesson::class,
+            ])
+            ->callAction(TestAction::make(CreateAction::class)->table(), data: [
+                'term' => 'Variable',
+                'meaning' => 'Variabel',
+                'definition' => 'A named storage location.',
+                'example' => 'x = 1',
+            ])
+            ->assertHasNoFormErrors();
+
+        $term = Term::query()->where('term', 'Variable')->firstOrFail();
+
+        $this->assertSame('variable', $term->slug);
+        $this->assertDatabaseHas('lesson_term', [
             'lesson_id' => $lesson->id,
             'term_id' => $term->id,
         ]);

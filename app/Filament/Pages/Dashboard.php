@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\LessonResource;
+use App\Filament\Resources\TermResource;
 use App\Filament\Resources\UnitResource;
 use App\Filament\Widgets\AttemptStatusChart;
 use App\Filament\Widgets\HardestLessons;
@@ -85,10 +86,16 @@ class Dashboard extends BaseDashboard
                 ->icon(Heroicon::OutlinedRectangleStack)
                 ->color('gray')
                 ->url(UnitResource::getUrl('index')),
-            Action::make('createLesson')
-                ->label('Tambah Materi')
-                ->icon(Heroicon::OutlinedPlus)
-                ->url(LessonResource::getUrl('create')),
+            Action::make('manageLessons')
+                ->label('Kelola Materi')
+                ->icon(Heroicon::OutlinedBookOpen)
+                ->color('gray')
+                ->url(LessonResource::getUrl('index')),
+            Action::make('manageTerms')
+                ->label('Kelola Kamus')
+                ->icon(Heroicon::OutlinedLanguage)
+                ->color('gray')
+                ->url(TermResource::getUrl('index')),
         ];
     }
 }

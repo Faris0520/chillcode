@@ -112,12 +112,28 @@ class LessonResourceTest extends TestCase
             'code_example' => 'score = 20',
         ]);
 
+        $laterUnit = Unit::factory()->create(['position' => 2, 'title' => 'Unit Berikutnya']);
+        $laterLesson = Lesson::factory()->for($laterUnit)->create([
+            'title' => 'Materi Unit Berikut',
+            'position' => 1,
+        ]);
+
         Livewire::actingAs($admin)
             ->test(ListLessons::class)
+            ->assertCanSeeTableRecords([$firstLesson, $secondLesson, $laterLesson], inOrder: true)
+            ->call('reorderTable', [$secondLesson->id, $firstLesson->id]);
+
+        $this->assertSame(1, $firstLesson->fresh()->position);
+        $this->assertSame(2, $secondLesson->fresh()->position);
+
+        Livewire::actingAs($admin)
+            ->test(ListLessons::class)
+            ->filterTable('unit_id', $unit->id)
             ->call('reorderTable', [$secondLesson->id, $firstLesson->id]);
 
         $this->assertSame(1, $secondLesson->fresh()->position);
         $this->assertSame(2, $firstLesson->fresh()->position);
+        $this->assertSame(1, $laterLesson->fresh()->position);
 
         Livewire::actingAs($admin)
             ->test(EditLesson::class, ['record' => $secondLesson->getRouteKey()])
@@ -162,7 +178,7 @@ class LessonResourceTest extends TestCase
                 'question' => 'What does `print()` do?',
                 'question_translation' => 'Apa fungsi `print()`?',
                 'options' => ['Reads input', 'Displays output', 'Deletes a variable'],
-                'answer_key' => ['index' => 1],
+                'answer_key' => ['index' => 2],
                 'explanation' => '`print()` displays output to the screen.',
                 'explanation_translation' => '`print()` menampilkan output ke layar.',
             ])
@@ -227,7 +243,7 @@ class LessonResourceTest extends TestCase
             ->callAction(TestAction::make(EditAction::class)->table($multipleChoice), data: [
                 'question' => 'Updated question text',
                 'options' => ['Reads input', 'Displays output', 'Deletes a variable'],
-                'answer_key' => ['index' => 2],
+                'answer_key' => ['index' => 3],
             ])
             ->assertHasNoFormErrors();
 
@@ -275,7 +291,7 @@ class LessonResourceTest extends TestCase
                 'position' => 1,
                 'question' => 'Pick one',
                 'options' => ['Option A', 'Option B'],
-                'answer_key' => ['index' => 2],
+                'answer_key' => ['index' => 3],
                 'explanation' => 'Explanation',
             ])
             ->assertHasFormErrors(['answer_key.index']);

@@ -251,6 +251,7 @@ class AdminStatisticsService
      * @return Collection<int, array{
      *     attempt_id: int,
      *     lesson_id: int,
+     *     user_id: int,
      *     learner_name: string,
      *     learner_email: string,
      *     learner_initials: string,
@@ -284,6 +285,7 @@ class AdminStatisticsService
                 'lesson_attempts.passed',
                 'lesson_attempts.xp_earned',
                 'lesson_attempts.completed_at',
+                'users.id as user_id',
                 'users.name as learner_name',
                 'users.email as learner_email',
                 'lessons.title as lesson_title',
@@ -297,6 +299,7 @@ class AdminStatisticsService
                 return [
                     'attempt_id' => (int) $row->attempt_id,
                     'lesson_id' => (int) $row->lesson_id,
+                    'user_id' => (int) $row->user_id,
                     'learner_name' => $name,
                     'learner_email' => (string) $row->learner_email,
                     'learner_initials' => self::extractInitials($name),

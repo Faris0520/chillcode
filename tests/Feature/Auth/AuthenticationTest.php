@@ -47,11 +47,14 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
+        $response = $this->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
 
+        $response->assertSessionHasErrors([
+            'email' => 'Email atau kata sandi tidak cocok. Coba lagi, atau atur ulang kata sandi.',
+        ]);
         $this->assertGuest();
     }
 

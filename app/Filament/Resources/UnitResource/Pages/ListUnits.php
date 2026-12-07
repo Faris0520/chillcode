@@ -7,11 +7,17 @@ use App\Models\Unit;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\DB;
 
 class ListUnits extends ListRecords
 {
     protected static string $resource = UnitResource::class;
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        return 'Urutan baris adalah urutan unit di peta belajar. Seret baris untuk mengubahnya.';
+    }
 
     /**
      * @return array<Action>
