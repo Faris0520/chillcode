@@ -1,6 +1,7 @@
 import { CheckBar, QuestionFrame, QuestionPrompt } from '@/components/Question/QuestionFrame';
 import { type QuestionComponentProps } from '@/components/Question/types';
 import { cn } from '@/lib/utils';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export function MultipleChoice({ question, locked, result, onSubmit, level, terms, onOpenTranslation }: QuestionComponentProps) {
@@ -58,27 +59,43 @@ export function MultipleChoice({ question, locked, result, onSubmit, level, term
                             aria-pressed={isSelected}
                             onClick={() => setSelected(index)}
                             className={cn(
-                                'focus-visible:outline-focus flex min-h-14 w-full items-center gap-3.5 rounded-2xl border-2 px-4 py-3 text-left transition-all focus-visible:outline-3 focus-visible:outline-offset-2',
-                                isCorrect && 'border-forest bg-forest-soft shadow-[0_3px_0_var(--color-forest)]',
-                                isWrong && 'border-cherry bg-cherry-soft shadow-[0_3px_0_var(--color-cherry)]',
-                                !result && isSelected && 'border-brand bg-brand-soft shadow-[0_3px_0_var(--color-brand-dark)]',
-                                !result && !isSelected && 'border-line bg-white shadow-[0_3px_0_#E2E6F2] hover:bg-[#FAFBFD]',
-                                result && !isCorrect && !isWrong && 'border-line bg-white opacity-75',
+                                'focus-visible:outline-focus flex min-h-[58px] w-full items-center gap-3.5 rounded-2xl border-2 px-4 py-3 text-left transition-[transform,background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:outline-3 focus-visible:outline-offset-2',
+                                isCorrect && 'cc-cheer border-forest bg-forest-soft shadow-[0_4px_0_var(--color-forest)]',
+                                isWrong && 'cc-shake border-cherry bg-cherry-soft shadow-[0_4px_0_var(--color-cherry)]',
+                                !result &&
+                                    isSelected &&
+                                    'border-brand bg-brand-soft shadow-[0_4px_0_var(--color-brand-dark)] motion-safe:active:translate-y-[3px] active:shadow-none',
+                                !result &&
+                                    !isSelected &&
+                                    'border-[#DCE0EE] hover:border-brand-light hover:bg-snow/70 bg-white shadow-[0_4px_0_#DCE0EE] motion-safe:active:translate-y-[3px] active:shadow-none',
+                                result && !isCorrect && !isWrong && 'border-line bg-white opacity-60',
                             )}
                         >
                             <span
                                 className={cn(
-                                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-xs font-black',
-                                    !result && isSelected
-                                        ? 'border-brand/40 bg-brand text-white'
-                                        : 'border-line text-muted bg-white',
+                                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-xs font-black tabular-nums transition-colors duration-150',
+                                    isCorrect && 'border-forest bg-forest text-white',
+                                    isWrong && 'border-cherry bg-cherry text-white',
+                                    !result && isSelected && 'border-brand bg-brand text-white',
+                                    !result && !isSelected && 'border-line-strong text-muted bg-snow',
+                                    result && !isCorrect && !isWrong && 'border-line text-muted bg-snow',
                                 )}
                             >
                                 {index + 1}
                             </span>
-                            <span className="text-ink text-[15px] font-bold">{option}</span>
-                            {isCorrect && <span className="text-forest ml-auto text-xs font-black">Benar</span>}
-                            {isWrong && <span className="text-cherry ml-auto text-xs font-black">Salah</span>}
+                            <span className="text-ink min-w-0 flex-1 text-[15px] leading-snug font-bold break-words">{option}</span>
+                            {isCorrect && (
+                                <span className="text-forest ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-black">
+                                    <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+                                    <span>Benar</span>
+                                </span>
+                            )}
+                            {isWrong && (
+                                <span className="text-cherry ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-black">
+                                    <XCircle className="h-4 w-4 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+                                    <span>Salah</span>
+                                </span>
+                            )}
                         </button>
                     );
                 })}

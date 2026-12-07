@@ -1,6 +1,8 @@
 import { ChillButton } from '@/components/ChillButton';
+import { Mascot } from '@/components/Mascot';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 const choiceOptions = [
@@ -72,7 +74,7 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
 
     function checkChoice() {
         if (selected === null) {
-            setNudge('Pilih salah satu dulu.');
+            setNudge('Pilih salah satu jawaban dulu.');
             return;
         }
 
@@ -101,19 +103,24 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
     }
 
     return (
-        <div className="border-line mt-4 rounded-3xl border-2 p-4">
-            <p className="text-muted text-sm font-extrabold">Cuplikan pelajaran pertama. Jawabanmu tidak disimpan.</p>
+        <div className="cc-duo-card rounded-[26px] p-5 sm:p-6">
+            <p className="text-muted text-xs font-extrabold">Cuplikan pelajaran pertama · Jawaban tidak disimpan</p>
 
             {step === 'done' ? (
-                <div className="mt-4">
-                    <h3 className="text-ink text-lg font-black">Dua soal cuplikan selesai</h3>
-                    <p className="text-body mt-1 text-base leading-relaxed">
-                        Di pelajaran asli, kamu membaca materi dulu. Soal lalu diperiksa dengan cara yang sama.
-                    </p>
-                    <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                <div className="cc-fade-up mt-4 space-y-4">
+                    <div className="flex items-center gap-3.5">
+                        <Mascot expression="celebrate" size={64} alt="" className="shrink-0" />
+                        <div>
+                            <h3 className="text-ink text-lg font-black">Dua soal cuplikan selesai</h3>
+                            <p className="text-body mt-1 text-sm leading-relaxed font-medium">
+                                Di pelajaran asli, kamu membaca materi dulu lalu mengerjakan latihan dengan cara yang sama.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex flex-col gap-3 sm:flex-row">
                         <Link
                             href={startHref}
-                            className="bg-brand hover:bg-brand-hover focus-visible:outline-focus inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 text-base font-bold text-white shadow-[0_4px_0_var(--color-brand-dark)] transition-[transform,background-color,box-shadow] duration-100 focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-1 motion-safe:active:shadow-none sm:w-auto"
+                            className="bg-brand hover:bg-brand-hover focus-visible:outline-focus cc-shimmer-track inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-6 text-[15px] font-extrabold text-white shadow-[0_4px_0_var(--color-brand-dark)] transition-[transform,background-color,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-[3px] active:shadow-none sm:w-auto"
                         >
                             {startLabel}
                         </Link>
@@ -124,9 +131,9 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
                 </div>
             ) : (
                 <div className="mt-4">
-                    <p className="text-muted text-xs font-extrabold tabular-nums">
-                        Soal {step === 'choice' ? '1' : '2'} dari 2
-                        <span className="bg-brand-soft text-brand ms-2 rounded-lg px-2 py-1">
+                    <p className="text-muted flex items-center gap-2 text-xs font-extrabold tabular-nums">
+                        <span>Soal {step === 'choice' ? '1' : '2'} dari 2</span>
+                        <span className="bg-brand-soft text-brand-ink rounded-lg px-2.5 py-0.5">
                             {step === 'choice' ? 'Pilih jawaban' : 'Isi yang kosong'}
                         </span>
                     </p>
@@ -166,35 +173,39 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
                         <div
                             id={feedbackId}
                             className={cn(
-                                'mt-4 rounded-2xl border px-4 py-3',
+                                'cc-pop-in mt-4 flex items-start gap-3 rounded-2xl border-2 px-4 py-3.5',
                                 result === 'correct' ? 'border-forest/30 bg-forest-soft' : 'border-cherry/30 bg-cherry-soft',
                             )}
                             role="status"
                         >
-                            <p className={cn('text-lg font-black', result === 'correct' ? 'text-forest' : 'text-cherry')}>
-                                {result === 'correct' ? 'Benar!' : 'Belum tepat'}
-                            </p>
-                            <p className="text-ink mt-1 text-base leading-relaxed">
-                                {step === 'choice'
-                                    ? 'print() mengirim nilai ke layar. Nilai yang tampil itu adalah output.'
-                                    : 'Nama function ditulis print, huruf kecil, sebelum tanda kurung.'}
-                            </p>
+                            <Mascot expression={result === 'correct' ? 'cheer' : 'encourage'} size={44} alt="" className="shrink-0" />
+                            <div className="min-w-0 flex-1">
+                                <p className={cn('text-base font-black', result === 'correct' ? 'text-forest' : 'text-cherry')}>
+                                    {result === 'correct' ? 'Jawaban benar' : 'Belum tepat'}
+                                </p>
+                                <p className="text-ink mt-1 text-sm leading-relaxed font-semibold">
+                                    {step === 'choice'
+                                        ? 'print() mengirim nilai ke layar. Nilai yang tampil itu adalah output.'
+                                        : 'Nama function ditulis print, huruf kecil, sebelum tanda kurung.'}
+                                </p>
+                            </div>
                         </div>
                     )}
 
                     <div className="mt-4">
                         {result === null ? (
-                            <ChillButton type="button" className="w-full" onClick={step === 'choice' ? checkChoice : checkBlank}>
+                            <ChillButton type="button" size="lg" className="w-full" onClick={step === 'choice' ? checkChoice : checkBlank}>
                                 Periksa
                             </ChillButton>
                         ) : result === 'wrong' ? (
-                            <ChillButton ref={nextRef} type="button" variant="danger" className="w-full" onClick={resetAttempt}>
+                            <ChillButton ref={nextRef} type="button" size="lg" variant="danger" className="w-full" onClick={resetAttempt}>
                                 Coba lagi
                             </ChillButton>
                         ) : (
                             <ChillButton
                                 ref={nextRef}
                                 type="button"
+                                size="lg"
                                 variant="success"
                                 className="w-full"
                                 onClick={() => {
@@ -219,8 +230,8 @@ function ChoiceStep({ selected, result, onSelect }: { selected: number | null; r
             <legend className="text-ink text-lg font-black">
                 <span lang="en">What does print() do?</span>
             </legend>
-            <p className="text-body mt-1 text-base">Apa yang dilakukan print()?</p>
-            <div className="mt-3 grid gap-3">
+            <p className="text-body mt-1 text-sm font-medium">Apa yang dilakukan print()?</p>
+            <div className="mt-3.5 grid gap-2.5">
                 {choiceOptions.map((option, index) => {
                     const isSelected = selected === index;
                     const isCorrect = index === correctChoice;
@@ -235,25 +246,25 @@ function ChoiceStep({ selected, result, onSelect }: { selected: number | null; r
                             disabled={result !== null}
                             onClick={() => onSelect(index)}
                             className={cn(
-                                'focus-visible:outline-focus flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left text-[17px] leading-snug font-bold transition-[transform,background-color,border-color,box-shadow] duration-100 focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-100',
+                                'focus-visible:outline-focus flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-3.5 py-2.5 text-left text-[15px] leading-snug font-bold transition-[transform,background-color,border-color,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-100',
                                 result === null &&
                                     !isSelected &&
-                                    'border-line text-ink hover:bg-snow shadow-[0_4px_0_var(--color-line)] motion-safe:active:translate-y-1 motion-safe:active:shadow-none',
+                                    'border-line hover:border-brand-light/70 text-ink hover:bg-snow bg-white shadow-[0_3px_0_var(--color-line)] motion-safe:active:translate-y-[2px] active:shadow-none',
                                 result === null &&
                                     isSelected &&
-                                    'border-brand text-brand bg-brand-soft shadow-[0_4px_0_var(--color-brand-dark)] motion-safe:active:translate-y-1 motion-safe:active:shadow-none',
-                                showCorrect && 'border-forest bg-forest-soft text-forest',
-                                showWrong && 'border-cherry bg-cherry-soft text-cherry',
-                                result !== null && !showCorrect && !showWrong && 'border-line text-muted',
+                                    'border-brand text-brand-ink bg-brand-soft shadow-[0_3px_0_var(--color-brand-dark)] motion-safe:active:translate-y-[2px] active:shadow-none',
+                                showCorrect && 'cc-cheer border-forest bg-forest-soft text-forest shadow-[0_3px_0_var(--color-forest)]',
+                                showWrong && 'cc-shake border-cherry bg-cherry-soft text-cherry shadow-[0_3px_0_var(--color-cherry)]',
+                                result !== null && !showCorrect && !showWrong && 'border-line text-muted bg-white opacity-65',
                             )}
                         >
                             <span
                                 className={cn(
-                                    'flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-black tabular-nums',
+                                    'flex size-8 shrink-0 items-center justify-center rounded-xl text-xs font-black tabular-nums',
                                     showCorrect && 'bg-forest text-white',
                                     showWrong && 'bg-cherry text-white',
                                     !showCorrect && !showWrong && isSelected && 'bg-brand text-white',
-                                    !showCorrect && !showWrong && !isSelected && 'bg-snow text-ink',
+                                    !showCorrect && !showWrong && !isSelected && 'bg-snow text-muted border-line border',
                                 )}
                             >
                                 {index + 1}
@@ -261,13 +272,23 @@ function ChoiceStep({ selected, result, onSelect }: { selected: number | null; r
                             <span className="min-w-0 flex-1" lang="en">
                                 {option}
                             </span>
-                            {showCorrect && <span className="shrink-0 text-sm">Benar</span>}
-                            {showWrong && <span className="shrink-0 text-sm">Pilihanmu</span>}
+                            {showCorrect && (
+                                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-black">
+                                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                                    <span>Benar</span>
+                                </span>
+                            )}
+                            {showWrong && (
+                                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-black">
+                                    <XCircle className="h-4 w-4" aria-hidden="true" />
+                                    <span>Salah</span>
+                                </span>
+                            )}
                         </button>
                     );
                 })}
             </div>
-            {result === null && <p className="text-muted mt-2 text-sm font-semibold">Di komputer, tombol 1 sampai 4 juga memilih jawaban.</p>}
+            {result === null && <p className="text-muted mt-2.5 text-xs font-semibold">Di komputer, tombol 1 sampai 4 juga memilih jawaban.</p>}
         </fieldset>
     );
 }
@@ -290,11 +311,11 @@ function BlankStep({
             <p className="text-ink text-lg font-black" lang="en">
                 Complete the line so it shows the text Hi.
             </p>
-            <p className="text-body mt-1 text-base">Lengkapi baris agar menampilkan teks Hi. Bagian kosong adalah nama function.</p>
-            <label htmlFor={inputId} className="text-ink mt-3 block text-sm font-extrabold">
+            <p className="text-body mt-1 text-sm font-medium">Lengkapi baris agar menampilkan teks Hi. Bagian kosong adalah nama function.</p>
+            <label htmlFor={inputId} className="text-ink mt-3 block text-xs font-extrabold">
                 Nama function
             </label>
-            <div className="bg-editor mt-2 flex items-center overflow-x-auto rounded-2xl px-4 py-3 font-mono text-[16px] text-[#E6E9F5] shadow-[0_4px_0_#070C22]">
+            <div className="border-editor-line bg-editor mt-2 flex items-center overflow-x-auto rounded-2xl border px-4 py-3.5 font-mono text-[15px] text-[#E2E8F0] shadow-[0_6px_18px_rgba(15,23,42,0.16)]">
                 <input
                     id={inputId}
                     value={value}
@@ -305,11 +326,13 @@ function BlankStep({
                     aria-invalid={result === 'wrong' || undefined}
                     aria-describedby={describedBy}
                     onChange={(event) => onChange(event.target.value)}
-                    className="focus-visible:outline-focus h-11 w-28 max-w-full shrink-0 rounded-lg border-2 border-[#C99BFF] bg-[#1B2550] px-2 text-center text-[16px] font-bold text-[#E6E9F5] focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-100"
+                    className="focus-visible:outline-focus h-11 w-28 max-w-full shrink-0 rounded-xl border-2 border-dashed border-[#A78BFA] bg-[#1E293B] px-2 text-center text-[15px] font-bold text-white outline-none focus:border-solid focus:border-[#7DD3FC] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-100"
                 />
-                <span>("Hi")</span>
+                <span className="ml-1 text-[#CBD5E1]">(</span>
+                <span className="text-[#86EFAC]">&quot;Hi&quot;</span>
+                <span className="text-[#CBD5E1]">)</span>
             </div>
-            <p className="text-muted mt-2 text-sm font-semibold">Huruf kecil, tanpa tanda kutip.</p>
+            <p className="text-muted mt-2 text-xs font-semibold">Huruf kecil, tanpa tanda kutip.</p>
         </div>
     );
 }

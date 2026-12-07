@@ -1,5 +1,6 @@
 import { ChillButton } from '@/components/ChillButton';
 import { ChillCard } from '@/components/ChillCard';
+import { ChillLogo } from '@/components/ChillLogo';
 import { CodeBlock } from '@/components/CodeBlock';
 import { Mascot } from '@/components/Mascot';
 import { Modal } from '@/components/Modal';
@@ -12,36 +13,44 @@ export default function UiPreview() {
     const [modalOpen, setModalOpen] = useState(false);
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="bg-canvas min-h-screen">
             <ToastContainer />
 
-            <header className="border-b border-line px-4 py-4">
-                <div className="mx-auto max-w-md">
-                    <h1 className="text-2xl font-black text-ink">ChillCode UI Preview</h1>
-                    <p className="mt-1 text-sm text-body">Semua komponen UI dalam satu halaman.</p>
+            <header className="border-line/80 sticky top-0 z-20 border-b bg-white/85 px-4 py-4 backdrop-blur-md">
+                <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+                    <ChillLogo size="md" />
+                    <span className="text-muted text-xs font-extrabold">UI Preview</span>
                 </div>
             </header>
 
             <main className="mx-auto max-w-md space-y-10 px-4 py-8">
-                {/* Maskot Kucing Ninja */}
+                {/* Maskot ChillCode */}
                 <section>
-                    <h2 className="mb-4 text-lg font-black text-ink">Maskot Kucing Ninja</h2>
-                    <div className="grid grid-cols-4 gap-2 text-center">
-                        <div className="flex flex-col items-center rounded-xl border border-line bg-snow p-2">
-                            <Mascot expression="happy" size={56} />
-                            <span className="mt-1 text-xs font-bold text-ink">Happy</span>
+                    <h2 className="text-ink mb-4 text-lg font-black">Maskot ChillCode</h2>
+                    <div className="grid grid-cols-3 gap-2.5 text-center">
+                        <div className="cc-surface flex flex-col items-center rounded-2xl p-3">
+                            <Mascot expression="cool" size={60} interactive showBubble />
+                            <span className="text-ink mt-1.5 text-xs font-bold">Cool (ketuk)</span>
                         </div>
-                        <div className="flex flex-col items-center rounded-xl border border-line bg-snow p-2">
-                            <Mascot expression="cool" size={56} />
-                            <span className="mt-1 text-xs font-bold text-ink">Cool</span>
+                        <div className="cc-surface flex flex-col items-center rounded-2xl p-3">
+                            <Mascot expression="think" size={60} />
+                            <span className="text-ink mt-1.5 text-xs font-bold">Think</span>
                         </div>
-                        <div className="flex flex-col items-center rounded-xl border border-line bg-snow p-2">
-                            <Mascot expression="think" size={56} />
-                            <span className="mt-1 text-xs font-bold text-ink">Think</span>
+                        <div className="cc-surface flex flex-col items-center rounded-2xl p-3">
+                            <Mascot expression="cheer" size={60} />
+                            <span className="text-ink mt-1.5 text-xs font-bold">Cheer</span>
                         </div>
-                        <div className="flex flex-col items-center rounded-xl border border-line bg-snow p-2">
-                            <Mascot expression="wave" size={56} />
-                            <span className="mt-1 text-xs font-bold text-ink">Wave</span>
+                        <div className="cc-surface flex flex-col items-center rounded-2xl p-3">
+                            <Mascot expression="encourage" size={60} />
+                            <span className="text-ink mt-1.5 text-xs font-bold">Encourage</span>
+                        </div>
+                        <div className="cc-surface flex flex-col items-center rounded-2xl p-3">
+                            <Mascot expression="happy" size={60} />
+                            <span className="text-ink mt-1.5 text-xs font-bold">Happy</span>
+                        </div>
+                        <div className="cc-surface flex flex-col items-center rounded-2xl p-3">
+                            <Mascot expression="celebrate" size={60} />
+                            <span className="text-ink mt-1.5 text-xs font-bold">Celebrate</span>
                         </div>
                     </div>
                 </section>
@@ -144,8 +153,8 @@ export default function UiPreview() {
                 </section>
 
                 <section>
-                    <h2 className="mb-4 text-lg font-black text-ink">CodeBlock</h2>
-                    <CodeBlock>{`def greet(name):
+                    <h2 className="text-ink mb-4 text-lg font-black">CodeBlock</h2>
+                    <CodeBlock showOutput>{`def greet(name):
     print(f"Hello, {name}!")
 
 greet("ChillCode")`}</CodeBlock>

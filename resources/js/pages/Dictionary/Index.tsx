@@ -2,7 +2,9 @@ import { ChillButton } from '@/components/ChillButton';
 import { ChillCard } from '@/components/ChillCard';
 import { CodeBlock } from '@/components/CodeBlock';
 import AppLayout from '@/layouts/AppLayout';
+import { cn } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
+import { Bookmark, BookmarkCheck, BookOpen, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface PersonalStatus {
@@ -39,7 +41,6 @@ interface DictionaryPageProps {
     };
 }
 
-// shortcut: = ( ) # or quotes count as code, upgrade when examples mix a sentence with a snippet
 function containsCode(example: string): boolean {
     return /[=()#]|["']/.test(example);
 }
@@ -120,199 +121,259 @@ export default function Index({ terms, filters }: DictionaryPageProps) {
     }
 
     const emptyMessage = filters.search
-        ? `Tidak ada istilah untuk "${filters.search}".`
+        ? `Tidak ada istilah yang cocok dengan "${filters.search}".`
         : filters.tab === 'mine'
-          ? 'Kamus kamu masih kosong. Simpan istilah dari tab Semua.'
-          : 'Belum ada istilah di kamus.';
+          ? 'Kamus pribadimu masih kosong. Simpan istilah dari tab Semua atau selesaikan satu pelajaran.'
+          : 'Belum ada istilah yang tersedia di kamus.';
 
     return (
         <>
-            <Head title="Kamus istilah" />
-            <h1 className="text-ink text-2xl font-black">Kamus istilah</h1>
-            <p className="text-body mt-1 max-w-[65ch] text-base">
-                Istilah IT bahasa Inggris dari materi Python, plus kamus yang kamu simpan sendiri.
-            </p>
+            <Head title="Kamus istilah - ChillCode" />
 
-            <form
-                className="mt-5"
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    visit(query, filters.tab);
-                }}
-            >
-                <label htmlFor="dictionary-search" className="text-ink text-sm font-bold">
-                    Cari istilah
-                </label>
-                <input
-                    id="dictionary-search"
-                    name="search"
-                    type="search"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Kata atau arti"
-                    autoComplete="off"
-                    className="border-line text-ink placeholder:text-muted focus-visible:outline-focus mt-2 min-h-12 w-full rounded-xl border-2 bg-white px-4 text-base focus-visible:outline-3 focus-visible:outline-offset-2"
-                />
-            </form>
+            <div className="space-y-5">
+                <header className="cc-fade-up">
+                    <h1 className="text-ink text-2xl leading-tight font-black tracking-tight">Kamus istilah</h1>
+                    <p className="text-body mt-1 max-w-[60ch] text-sm leading-relaxed font-medium">
+                        Istilah pemrograman bahasa Inggris dari materi Python beserta kamus yang kamu simpan sendiri.
+                    </p>
+                </header>
 
-            <div className="mt-4 grid grid-cols-2 gap-3" role="group" aria-label="Jenis kamus">
-                <button
-                    type="button"
-                    aria-pressed={filters.tab === 'all'}
-                    className={tabClass(filters.tab === 'all')}
-                    onClick={() => {
-                        if (filters.tab !== 'all') {
-                            visit(query, 'all');
-                        }
-                    }}
-                >
-                    Semua
-                </button>
-                <button
-                    type="button"
-                    aria-pressed={filters.tab === 'mine'}
-                    className={tabClass(filters.tab === 'mine')}
-                    onClick={() => {
-                        if (filters.tab !== 'mine') {
-                            visit(query, 'mine');
-                        }
-                    }}
-                >
-                    Kamus Saya
-                </button>
-            </div>
+                {/* Search + Segmented Tab Filter */}
+                <div className="cc-fade-up space-y-3" style={{ animationDelay: '50ms' }}>
+                    <form
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            visit(query, filters.tab);
+                        }}
+                    >
+                        <label htmlFor="dictionary-search" className="sr-only">
+                            Cari istilah
+                        </label>
+                        <div className="relative">
+                            <Search
+                                className="text-muted pointer-events-none absolute top-1/2 left-3.5 h-4.5 w-4.5 -translate-y-1/2"
+                                aria-hidden="true"
+                            />
+                            <input
+                                id="dictionary-search"
+                                name="search"
+                                type="search"
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder="Cari istilah atau arti"
+                                autoComplete="off"
+                                className="border-line-strong text-ink placeholder:text-muted focus-visible:border-brand focus-visible:outline-focus min-h-12 w-full rounded-2xl border-[1.5px] bg-white pr-11 pl-10 text-base font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2"
+                            />
+                            {query && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setQuery('');
+                                        visit('', filters.tab);
+                                    }}
+                                    aria-label="Hapus pencarian"
+                                    className="text-muted hover:text-ink hover:bg-snow focus-visible:outline-focus absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl focus-visible:outline-2"
+                                >
+                                    <X className="h-4 w-4" aria-hidden="true" />
+                                </button>
+                            )}
+                        </div>
+                    </form>
 
-            <p className="text-muted mt-3 min-h-5 text-sm font-bold" role="status">
-                {loading ? 'Mencari istilah' : `Halaman ${terms.current_page} dari ${terms.last_page}`}
-            </p>
-
-            {failed && (
-                <div className="border-cherry mt-3 rounded-xl border-2 bg-[#FFF0F0] p-4" role="alert">
-                    <p className="text-cherry font-bold">Kamus gagal dimuat.</p>
-                    <ChillButton type="button" variant="danger" className="mt-3" onClick={() => visit(query, filters.tab)}>
-                        Muat ulang
-                    </ChillButton>
+                    <div className="bg-snow border-line grid grid-cols-2 gap-1.5 rounded-2xl border p-1.5" role="group" aria-label="Jenis kamus">
+                        <button
+                            type="button"
+                            aria-pressed={filters.tab === 'all'}
+                            className={cn(
+                                'focus-visible:outline-focus flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-extrabold transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2',
+                                filters.tab === 'all'
+                                    ? 'bg-white text-brand-ink shadow-[0_2px_6px_rgba(17,26,58,0.08)]'
+                                    : 'text-muted hover:text-ink',
+                            )}
+                            onClick={() => {
+                                if (filters.tab !== 'all') {
+                                    visit(query, 'all');
+                                }
+                            }}
+                        >
+                            <BookOpen className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                            <span>Semua</span>
+                        </button>
+                        <button
+                            type="button"
+                            aria-pressed={filters.tab === 'mine'}
+                            className={cn(
+                                'focus-visible:outline-focus flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-extrabold transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2',
+                                filters.tab === 'mine'
+                                    ? 'bg-white text-brand-ink shadow-[0_2px_6px_rgba(17,26,58,0.08)]'
+                                    : 'text-muted hover:text-ink',
+                            )}
+                            onClick={() => {
+                                if (filters.tab !== 'mine') {
+                                    visit(query, 'mine');
+                                }
+                            }}
+                        >
+                            <BookmarkCheck className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                            <span>Kamus Saya</span>
+                        </button>
+                    </div>
                 </div>
-            )}
 
-            {actionError && (
-                <p className="text-cherry mt-3 font-bold" role="alert">
-                    {actionError}
+                <p className="text-muted min-h-5 text-xs font-bold tabular-nums" role="status">
+                    {loading ? 'Mencari istilah…' : `Halaman ${terms.current_page} dari ${Math.max(terms.last_page, 1)}`}
                 </p>
-            )}
 
-            {loading && terms.data.length === 0 ? (
-                <div className="mt-4 space-y-3" aria-hidden="true">
-                    <div className="bg-line h-28 animate-pulse rounded-2xl motion-reduce:animate-none" />
-                    <div className="bg-line h-28 animate-pulse rounded-2xl motion-reduce:animate-none" />
-                </div>
-            ) : terms.data.length === 0 ? (
-                <ChillCard className="mt-4">
-                    <p className="text-ink text-base font-bold">{emptyMessage}</p>
-                    {filters.tab === 'mine' && !filters.search && (
-                        <ChillButton type="button" variant="secondary" className="mt-4" onClick={() => visit('', 'all')}>
-                            Lihat semua istilah
+                {failed && (
+                    <div className="border-cherry/30 bg-cherry-soft rounded-2xl border p-4" role="alert">
+                        <p className="text-cherry text-sm font-extrabold">Kamus gagal dimuat. Periksa koneksi lalu coba lagi.</p>
+                        <ChillButton type="button" variant="danger" size="sm" className="mt-3" onClick={() => visit(query, filters.tab)}>
+                            Muat ulang
                         </ChillButton>
-                    )}
-                </ChillCard>
-            ) : (
-                <ul className="mt-4 flex flex-col gap-3">
-                    {terms.data.map((item) => {
-                        const pending = pendingId === item.id;
-                        const status = item.personal_status;
+                    </div>
+                )}
 
-                        return (
-                            <li key={item.id}>
-                                <ChillCard>
-                                    <div className="flex items-start justify-between gap-3">
-                                        <h2 className="text-ink text-xl font-black">{item.term}</h2>
-                                        {status && (
-                                            <span
-                                                className={
-                                                    status.mastered
-                                                        ? 'shrink-0 rounded-lg bg-[#E9FBD8] px-2 py-1 text-sm font-extrabold text-[#1F7A0A]'
-                                                        : 'bg-brand-soft text-brand shrink-0 rounded-lg px-2 py-1 text-sm font-extrabold'
-                                                }
-                                            >
-                                                {statusLabel(status)}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="text-body mt-1 text-base font-bold">{item.meaning}</p>
-                                    <p className="text-body mt-3 max-w-[65ch] text-base leading-relaxed">{item.definition}</p>
-                                    {item.example && (
-                                        <div className="mt-3">
-                                            <p className="text-muted text-sm font-bold">Contoh</p>
-                                            {containsCode(item.example) ? (
-                                                <CodeBlock className="mt-2">{item.example}</CodeBlock>
-                                            ) : (
-                                                <p className="text-body mt-1 text-base">{item.example}</p>
+                {actionError && (
+                    <p className="bg-cherry-soft text-cherry rounded-xl px-3.5 py-2.5 text-sm font-bold" role="alert">
+                        {actionError}
+                    </p>
+                )}
+
+                {loading && terms.data.length === 0 ? (
+                    <div className="space-y-3" role="status" aria-label="Memuat daftar istilah">
+                        <div className="bg-line/70 h-36 animate-pulse rounded-2xl motion-reduce:animate-none" />
+                        <div className="bg-line/70 h-36 animate-pulse rounded-2xl motion-reduce:animate-none" />
+                    </div>
+                ) : terms.data.length === 0 ? (
+                    <ChillCard className="py-6 text-center">
+                        <p className="text-ink text-base font-extrabold">{emptyMessage}</p>
+                        {filters.tab === 'mine' && !filters.search && (
+                            <ChillButton type="button" variant="secondary" size="sm" className="mt-4" onClick={() => visit('', 'all')}>
+                                Lihat semua istilah
+                            </ChillButton>
+                        )}
+                        {filters.search && (
+                            <ChillButton
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                className="mt-4"
+                                onClick={() => {
+                                    setQuery('');
+                                    visit('', filters.tab);
+                                }}
+                            >
+                                Reset pencarian
+                            </ChillButton>
+                        )}
+                    </ChillCard>
+                ) : (
+                    <ul className="flex flex-col gap-3.5">
+                        {terms.data.map((item) => {
+                            const pending = pendingId === item.id;
+                            const status = item.personal_status;
+
+                            return (
+                                <li key={item.id}>
+                                    <ChillCard className="space-y-3 p-5">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="min-w-0">
+                                                <h2 className="text-ink font-mono text-lg font-bold break-words">{item.term}</h2>
+                                                <p className="text-brand-ink mt-0.5 text-sm font-extrabold">{item.meaning}</p>
+                                            </div>
+                                            {status && (
+                                                <span
+                                                    className={cn(
+                                                        'shrink-0 rounded-xl px-2.5 py-1 text-xs font-extrabold',
+                                                        status.mastered
+                                                            ? 'bg-forest-soft text-forest'
+                                                            : 'bg-brand-soft text-brand-ink',
+                                                    )}
+                                                >
+                                                    {statusLabel(status)}
+                                                </span>
                                             )}
                                         </div>
-                                    )}
-                                    {item.lessons.length > 0 && (
-                                        <p className="text-muted mt-3 text-sm font-bold">Dari materi: {item.lessons.join(', ')}</p>
-                                    )}
-                                    <div className="mt-4">
-                                        {status === null ? (
-                                            <ChillButton type="button" className="w-full" loading={pending} onClick={() => saveTerm(item.id)}>
-                                                Simpan ke kamus
-                                            </ChillButton>
-                                        ) : status.source === 'manual' ? (
-                                            <ChillButton
-                                                type="button"
-                                                variant="secondary"
-                                                className="w-full"
-                                                loading={pending}
-                                                onClick={() => removeTerm(item.id)}
-                                            >
-                                                Hapus dari kamus
-                                            </ChillButton>
-                                        ) : (
-                                            <p className="text-muted text-sm font-bold">Masuk dari materi yang sudah lulus.</p>
-                                        )}
-                                    </div>
-                                </ChillCard>
-                            </li>
-                        );
-                    })}
-                </ul>
-            )}
 
-            {terms.last_page > 1 && (
-                <nav className="mt-4 flex items-center justify-between gap-3" aria-label="Halaman kamus">
-                    {terms.prev_page_url ? (
-                        <Link href={terms.prev_page_url} preserveScroll className={pageLinkClass}>
-                            Sebelumnya
-                        </Link>
-                    ) : (
-                        <span className="min-h-12" />
-                    )}
-                    {terms.next_page_url ? (
-                        <Link href={terms.next_page_url} preserveScroll className={pageLinkClass}>
-                            Berikutnya
-                        </Link>
-                    ) : (
-                        <span className="min-h-12" />
-                    )}
-                </nav>
-            )}
+                                        <p className="text-body max-w-[65ch] text-sm leading-relaxed font-medium">{item.definition}</p>
+
+                                        {item.example && (
+                                            <div className="space-y-1.5">
+                                                <p className="text-muted text-xs font-extrabold">Contoh</p>
+                                                {containsCode(item.example) ? (
+                                                    <CodeBlock compact>{item.example}</CodeBlock>
+                                                ) : (
+                                                    <p className="bg-snow border-line text-body rounded-xl border px-3.5 py-2.5 text-sm font-medium">
+                                                        {item.example}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {item.lessons.length > 0 && (
+                                            <p className="text-muted text-xs font-bold">Dari materi: {item.lessons.join(', ')}</p>
+                                        )}
+
+                                        <div className="pt-1">
+                                            {status === null ? (
+                                                <ChillButton
+                                                    type="button"
+                                                    size="sm"
+                                                    className="w-full"
+                                                    loading={pending}
+                                                    onClick={() => saveTerm(item.id)}
+                                                >
+                                                    <Bookmark className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                                                    <span>Simpan ke kamus</span>
+                                                </ChillButton>
+                                            ) : status.source === 'manual' ? (
+                                                <ChillButton
+                                                    type="button"
+                                                    variant="secondary"
+                                                    size="sm"
+                                                    className="w-full"
+                                                    loading={pending}
+                                                    onClick={() => removeTerm(item.id)}
+                                                >
+                                                    Hapus dari kamus
+                                                </ChillButton>
+                                            ) : (
+                                                <p className="bg-snow text-muted rounded-xl px-3 py-2 text-center text-xs font-bold">
+                                                    Masuk otomatis dari materi yang sudah lulus
+                                                </p>
+                                            )}
+                                        </div>
+                                    </ChillCard>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+
+                {terms.last_page > 1 && (
+                    <nav className="flex items-center justify-between gap-3 pt-1" aria-label="Halaman kamus">
+                        {terms.prev_page_url ? (
+                            <Link href={terms.prev_page_url} preserveScroll className={pageLinkClass}>
+                                Sebelumnya
+                            </Link>
+                        ) : (
+                            <span className="min-h-11" />
+                        )}
+                        {terms.next_page_url ? (
+                            <Link href={terms.next_page_url} preserveScroll className={pageLinkClass}>
+                                Berikutnya
+                            </Link>
+                        ) : (
+                            <span className="min-h-11" />
+                        )}
+                    </nav>
+                )}
+            </div>
         </>
     );
 }
 
-function tabClass(active: boolean): string {
-    const shared =
-        'min-h-12 rounded-xl border-2 px-3 text-base font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus';
-
-    if (active) {
-        return `${shared} border-brand bg-brand-soft text-brand shadow-[0_4px_0_var(--color-brand-dark)]`;
-    }
-
-    return `${shared} border-line bg-white text-ink shadow-[0_4px_0_var(--color-line)]`;
-}
-
 const pageLinkClass =
-    'inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-line bg-white px-4 text-base font-bold text-brand shadow-[0_4px_0_var(--color-line)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus';
+    'inline-flex min-h-11 items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white px-4 text-sm font-extrabold text-brand-ink shadow-[0_3px_0_var(--color-line)] transition-[transform,background-color] duration-150 hover:bg-snow active:translate-y-0.5 active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 Index.layout = (page: React.ReactNode) => <AppLayout>{page}</AppLayout>;

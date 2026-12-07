@@ -31,8 +31,8 @@ export function QuestionPrompt({
 
     return (
         <div className="space-y-3">
-            <span className="bg-brand-soft text-brand inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-black">
-                <Icon className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" aria-hidden="true" />
+            <span className="bg-brand-soft text-brand-ink border-brand-light/60 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-extrabold">
+                <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.3} aria-hidden="true" />
                 <span>{meta.label}</span>
             </span>
             <Translation
@@ -51,7 +51,7 @@ export function QuestionPrompt({
 export function QuestionFrame({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
     return (
         <div className="flex min-h-0 flex-1 flex-col">
-            <div className="min-w-0 flex-1 space-y-5 overflow-y-auto px-4 py-5">{children}</div>
+            <div className="cc-fade-up min-w-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-5">{children}</div>
             {footer}
         </div>
     );
@@ -78,8 +78,8 @@ export function CheckBar({ disabled, onClick }: { disabled: boolean; onClick: ()
     }, [disabled, onClick]);
 
     return (
-        <div className="border-line sticky bottom-0 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <ChillButton type="button" className="w-full" disabled={disabled} onClick={onClick}>
+        <div className="border-line/80 sticky bottom-0 z-10 border-t bg-white/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+            <ChillButton type="button" size="lg" className="w-full" disabled={disabled} onClick={onClick}>
                 Periksa
             </ChillButton>
         </div>

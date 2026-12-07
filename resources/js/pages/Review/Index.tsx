@@ -2,6 +2,8 @@ import { badgeVisuals } from '@/components/BadgeGrid';
 import { ChillButton } from '@/components/ChillButton';
 import { ChillCard } from '@/components/ChillCard';
 import { CodeBlock } from '@/components/CodeBlock';
+import { ConfettiBurst } from '@/components/ConfettiBurst';
+import { CountUp } from '@/components/CountUp';
 import { Mascot } from '@/components/Mascot';
 import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
@@ -51,11 +53,12 @@ function formatDateId(isoDate: string | null): string | null {
     }).format(utcDate);
 }
 
-function formatAccuracy(value: number): string {
-    return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(value);
-}
-
-export default function Index({ due_count: initialDueCount, next_review: nextReview, summary: boxSummary, max_per_session: maxPerSession }: ReviewPageProps) {
+export default function Index({
+    due_count: initialDueCount,
+    next_review: nextReview,
+    summary: boxSummary,
+    max_per_session: maxPerSession,
+}: ReviewPageProps) {
     const [step, setStep] = useState<Step>('idle');
     const [dueCount, setDueCount] = useState(initialDueCount);
     const [sessionId, setSessionId] = useState<number | null>(null);
@@ -253,21 +256,21 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
 
             {step === 'idle' && (
                 <div className="space-y-6">
-                    <header>
-                        <h1 className="text-ink text-[28px] leading-tight font-black tracking-tight">Review</h1>
-                        <p className="text-body mt-1 text-base font-medium">Ulangi istilah tepat sebelum lupa.</p>
+                    <header className="cc-fade-up">
+                        <h1 className="text-ink text-2xl leading-tight font-black tracking-tight">Review</h1>
+                        <p className="text-body mt-1 text-sm font-medium">Ulangi istilah tepat sebelum lupa.</p>
                     </header>
 
                     {dueCount === 0 ? (
-                        <ChillCard className="space-y-4 rounded-[26px] border-[1.5px] p-5 shadow-[0_4px_0_#ECEBF5]">
+                        <ChillCard className="cc-fade-up space-y-5 rounded-[26px] p-5" style={{ animationDelay: '50ms' }}>
                             <div className="flex items-center gap-4">
-                                <Mascot expression="happy" size={72} />
+                                <Mascot expression="happy" size={74} interactive showBubble bubblePlacement="top-start" />
                                 <div className="min-w-0 flex-1">
                                     <h2 className="text-ink text-base leading-snug font-black">
                                         Tidak ada istilah untuk diulang hari ini
                                     </h2>
                                     {formattedNextReview ? (
-                                        <p className="text-body mt-1 inline-flex items-center gap-1.5 text-sm font-medium">
+                                        <p className="text-body mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold">
                                             <Calendar className="text-muted h-4 w-4 shrink-0" aria-hidden="true" />
                                             <span>Review berikutnya: {formattedNextReview}</span>
                                         </p>
@@ -279,22 +282,22 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                                 </div>
                             </div>
 
-                            <div className="flex flex-col gap-2.5 pt-1">
-                                <Link href={route('dictionary')} className="block">
-                                    <ChillButton type="button" className="w-full rounded-[18px]">
-                                        <BookOpen className="h-4 w-4 stroke-[2.2]" aria-hidden="true" />
-                                        <span>Buka kamus istilah</span>
-                                    </ChillButton>
-                                </Link>
-                            </div>
+                            <Link href={route('dictionary')} className="block">
+                                <ChillButton type="button" size="lg" className="w-full">
+                                    <BookOpen className="h-4 w-4 stroke-[2.2]" aria-hidden="true" />
+                                    <span>Buka kamus istilah</span>
+                                </ChillButton>
+                            </Link>
                         </ChillCard>
                     ) : (
-                        <ChillCard className="space-y-4 rounded-[26px] border-[1.5px] p-5 shadow-[0_4px_0_#ECEBF5]">
+                        <ChillCard className="cc-fade-up space-y-5 rounded-[26px] p-5" style={{ animationDelay: '50ms' }}>
                             <div className="flex items-center gap-4">
-                                <Mascot expression="think" size={72} />
+                                <Mascot expression="think" size={74} interactive showBubble bubblePlacement="top-start" />
                                 <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                        <span className="text-brand text-[34px] leading-none font-black tabular-nums">{dueCount}</span>
+                                        <span className="text-brand text-[34px] leading-none font-black tabular-nums">
+                                            <CountUp to={dueCount} durationMs={550} />
+                                        </span>
                                         <span className="text-ink text-lg leading-tight font-black">istilah jatuh tempo</span>
                                     </div>
                                     <p className="text-body mt-1.5 text-sm leading-snug font-medium">
@@ -306,14 +309,14 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                             </div>
 
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="border-line bg-snow text-ink rounded-full border px-3 py-1 text-xs font-extrabold tabular-nums">
+                                <span className="border-line bg-snow text-ink rounded-xl border px-3 py-1 text-xs font-extrabold tabular-nums">
                                     {batchCount} kartu
                                 </span>
-                                <span className="border-line bg-snow text-ink rounded-full border px-3 py-1 text-xs font-extrabold tabular-nums">
+                                <span className="border-line bg-snow text-ink rounded-xl border px-3 py-1 text-xs font-extrabold tabular-nums">
                                     ±{estimatedMinutes} menit
                                 </span>
-                                <span className="bg-sun inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-black text-[#5C3B00] tabular-nums">
-                                    <Zap className="h-3.5 w-3.5 fill-[#5C3B00] text-[#5C3B00]" aria-hidden="true" />
+                                <span className="bg-sun-soft text-sun-ink inline-flex items-center gap-1 rounded-xl px-3 py-1 text-xs font-black tabular-nums">
+                                    <Zap className="fill-sun text-sun h-3.5 w-3.5" aria-hidden="true" />
                                     <span>+{potentialXp} XP</span>
                                 </span>
                             </div>
@@ -324,73 +327,70 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                                 </p>
                             )}
 
-                            <ChillButton
-                                type="button"
-                                className="w-full rounded-[18px]"
-                                loading={starting}
-                                onClick={() => void startSession()}
-                            >
+                            <ChillButton type="button" size="lg" shimmer className="w-full" loading={starting} onClick={() => void startSession()}>
                                 Mulai review
                             </ChillButton>
                         </ChillCard>
                     )}
 
-                    <section className="space-y-4" aria-labelledby="heading-leitner">
+                    <section className="cc-fade-up space-y-4" style={{ animationDelay: '100ms' }} aria-labelledby="heading-leitner">
                         <div>
-                            <h2 id="heading-leitner" className="text-ink text-xl leading-tight font-black">
+                            <h2 id="heading-leitner" className="text-ink text-lg leading-tight font-black">
                                 Kotak Leitner
                             </h2>
                             <p className="text-body mt-1 text-sm leading-relaxed font-medium">
-                                Benar naik satu kotak dan jarak review makin panjang. Salah balik ke kotak 1.
+                                Benar naik satu kotak dan jarak review makin panjang. Salah kembali ke kotak 1.
                             </p>
                         </div>
 
-                        <div className="grid grid-cols-6 gap-1.5">
-                            {leitnerBoxMeta.map(({ box, intervalLabel }) => {
-                                const count = boxSummary.active_per_box?.[String(box)] ?? boxSummary.per_box[String(box)] ?? 0;
-                                const visibleStacks = Math.min(count, 4);
+                        <ChillCard className="p-4">
+                            <div className="grid grid-cols-6 gap-1.5">
+                                {leitnerBoxMeta.map(({ box, intervalLabel }) => {
+                                    const count = boxSummary.active_per_box?.[String(box)] ?? boxSummary.per_box[String(box)] ?? 0;
+                                    const visibleStacks = Math.min(count, 4);
 
-                                return (
-                                    <div key={box} className="flex min-w-0 flex-col items-center text-center">
-                                        <span className="text-ink mb-2 text-sm leading-none font-black tabular-nums">{count}</span>
-                                        <div
-                                            className={cn(
-                                                'flex h-14 w-full flex-col justify-end gap-1 rounded-[14px] p-1.5',
-                                                count > 0
-                                                    ? 'border-brand-light bg-brand-soft border-[1.5px]'
-                                                    : 'border-line-strong border-[1.5px] border-dashed bg-white',
-                                            )}
-                                            aria-label={`Kotak ${box}, ${count} istilah, interval ${intervalLabel}`}
-                                        >
-                                            {Array.from({ length: visibleStacks }).map((_, stackIdx) => (
-                                                <span key={stackIdx} className="bg-brand block h-1 w-full rounded-full" aria-hidden="true" />
-                                            ))}
+                                    return (
+                                        <div key={box} className="flex min-w-0 flex-col items-center text-center">
+                                            <span className="text-ink mb-2 text-sm leading-none font-black tabular-nums">{count}</span>
+                                            <div
+                                                className={cn(
+                                                    'flex h-14 w-full flex-col justify-end gap-1 rounded-xl p-1.5',
+                                                    count > 0
+                                                        ? 'border-brand-light bg-brand-soft border-[1.5px]'
+                                                        : 'border-line-strong border-[1.5px] border-dashed bg-white',
+                                                )}
+                                                aria-label={`Kotak ${box}, ${count} istilah, interval ${intervalLabel}`}
+                                            >
+                                                {Array.from({ length: visibleStacks }).map((_, stackIdx) => (
+                                                    <span key={stackIdx} className="bg-brand block h-1 w-full rounded-full" aria-hidden="true" />
+                                                ))}
+                                            </div>
+                                            <span className="text-ink mt-2 text-xs leading-none font-black tabular-nums">{box}</span>
+                                            <span className="text-muted mt-1 text-[10px] leading-none font-bold">{intervalLabel}</span>
                                         </div>
-                                        <span className="text-ink mt-2 text-xs leading-none font-black tabular-nums">{box}</span>
-                                        <span className="text-muted mt-1 text-[10px] leading-none font-bold uppercase">{intervalLabel}</span>
-                                    </div>
-                                );
-                            })}
+                                    );
+                                })}
 
-                            <div className="flex min-w-0 flex-col items-center text-center">
-                                <span className="text-ink mb-2 text-sm leading-none font-black tabular-nums">{boxSummary.mastered}</span>
-                                <div
-                                    className={cn(
-                                        'flex h-14 w-full flex-col justify-end gap-1 rounded-[14px] p-1.5',
-                                        boxSummary.mastered > 0
-                                            ? 'border-[1.5px] border-[#D9A400] bg-[#FFF8DC]'
-                                            : 'border-line-strong border-[1.5px] border-dashed bg-white',
-                                    )}
-                                    aria-label={`Kuasai, ${boxSummary.mastered} istilah`}
-                                >
-                                    {Array.from({ length: Math.min(boxSummary.mastered, 4) }).map((_, stackIdx) => (
-                                        <span key={stackIdx} className="block h-1 w-full rounded-full bg-[#E5A000]" aria-hidden="true" />
-                                    ))}
+                                <div className="flex min-w-0 flex-col items-center text-center">
+                                    <span className="text-ink mb-2 text-sm leading-none font-black tabular-nums">{boxSummary.mastered}</span>
+                                    <div
+                                        className={cn(
+                                            'flex h-14 w-full flex-col justify-end gap-1 rounded-xl p-1.5',
+                                            boxSummary.mastered > 0
+                                                ? 'border-sun bg-sun-soft border-[1.5px]'
+                                                : 'border-line-strong border-[1.5px] border-dashed bg-white',
+                                        )}
+                                        aria-label={`Kuasai, ${boxSummary.mastered} istilah`}
+                                    >
+                                        {Array.from({ length: Math.min(boxSummary.mastered, 4) }).map((_, stackIdx) => (
+                                            <span key={stackIdx} className="bg-sun block h-1 w-full rounded-full" aria-hidden="true" />
+                                        ))}
+                                    </div>
+                                    <Crown className="fill-sun text-sun mt-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                                    <span className="text-muted mt-0.5 text-[10px] leading-none font-bold">Kuasai</span>
                                 </div>
-                                <Crown className="mt-1.5 h-3.5 w-3.5 fill-[#E5A000] text-[#E5A000]" aria-hidden="true" />
-                                <span className="text-muted mt-0.5 text-[10px] leading-none font-bold uppercase">Kuasai</span>
                             </div>
-                        </div>
+                        </ChillCard>
                     </section>
                 </div>
             )}
@@ -402,20 +402,20 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                             type="button"
                             onClick={() => setExitOpen(true)}
                             aria-label="Keluar dari sesi review"
-                            className="text-muted hover:bg-brand-soft hover:text-brand focus-visible:outline-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2"
+                            className="text-muted hover:bg-brand-soft hover:text-brand-ink focus-visible:outline-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors focus-visible:outline-2"
                         >
-                            <X className="h-5 w-5 stroke-[2.2]" aria-hidden="true" />
+                            <X className="h-5 w-5 stroke-[2.3]" aria-hidden="true" />
                         </button>
                         <div className="min-w-0 flex-1 space-y-1.5">
                             <div className="flex items-center justify-between text-xs font-extrabold tabular-nums">
                                 <span className="text-ink">
                                     Kartu {index + 1} dari {cards.length}
                                 </span>
-                                <span className="bg-brand-soft text-brand rounded-md px-2 py-0.5 text-[11px] font-black">
+                                <span className="bg-brand-soft text-brand-ink rounded-lg px-2 py-0.5 text-[11px] font-black">
                                     Kotak {currentCard.box}
                                 </span>
                             </div>
-                            <ProgressBar value={index + 1} max={cards.length} className="h-2.5 bg-[#E8EDF5]" />
+                            <ProgressBar value={index + 1} max={cards.length} shimmer className="h-2.5" />
                         </div>
                     </div>
 
@@ -425,12 +425,10 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                         </p>
                     )}
 
-                    <ChillCard className="flex min-h-[280px] flex-col justify-between rounded-[24px] border-[1.5px] p-5 shadow-[0_4px_0_#ECEBF5]">
+                    <ChillCard key={`${currentCard.user_term_id}-${index}`} className="cc-fade-up flex min-h-[280px] flex-col justify-between rounded-[24px] p-5">
                         <div>
-                            <p className="text-muted text-xs font-bold">{revealed ? 'Jawaban & penjelasan' : 'Istilah bahasa Inggris'}</p>
-                            <h2 className="text-ink mt-2 font-mono text-2xl leading-tight font-bold break-words">
-                                {currentCard.term}
-                            </h2>
+                            <p className="text-muted text-xs font-bold">{revealed ? 'Jawaban dan penjelasan' : 'Istilah bahasa Inggris'}</p>
+                            <h2 className="text-ink mt-2 font-mono text-2xl leading-tight font-bold break-words">{currentCard.term}</h2>
                         </div>
 
                         {!revealed ? (
@@ -438,21 +436,16 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                                 <p className="text-muted text-sm font-medium">
                                     Coba ingat artinya terlebih dahulu sebelum membuka jawaban.
                                 </p>
-                                <ChillButton
-                                    type="button"
-                                    variant="secondary"
-                                    className="w-full rounded-[18px]"
-                                    onClick={() => setRevealed(true)}
-                                >
+                                <ChillButton type="button" variant="secondary" size="lg" className="w-full" onClick={() => setRevealed(true)}>
                                     <Eye className="h-4 w-4 stroke-[2.2]" aria-hidden="true" />
                                     <span>Lihat jawaban</span>
                                 </ChillButton>
                             </div>
                         ) : (
-                            <div className="border-line mt-5 space-y-3 border-t pt-4">
+                            <div className="cc-fade-up border-line mt-5 space-y-3 border-t pt-4">
                                 <div>
                                     <p className="text-muted text-xs font-bold">Arti bahasa Indonesia</p>
-                                    <p className="text-brand mt-0.5 text-xl leading-snug font-black">{currentCard.meaning}</p>
+                                    <p className="text-brand-ink mt-0.5 text-xl leading-snug font-black">{currentCard.meaning}</p>
                                 </div>
 
                                 <div>
@@ -461,12 +454,14 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                                 </div>
 
                                 {currentCard.example && (
-                                    <div>
+                                    <div className="space-y-1.5">
                                         <p className="text-muted text-xs font-bold">Contoh</p>
                                         {containsCode(currentCard.example) ? (
-                                            <CodeBlock className="mt-1.5">{currentCard.example}</CodeBlock>
+                                            <CodeBlock compact>{currentCard.example}</CodeBlock>
                                         ) : (
-                                            <p className="text-body mt-0.5 text-sm leading-relaxed font-medium">{currentCard.example}</p>
+                                            <p className="bg-snow text-body rounded-xl px-3 py-2 text-sm leading-relaxed font-medium">
+                                                {currentCard.example}
+                                            </p>
                                         )}
                                     </div>
                                 )}
@@ -475,11 +470,12 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                     </ChillCard>
 
                     {revealed && feedback === null && (
-                        <div className="grid grid-cols-2 gap-3" role="group" aria-label="Evaluasi ingatan">
+                        <div className="cc-fade-up grid grid-cols-2 gap-3" role="group" aria-label="Evaluasi ingatan">
                             <ChillButton
                                 type="button"
                                 variant="danger"
-                                className="w-full rounded-[18px]"
+                                size="lg"
+                                className="w-full"
                                 disabled={submitting}
                                 onClick={() => void submitAnswer(false)}
                             >
@@ -489,7 +485,8 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                             <ChillButton
                                 type="button"
                                 variant="success"
-                                className="w-full rounded-[18px]"
+                                size="lg"
+                                className="w-full"
                                 disabled={submitting}
                                 onClick={() => void submitAnswer(true)}
                             >
@@ -502,29 +499,33 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                     {feedback && (
                         <div
                             className={cn(
-                                'space-y-3 rounded-2xl border p-4',
+                                'cc-drawer-up space-y-3 rounded-2xl border-2 p-4',
                                 feedback.remembered ? 'border-forest/30 bg-forest-soft' : 'border-cherry/30 bg-cherry-soft',
                             )}
                             aria-live="polite"
                         >
-                            <div>
-                                <p className={cn('text-sm font-black', feedback.remembered ? 'text-forest' : 'text-cherry')}>
-                                    {feedback.mastered
-                                        ? 'Istilah dikuasai'
-                                        : feedback.remembered
-                                          ? `Naik ke Kotak ${feedback.box}`
-                                          : 'Kembali ke Kotak 1'}
-                                </p>
-                                <p className="text-body mt-0.5 text-xs font-semibold">
-                                    {feedback.mastered
-                                        ? 'Kamu sudah menguasai istilah ini dan tidak perlu diulang rutin lagi.'
-                                        : `Jadwal review berikutnya: ${formatDateId(feedback.next_review_at)}.`}
-                                </p>
+                            <div className="flex items-start gap-3">
+                                <Mascot expression={feedback.remembered ? 'cheer' : 'encourage'} size={44} alt="" className="shrink-0" />
+                                <div className="min-w-0 flex-1">
+                                    <p className={cn('text-sm font-black', feedback.remembered ? 'text-forest' : 'text-cherry')}>
+                                        {feedback.mastered
+                                            ? 'Istilah dikuasai'
+                                            : feedback.remembered
+                                              ? `Naik ke Kotak ${feedback.box}`
+                                              : 'Kembali ke Kotak 1'}
+                                    </p>
+                                    <p className="text-body mt-0.5 text-xs font-semibold">
+                                        {feedback.mastered
+                                            ? 'Kamu sudah menguasai istilah ini dan tidak perlu diulang rutin lagi.'
+                                            : `Jadwal review berikutnya: ${formatDateId(feedback.next_review_at)}.`}
+                                    </p>
+                                </div>
                             </div>
                             <ChillButton
                                 type="button"
+                                size="lg"
                                 variant={feedback.remembered ? 'success' : 'danger'}
-                                className="w-full rounded-[18px]"
+                                className="w-full"
                                 loading={finishing}
                                 onClick={() => void goNext()}
                             >
@@ -537,9 +538,11 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
             )}
 
             {step === 'summary' && sessionSummary && (
-                <div className="space-y-5 text-center">
-                    <div className="space-y-3 pt-2">
-                        <Mascot expression="happy" size={92} className="mx-auto" />
+                <div className="space-y-6 text-center">
+                    <ConfettiBurst active />
+
+                    <div className="cc-fade-up space-y-3 pt-2">
+                        <Mascot expression="celebrate" size={102} interactive showBubble className="mx-auto" />
                         <div className="space-y-1">
                             <h1 className="text-brand text-2xl leading-tight font-black tracking-tight">Sesi review selesai</h1>
                             <p className="text-body mx-auto max-w-xs text-sm leading-relaxed font-medium tabular-nums">
@@ -548,35 +551,44 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2.5">
-                        <div className="overflow-hidden rounded-2xl border-2 border-[#FFC800] bg-white">
-                            <div className="bg-[#FFC800] px-2 py-1.5 text-xs font-extrabold text-[#5C3B00]">XP didapat</div>
-                            <div className="text-ink flex items-center justify-center gap-1 py-3.5 text-xl font-black tabular-nums">
-                                <Zap className="h-4 w-4 fill-[#FFC800] text-[#FFC800]" aria-hidden="true" />
-                                <span>+{sessionSummary.xp}</span>
+                    <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                        <div className="cc-pop-in rounded-[20px] bg-[#E2A926] p-1 shadow-[0_4px_0_#A1700A]" style={{ animationDelay: '80ms' }}>
+                            <div className="px-1.5 py-1.5 text-center text-[11px] font-black text-[#422802]">XP didapat</div>
+                            <div className="text-ink flex items-center justify-center gap-1 rounded-[15px] bg-white py-3.5 text-lg font-black tabular-nums sm:text-xl">
+                                <Zap className="fill-sun text-sun h-4 w-4 shrink-0" aria-hidden="true" />
+                                <CountUp to={sessionSummary.xp} delayMs={120} prefix="+" />
                             </div>
                         </div>
 
-                        <div className="border-forest overflow-hidden rounded-2xl border-2 bg-white">
-                            <div className="bg-forest px-2 py-1.5 text-xs font-extrabold text-white">Akurasi</div>
-                            <div className="text-ink py-3.5 text-xl font-black tabular-nums">
-                                {formatAccuracy(sessionSummary.accuracy)}%
+                        <div
+                            className="cc-pop-in rounded-[20px] bg-forest p-1 shadow-[0_4px_0_var(--color-forest-dark)]"
+                            style={{ animationDelay: '160ms' }}
+                        >
+                            <div className="px-1.5 py-1.5 text-center text-[11px] font-black text-white">Akurasi</div>
+                            <div className="text-ink rounded-[15px] bg-white py-3.5 text-lg font-black tabular-nums sm:text-xl">
+                                <CountUp
+                                    to={sessionSummary.accuracy}
+                                    decimals={Number.isInteger(sessionSummary.accuracy) ? 0 : 1}
+                                    delayMs={200}
+                                    suffix="%"
+                                />
                             </div>
                         </div>
 
-                        <div className="overflow-hidden rounded-2xl border-2 border-[#2B6FEA] bg-white">
-                            <div className="bg-[#2B6FEA] px-2 py-1.5 text-xs font-extrabold text-white">Ingat</div>
-                            <div className="text-ink py-3.5 text-xl font-black tabular-nums">
-                                {sessionSummary.correct_count}/{sessionSummary.total_terms}
+                        <div className="cc-pop-in rounded-[20px] bg-[#256D85] p-1 shadow-[0_4px_0_#134050]" style={{ animationDelay: '240ms' }}>
+                            <div className="px-1.5 py-1.5 text-center text-[11px] font-black text-white">Ingat</div>
+                            <div className="text-ink rounded-[15px] bg-white py-3.5 text-lg font-black tabular-nums sm:text-xl">
+                                <CountUp to={sessionSummary.correct_count} delayMs={280} />
+                                <span className="text-muted text-sm font-bold">/{sessionSummary.total_terms}</span>
                             </div>
                         </div>
                     </div>
 
                     <div className="space-y-3 text-left">
                         {sessionSummary.level_up !== null && (
-                            <div className="border-brand-light bg-brand-soft flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm">
-                                <TrendingUp className="text-brand h-5 w-5 shrink-0 stroke-[2.2]" aria-hidden="true" />
-                                <p className="text-brand font-extrabold tabular-nums">Naik ke Level {sessionSummary.level_up}</p>
+                            <div className="cc-pop-in border-brand-light bg-brand-soft flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm">
+                                <TrendingUp className="text-brand-ink h-5 w-5 shrink-0 stroke-[2.2]" aria-hidden="true" />
+                                <p className="text-brand-ink font-extrabold tabular-nums">Naik ke Level {sessionSummary.level_up}</p>
                             </div>
                         )}
 
@@ -589,16 +601,16 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
                                     return (
                                         <li
                                             key={badge.code}
-                                            className="flex items-center gap-3.5 rounded-2xl border-2 border-[#F5B800] bg-[#FFFBEB] px-4 py-3.5 shadow-[0_3px_0_#E0A800]"
+                                            className="cc-pop-in cc-metallic-shimmer flex items-center gap-3.5 rounded-2xl border-2 border-[#E2A926] bg-[#FEF9E7] px-4 py-3.5 shadow-[0_4px_0_#C89012]"
                                         >
                                             <span
-                                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFC800] text-[#5C3B00] ring-2 ring-white/70 ring-inset"
+                                                className="bg-sun flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-[0_3px_0_#926306]"
                                                 aria-hidden="true"
                                             >
                                                 <BadgeIcon className="h-5 w-5 stroke-[2.3]" />
                                             </span>
                                             <div className="min-w-0 flex-1">
-                                                <p className="text-xs font-extrabold text-[#7A5200]">Lencana baru</p>
+                                                <p className="text-sun-ink text-xs font-extrabold">Lencana baru terbuka</p>
                                                 <p className="text-ink mt-0.5 text-sm leading-snug font-black">
                                                     <span>{badge.name}</span>
                                                     {meta?.shortDescription && (
@@ -624,23 +636,18 @@ export default function Index({ due_count: initialDueCount, next_review: nextRev
 
                     <div className="flex flex-col gap-2.5 pt-1">
                         {sessionSummary.remaining_due > 0 ? (
-                            <ChillButton
-                                type="button"
-                                className="w-full rounded-[18px]"
-                                loading={starting}
-                                onClick={() => void startSession()}
-                            >
+                            <ChillButton type="button" size="lg" shimmer className="w-full" loading={starting} onClick={() => void startSession()}>
                                 <span>Lanjut review ({Math.min(sessionSummary.remaining_due, maxPerSession)} lagi)</span>
                             </ChillButton>
                         ) : (
                             <Link href={route('dashboard')} className="block">
-                                <ChillButton type="button" className="w-full rounded-[18px]">
+                                <ChillButton type="button" size="lg" shimmer className="w-full">
                                     Kembali ke dashboard
                                 </ChillButton>
                             </Link>
                         )}
                         <Link href={route('dictionary')} className="block">
-                            <ChillButton type="button" variant="secondary" className="w-full rounded-[18px]">
+                            <ChillButton type="button" variant="secondary" size="lg" className="w-full">
                                 Buka kamus istilah
                             </ChillButton>
                         </Link>

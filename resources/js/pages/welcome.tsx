@@ -1,64 +1,53 @@
+import { ChillLogo } from '@/components/ChillLogo';
+import { CodeBlock } from '@/components/CodeBlock';
 import { Mascot } from '@/components/Mascot';
 import { WelcomePractice } from '@/components/WelcomePractice';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { type ReactNode } from 'react';
+import { ArrowRight } from 'lucide-react';
 
 const buttonBase =
-    'inline-flex min-h-12 items-center justify-center rounded-2xl px-5 text-base leading-tight font-extrabold transition-[transform,background-color,box-shadow] duration-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:translate-y-1 active:shadow-none';
+    'inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 text-[15px] leading-tight font-extrabold transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:translate-y-[3px] motion-safe:active:scale-[0.985] active:shadow-none';
 
-const primaryButton = `${buttonBase} bg-brand text-white shadow-[0_4px_0_var(--color-brand-dark)] hover:bg-brand-hover`;
+const primaryButton = `${buttonBase} border border-brand-dark/20 bg-brand text-white shadow-[0_5px_0_var(--color-brand-dark),inset_0_2px_0_rgba(255,255,255,0.22)] hover:bg-brand-hover`;
 
 const textLink =
-    'inline-flex min-h-11 items-center rounded-sm font-extrabold text-brand underline decoration-brand-light decoration-2 underline-offset-4 hover:decoration-brand focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus';
+    'inline-flex min-h-11 items-center rounded-sm font-extrabold text-brand-ink underline decoration-brand-light decoration-2 underline-offset-4 hover:decoration-brand focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 const units = [
     {
         title: 'Pengenalan Python',
         topics: 'Program pertama, print, dan variabel.',
         help: 'Terjemahan penuh',
-        node: 'bg-brand shadow-[0_4px_0_#6A0FD0]',
+        node: 'bg-brand shadow-[0_4px_0_var(--color-brand-dark)]',
     },
     {
         title: 'Tipe Data dan Operator',
         topics: 'Angka, teks, dan operator dasar.',
         help: 'Terjemahan sebagian',
-        node: 'bg-[#2B6FEA] shadow-[0_4px_0_#1D4FB8]',
+        node: 'bg-[#256D85] shadow-[0_4px_0_#134050]',
     },
     {
         title: 'Percabangan dan Perulangan',
         topics: 'if, for, dan while.',
         help: 'Terjemahan sebagian',
-        node: 'bg-[#DB2777] shadow-[0_4px_0_#A8175A]',
+        node: 'bg-[#7E4479] shadow-[0_4px_0_#4D244A]',
     },
     {
         title: 'Fungsi dan List',
         topics: 'def, parameter, dan list.',
         help: 'Terjemahan minimal',
-        node: 'bg-[#C2410C] shadow-[0_4px_0_#9A330A]',
+        node: 'bg-[#AD5535] shadow-[0_4px_0_#74351E]',
     },
 ];
 
-const questionTypes = ['Pilih jawaban', 'Susun kode', 'Isi yang kosong', 'Cari bug'];
+const questionTypes = ['Pilih jawaban', 'Susun kode', 'Isi yang kosong', 'Temukan bug'];
 
-const syntaxBuiltin = 'text-[#7CC4FF]';
-const syntaxString = 'text-[#B8F27C]';
-const syntaxNumber = 'text-[#FFB27A]';
-
-const exampleCode: ReactNode[] = [
-    <>
-        <span className={syntaxBuiltin}>print</span>(<span className={syntaxString}>"Hello, ChillCode"</span>)
-    </>,
-    <>
-        <span className={syntaxBuiltin}>print</span>(<span className={syntaxString}>"Python is fun"</span>)
-    </>,
-    <>
-        <span className={syntaxBuiltin}>print</span>(<span className={syntaxNumber}>2026</span>)
-    </>,
-];
-
-const exampleOutput = ['Hello, ChillCode', 'Python is fun', '2026'];
+const sampleLessonCode = `# Menampilkan salam di Python
+print("Hello, ChillCode")
+print("Python is fun")
+print(2026)`;
 
 export default function Welcome() {
     const { auth } = usePage<SharedData>().props;
@@ -67,38 +56,39 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="Belajar Python santai">
+            <Head title="Belajar Python santai - ChillCode">
                 <meta
                     head-key="description"
                     name="description"
-                    content="Belajar Python dari nol dalam bahasa Indonesia, 5–10 menit sehari, sambil menguasai istilah teknis bahasa Inggris."
+                    content="Belajar Python dari nol dalam bahasa Indonesia, 5 sampai 10 menit sehari, sambil menguasai istilah teknis bahasa Inggris."
                 />
             </Head>
 
-            <div className="min-h-svh bg-white">
-                <header className="border-line sticky top-0 z-20 border-b-2 bg-white/95 backdrop-blur">
-                    <div className="mx-auto flex h-16 max-w-[640px] items-center justify-between gap-3 px-4">
+            <div className="bg-canvas min-h-svh">
+                <header className="border-line/80 sticky top-0 z-20 border-b bg-white/85 backdrop-blur-md">
+                    <div className="mx-auto flex h-16 max-w-[720px] items-center justify-between gap-3 px-4 sm:px-6">
                         <Link
                             href={route('home')}
-                            className="focus-visible:outline-focus flex min-h-11 items-center rounded-sm focus-visible:outline-3 focus-visible:outline-offset-2"
+                            className="focus-visible:outline-focus flex min-h-11 items-center rounded-xl py-1 focus-visible:outline-3 focus-visible:outline-offset-2"
+                            aria-label="ChillCode"
                         >
-                            <img src="/images/chillcode-logo.png" alt="ChillCode" width={817} height={205} className="h-8 w-auto" />
+                            <ChillLogo size="md" />
                         </Link>
 
-                        <nav aria-label="Akun" className="flex items-center gap-1">
+                        <nav aria-label="Akun" className="flex items-center gap-1.5">
                             {isSignedIn ? (
-                                <Link href={route('learn')} className={cn(primaryButton, 'min-h-11 px-4 text-sm')}>
+                                <Link href={route('learn')} className={cn(primaryButton, 'min-h-11 rounded-xl px-4 text-sm')}>
                                     Buka peta belajar
                                 </Link>
                             ) : (
                                 <>
                                     <Link
                                         href={route('login')}
-                                        className="text-ink hover:bg-snow focus-visible:outline-focus inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2"
+                                        className="text-ink hover:bg-snow focus-visible:outline-focus inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-extrabold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2"
                                     >
                                         Masuk
                                     </Link>
-                                    <Link href={route('register')} className={cn(primaryButton, 'min-h-11 px-4 text-sm')}>
+                                    <Link href={route('register')} className={cn(primaryButton, 'min-h-11 rounded-xl px-4 text-sm')}>
                                         Daftar
                                     </Link>
                                 </>
@@ -107,23 +97,26 @@ export default function Welcome() {
                     </div>
                 </header>
 
-                <main className="mx-auto max-w-[640px] px-4 pt-8 pb-12">
-                    <section aria-labelledby="hero-title">
-                        <div className="flex items-start gap-4">
-                            <h1 id="hero-title" className="text-ink flex-1 text-3xl leading-tight font-black text-balance sm:text-4xl">
-                                Belajar Python santai, <span className="text-brand whitespace-nowrap">5–10 menit</span> sehari.
-                            </h1>
-                            <Mascot width={154} height={162} size={80} alt="" />
+                <main className="mx-auto max-w-[720px] space-y-12 px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
+                    {/* Hero Section */}
+                    <section aria-labelledby="hero-title" className="cc-duo-card cc-fade-up rounded-[28px] p-6 sm:p-8">
+                        <div className="flex flex-col-reverse items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="min-w-0 flex-1">
+                                <h1 id="hero-title" className="text-ink text-3xl leading-[1.15] font-black tracking-tight text-balance sm:text-[38px]">
+                                    Belajar Python santai, <span className="text-brand whitespace-nowrap">5–10 menit</span> sehari
+                                </h1>
+                                <p className="text-body mt-4 max-w-[52ch] text-base leading-relaxed font-medium text-pretty sm:text-lg">
+                                    Kursus Python untuk pemula dalam bahasa Indonesia. Kamu juga terbiasa membaca istilah teknis bahasa Inggris yang
+                                    dipakai di dokumentasi nyata.
+                                </p>
+                            </div>
+                            <Mascot expression="cool" size={96} interactive showBubble className="shrink-0" />
                         </div>
 
-                        <p className="text-body mt-4 max-w-[52ch] text-lg leading-relaxed text-pretty">
-                            Kursus Python untuk pemula, berbahasa Indonesia. Kamu juga terbiasa membaca istilah teknis bahasa Inggris yang nanti kamu
-                            temui di dokumentasi.
-                        </p>
-
                         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                            <Link href={startHref} className={cn(primaryButton, 'w-full sm:w-auto')}>
-                                {isSignedIn ? 'Lanjut belajar' : 'Mulai pelajaran pertama'}
+                            <Link href={startHref} className={cn(primaryButton, 'cc-shimmer-track w-full sm:w-auto')}>
+                                <span>{isSignedIn ? 'Lanjut belajar' : 'Mulai pelajaran pertama'}</span>
+                                <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />
                             </Link>
                             {!isSignedIn && (
                                 <p className="text-body text-center text-sm font-semibold sm:text-left">
@@ -136,156 +129,149 @@ export default function Welcome() {
                         </div>
                     </section>
 
-                    <section aria-labelledby="example-title" className="mt-12">
-                        <h2 id="example-title" className="text-ink text-xl font-black">
-                            Begini isi pelajaran pertamamu
-                        </h2>
-                        <p className="text-body mt-1 text-base">
-                            Contoh kode dari <span lang="en">Printing a Message</span>, lengkap dengan output-nya.
-                        </p>
+                    {/* Real Lesson Code Preview */}
+                    <section aria-labelledby="example-title" className="cc-fade-up space-y-4" style={{ animationDelay: '70ms' }}>
+                        <div>
+                            <h2 id="example-title" className="text-ink text-xl font-black tracking-tight sm:text-2xl">
+                                Begini isi pelajaran pertamamu
+                            </h2>
+                            <p className="text-body mt-1 text-base font-medium">
+                                Contoh kode dari <span lang="en">Print, Output &amp; Basic Syntax</span>. Ketuk tombol{' '}
+                                <span className="text-ink font-extrabold">Lihat output</span> untuk menjalankan simulasinya.
+                            </p>
+                        </div>
 
-                        <figure className="mt-4">
-                            <div className="bg-editor overflow-hidden rounded-2xl shadow-[0_4px_0_#070C22]">
-                                <div className="border-editor-line flex h-10 items-center gap-3 border-b px-4">
-                                    <span className="flex gap-1.5" aria-hidden="true">
-                                        <span className="size-2.5 rounded-full bg-[#FF5F57]" />
-                                        <span className="size-2.5 rounded-full bg-[#FEBC2E]" />
-                                        <span className="size-2.5 rounded-full bg-[#28C840]" />
-                                    </span>
-                                    <span className="font-mono text-sm text-[#E6E9F5]">main.py</span>
-                                    <span className="ms-auto text-xs font-extrabold tracking-wider text-[#9AA3C7] uppercase">Python</span>
-                                </div>
+                        <figure className="space-y-4">
+                            <CodeBlock showOutput fileLabel="main.py">
+                                {sampleLessonCode}
+                            </CodeBlock>
 
-                                <pre className="overflow-x-auto p-4 font-mono text-[15px] leading-relaxed text-[#E6E9F5]">
-                                    <code>
-                                        {exampleCode.map((line, index) => (
-                                            <span key={index} className="flex gap-4">
-                                                <span aria-hidden="true" className="w-4 shrink-0 text-right text-[#9AA3C7] tabular-nums select-none">
-                                                    {index + 1}
-                                                </span>
-                                                <span>{line}</span>
-                                            </span>
-                                        ))}
-                                    </code>
-                                </pre>
-
-                                <div className="border-editor-line bg-editor-raised border-t px-4 py-3">
-                                    <p className="text-xs font-extrabold text-[#9AA3C7]">Output</p>
-                                    <pre className="mt-1 font-mono text-[15px] leading-relaxed text-[#E6E9F5]">{exampleOutput.join('\n')}</pre>
-                                </div>
-                            </div>
-
-                            <figcaption className="border-line bg-snow mt-4 rounded-2xl border-2 p-4">
-                                <p className="text-muted text-sm font-extrabold">Istilah kunci</p>
+                            <figcaption className="cc-duo-card rounded-[22px] p-4 sm:p-5">
+                                <p className="text-muted text-xs font-extrabold">Istilah kunci</p>
                                 <p className="text-ink mt-1">
-                                    <span lang="en" className="font-mono text-lg font-bold">
+                                    <span lang="en" className="text-brand-ink font-mono text-lg font-bold">
                                         print
                                     </span>
-                                    <span className="text-lg font-bold"> · cetak</span>
+                                    <span className="text-lg font-bold"> · mencetak ke layar</span>
                                 </p>
-                                <p lang="en" className="text-body mt-1 text-base">
-                                    A function that shows output on the screen.
+                                <p lang="en" className="text-body mt-1 text-sm font-medium">
+                                    A built-in function that displays text or values as output on the screen.
                                 </p>
                             </figcaption>
                         </figure>
                     </section>
 
-                    <section aria-labelledby="path-title" className="mt-12">
-                        <h2 id="path-title" className="text-ink text-xl font-black">
-                            Bantuan terjemahan makin tipis tiap unit
-                        </h2>
-                        <p className="text-body mt-1 max-w-[52ch] text-base leading-relaxed">
-                            Di unit pertama, teks Inggris dan terjemahannya tampil berdampingan. Di unit terakhir kamu sudah membaca bahasa Inggris
-                            sendiri, dibantu kamus istilah.
-                        </p>
+                    {/* Progressive Translation Ladder */}
+                    <section aria-labelledby="path-title" className="cc-fade-up space-y-5" style={{ animationDelay: '120ms' }}>
+                        <div>
+                            <h2 id="path-title" className="text-ink text-xl font-black tracking-tight sm:text-2xl">
+                                Bantuan terjemahan makin tipis tiap unit
+                            </h2>
+                            <p className="text-body mt-1 max-w-[56ch] text-base leading-relaxed font-medium">
+                                Di unit pertama, teks Inggris dan terjemahannya tampil berdampingan. Di unit terakhir kamu membaca bahasa Inggris
+                                sendiri dengan bantuan kamus istilah.
+                            </p>
+                        </div>
 
-                        <ol className="mt-6">
-                            {units.map((unit, index) => (
-                                <li key={unit.title} className="flex gap-4">
-                                    <div className="flex flex-col items-center">
-                                        <span
-                                            aria-hidden="true"
-                                            className={`flex size-11 shrink-0 items-center justify-center rounded-xl text-lg font-black text-white tabular-nums ${unit.node}`}
-                                        >
-                                            {index + 1}
-                                        </span>
-                                        {index < units.length - 1 && <span aria-hidden="true" className="bg-line my-2 w-0.5 flex-1 rounded-full" />}
-                                    </div>
-                                    <div className={index < units.length - 1 ? 'pb-6' : ''}>
-                                        <h3 className="text-ink text-base font-black">
-                                            <span className="sr-only">Unit {index + 1}: </span>
-                                            {unit.title}
-                                        </h3>
-                                        <p className="text-body text-base">{unit.topics}</p>
-                                        <p className="bg-snow text-muted mt-1.5 inline-flex rounded-lg px-2 py-1 text-xs font-extrabold">
-                                            {unit.help}
-                                        </p>
-                                    </div>
-                                </li>
-                            ))}
-                        </ol>
+                        <div className="cc-duo-card rounded-[26px] p-5 sm:p-6">
+                            <ol>
+                                {units.map((unit, index) => (
+                                    <li key={unit.title} className="flex gap-4">
+                                        <div className="flex flex-col items-center">
+                                            <span
+                                                aria-hidden="true"
+                                                className={`flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-black text-white tabular-nums ${unit.node}`}
+                                            >
+                                                {index + 1}
+                                            </span>
+                                            {index < units.length - 1 && <span aria-hidden="true" className="bg-line my-2 w-0.5 flex-1 rounded-full" />}
+                                        </div>
+                                        <div className={index < units.length - 1 ? 'pb-6' : ''}>
+                                            <h3 className="text-ink text-base font-black">
+                                                <span className="sr-only">Unit {index + 1}: </span>
+                                                {unit.title}
+                                            </h3>
+                                            <p className="text-body mt-0.5 text-sm font-medium">{unit.topics}</p>
+                                            <p className="bg-snow border-line text-muted mt-2 inline-flex rounded-lg border px-2.5 py-0.5 text-xs font-extrabold">
+                                                {unit.help}
+                                            </p>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
                     </section>
 
-                    <section aria-labelledby="practice-title" className="mt-12">
-                        <h2 id="practice-title" className="text-ink text-xl font-black">
-                            Baca sebentar, lalu langsung latihan
-                        </h2>
-                        <p className="text-body mt-1 max-w-[52ch] text-base leading-relaxed">
-                            Tiap pelajaran dibuka dengan materi singkat, lalu soal yang langsung diperiksa. Coba dua soal dari{' '}
-                            <span lang="en">Printing a Message</span>.
-                        </p>
-                        <WelcomePractice startHref={startHref} startLabel={isSignedIn ? 'Lanjut belajar' : 'Mulai pelajaran pertama'} />
-                        <p className="text-body mt-6 text-base">Di pelajaran lengkap ada empat bentuk soal:</p>
-                        <ul className="mt-3 flex flex-wrap gap-2">
-                            {questionTypes.map((type) => (
-                                <li
-                                    key={type}
-                                    className="border-brand-light bg-brand-soft text-brand rounded-xl border-2 px-3 py-2 text-sm font-extrabold"
-                                >
-                                    {type}
-                                </li>
-                            ))}
-                        </ul>
+                    {/* Interactive Practice Sample */}
+                    <section aria-labelledby="practice-title" className="cc-fade-up space-y-5" style={{ animationDelay: '160ms' }}>
+                        <div>
+                            <h2 id="practice-title" className="text-ink text-xl font-black tracking-tight sm:text-2xl">
+                                Baca sebentar, lalu langsung latihan
+                            </h2>
+                            <p className="text-body mt-1 max-w-[56ch] text-base leading-relaxed font-medium">
+                                Tiap pelajaran dibuka dengan materi singkat, lalu soal yang langsung diperiksa. Coba dua soal dari pelajaran pertama.
+                            </p>
+                        </div>
 
-                        <dl className="mt-6 grid gap-5 sm:grid-cols-2">
-                            <div>
-                                <dt className="text-ink font-black">Salah itu wajar</dt>
-                                <dd className="text-body mt-1 text-base leading-relaxed">
+                        <WelcomePractice startHref={startHref} startLabel={isSignedIn ? 'Lanjut belajar' : 'Mulai pelajaran pertama'} />
+
+                        <div className="space-y-3 pt-1">
+                            <p className="text-body text-sm font-bold">Empat bentuk soal di setiap pelajaran:</p>
+                            <ul className="flex flex-wrap gap-2">
+                                {questionTypes.map((type) => (
+                                    <li
+                                        key={type}
+                                        className="border-brand-light/70 bg-brand-soft text-brand-ink rounded-xl border px-3 py-1.5 text-xs font-extrabold"
+                                    >
+                                        {type}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <dl className="grid gap-4 sm:grid-cols-2">
+                            <div className="cc-duo-card rounded-[22px] p-5">
+                                <dt className="text-ink text-base font-black">Salah itu wajar</dt>
+                                <dd className="text-body mt-1.5 text-sm leading-relaxed font-medium">
                                     Soal yang salah diulang sekali di akhir sesi. Kamu lulus kalau akurasi percobaan pertamamu minimal 70%.
                                 </dd>
                             </div>
-                            <div>
-                                <dt className="text-ink font-black">Istilah tidak menguap</dt>
-                                <dd className="text-body mt-1 text-base leading-relaxed">
+                            <div className="cc-duo-card rounded-[22px] p-5">
+                                <dt className="text-ink text-base font-black">Istilah tidak menguap</dt>
+                                <dd className="text-body mt-1.5 text-sm leading-relaxed font-medium">
                                     Istilah dari pelajaran yang lulus masuk kamus pribadimu, lalu muncul lagi di sesi Review sampai kamu hafal.
                                 </dd>
                             </div>
                         </dl>
                     </section>
 
+                    {/* Closing Action Band */}
                     <section
                         aria-labelledby="cta-title"
-                        className="bg-brand-soft mt-12 flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center"
+                        className="border-brand-light/70 bg-brand-soft flex flex-col items-start gap-4 rounded-[28px] border p-6 sm:flex-row sm:items-center"
                     >
-                        <Mascot width={154} height={162} size={64} alt="" />
-                        <div className="flex-1">
-                            <h2 id="cta-title" className="text-ink text-xl font-black">
+                        <Mascot expression="happy" size={72} alt="" className="shrink-0" />
+                        <div className="min-w-0 flex-1">
+                            <h2 id="cta-title" className="text-ink text-xl font-black tracking-tight">
                                 {isSignedIn ? 'Peta belajarmu sudah menunggu' : 'Pelajaran pertama butuh sekitar 5 menit'}
                             </h2>
-                            <p className="text-body mt-1 text-base">
+                            <p className="text-body mt-1 text-sm leading-relaxed font-medium">
                                 {isSignedIn
                                     ? 'Lanjutkan dari pelajaran terakhirmu.'
-                                    : 'Bikin akun supaya progres, streak, dan kamus istilahmu tersimpan.'}
+                                    : 'Buat akun supaya progres, streak, dan kamus istilahmu tersimpan rapi.'}
                             </p>
                         </div>
-                        <Link href={startHref} className={cn(primaryButton, 'w-full sm:w-auto')}>
-                            {isSignedIn ? 'Lanjut belajar' : 'Bikin akun'}
+                        <Link href={startHref} className={cn(primaryButton, 'cc-shimmer-track w-full shrink-0 sm:w-auto')}>
+                            {isSignedIn ? 'Lanjut belajar' : 'Buat akun'}
                         </Link>
                     </section>
                 </main>
 
-                <footer className="border-line border-t-2">
-                    <p className="text-muted mx-auto max-w-[640px] px-4 py-6 text-sm font-semibold">© {new Date().getFullYear()} ChillCode</p>
+                <footer className="border-line border-t bg-white">
+                    <div className="mx-auto flex max-w-[720px] items-center justify-between gap-3 px-4 py-6 sm:px-6">
+                        <ChillLogo size="sm" />
+                        <p className="text-muted text-xs font-bold">© {new Date().getFullYear()} ChillCode</p>
+                    </div>
                 </footer>
             </div>
         </>
