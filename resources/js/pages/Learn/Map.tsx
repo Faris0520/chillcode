@@ -1,6 +1,7 @@
 import { Mascot } from '@/components/Mascot';
 import { ProgressBar } from '@/components/ProgressBar';
 import AppLayout from '@/layouts/AppLayout';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { type LearnLesson, type LearnSummary, type LearnUnit, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -247,6 +248,7 @@ export default function Map({ units, summary }: LearnMapProps) {
                             {summary.active_lesson ? (
                                 <Link
                                     href={route('lessons.show', summary.active_lesson.id)}
+                                    data-sound="select"
                                     className="bg-brand hover:bg-brand-hover focus-visible:outline-focus cc-shimmer-track group flex min-h-[62px] w-full items-center justify-between gap-3 rounded-[18px] border border-brand-dark/20 px-4 py-3 text-left text-white shadow-[0_5px_0_var(--color-brand-dark),inset_0_2px_0_rgba(255,255,255,0.22)] transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-[4px] active:shadow-[0_1px_0_var(--color-brand-dark)]"
                                 >
                                     <span className="min-w-0 flex-1">
@@ -453,6 +455,7 @@ export default function Map({ units, summary }: LearnMapProps) {
                                                                 aria-expanded={lesson.status === 'locked' ? undefined : isSelected}
                                                                 aria-label={`${lesson.title}, ${statusLabels[lesson.status]}${accuracyText ? `, ${accuracyText}` : ''}`}
                                                                 onClick={() => {
+                                                                    soundManager.play('select');
                                                                     setSelectedId((current) => (current === lesson.id ? null : lesson.id));
                                                                 }}
                                                                 className={cn(
@@ -507,6 +510,7 @@ export default function Map({ units, summary }: LearnMapProps) {
                                                         )}
                                                         <Link
                                                             href={route('lessons.show', lesson.id)}
+                                                            data-sound="select"
                                                             className={cn(
                                                                 'focus-visible:outline-focus mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-black transition-[transform,background-color,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-[3px] active:shadow-none',
                                                                 theme.popoverCta,

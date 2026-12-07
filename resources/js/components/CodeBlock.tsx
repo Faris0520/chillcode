@@ -1,4 +1,5 @@
 import { simulatePythonOutput, tokenizePythonLine, type PythonTokenType } from '@/lib/python';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { Check, Copy, Play, Terminal } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -33,6 +34,7 @@ export function CodeBlock({ children, className, showOutput = false, compact = f
     async function handleCopy() {
         try {
             await navigator.clipboard.writeText(normalized);
+            soundManager.play('utility_pop');
             setCopied(true);
             window.setTimeout(() => setCopied(false), 1800);
         } catch {
@@ -113,7 +115,10 @@ export function CodeBlock({ children, className, showOutput = false, compact = f
                         <button
                             type="button"
                             aria-expanded={outputOpen}
-                            onClick={() => setOutputOpen((prev) => !prev)}
+                            onClick={() => {
+                                soundManager.play('utility_pop');
+                                setOutputOpen((prev) => !prev);
+                            }}
                             className="focus-visible:outline-focus bg-forest hover:bg-forest-hover inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-black text-white shadow-[0_3px_0_var(--color-forest-dark)] transition-[background-color,transform,box-shadow] duration-150 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
                             <Play className="h-3.5 w-3.5 fill-white text-white" aria-hidden="true" />

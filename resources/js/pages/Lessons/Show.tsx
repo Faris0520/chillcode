@@ -154,6 +154,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             return;
         }
 
+        soundManager.play('select');
         setStarting(true);
         setError(null);
         retriedQuestionIds.current = new Set();
@@ -238,6 +239,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
 
     async function goNext() {
         if (index + 1 < queue.length) {
+            soundManager.play('select');
             setIndex((current) => current + 1);
             setLastResult(null);
             setError(null);
@@ -412,7 +414,10 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                                     <button
                                                         type="button"
                                                         aria-expanded={active}
-                                                        onClick={() => setOpenTermId((current) => (current === term.id ? null : term.id))}
+                                                        onClick={() => {
+                                                            soundManager.play('utility_pop');
+                                                            setOpenTermId((current) => (current === term.id ? null : term.id));
+                                                        }}
                                                         className={`focus-visible:outline-focus inline-flex min-h-11 items-center gap-1.5 rounded-2xl border-2 px-3.5 py-2 text-sm font-black transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 ${
                                                             active
                                                                 ? 'border-brand bg-brand text-white shadow-[0_3px_0_var(--color-brand-dark)]'
@@ -763,9 +768,10 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                                         <button
                                                             type="button"
                                                             aria-pressed={active}
-                                                            onClick={() =>
-                                                                setSelectedSummaryTermId((cur) => (cur === term.id ? null : term.id))
-                                                            }
+                                                            onClick={() => {
+                                                                soundManager.play('utility_pop');
+                                                                setSelectedSummaryTermId((cur) => (cur === term.id ? null : term.id));
+                                                            }}
                                                             className={`focus-visible:outline-focus inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-[background-color,border-color,color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 ${
                                                                 active
                                                                     ? 'border-brand bg-brand text-white shadow-[0_2px_0_var(--color-brand-dark)]'

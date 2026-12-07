@@ -8,6 +8,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import InputError from '@/components/input-error';
 import { useSound } from '@/hooks/use-sound';
 import AppLayout from '@/layouts/AppLayout';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { type ProfileEditProps } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
@@ -93,6 +94,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
             return;
         }
 
+        soundManager.play('select');
         setSavingGoal(goal);
         profileForm.setData('daily_goal', goal);
         profileForm.transform(() => ({
@@ -512,7 +514,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                                 <span
                                     className={cn(
                                         'relative inline-flex h-7 w-12 items-center rounded-full border-2 transition-colors duration-200',
-                                        soundEnabled ? 'border-brand bg-brand' : 'border-[#94A3B8] bg-[#CBD5E1]',
+                                        soundEnabled ? 'border-brand bg-brand' : 'border-[#7C8599] bg-[#7C8599]',
                                     )}
                                 >
                                     <span
