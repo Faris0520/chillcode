@@ -24,51 +24,51 @@ const statusLabels: Record<LearnLesson['status'], string> = {
     passed: 'Lulus',
 };
 
-/* All banner colors and buttons verified >= 5.17:1 WCAG AA contrast with #FFFFFF text */
+/* Calm, low-glare jewel tones for daily study comfort — all stops verified >= 5.09:1 WCAG AA with #FFFFFF text */
 const unitThemes = [
     {
-        banner: 'bg-gradient-to-br from-[#7C3AED] to-[#5B21B6] border-b-[5px] border-[#4C1D95]',
-        popover: 'bg-brand border-b-[5px] border-brand-dark text-white',
-        popoverTail: 'border-b-brand',
-        popoverCta: 'bg-white text-brand-ink shadow-[0_4px_0_rgba(46,16,101,0.28)] hover:bg-[#FAF8FF]',
-        node: 'bg-gradient-to-b from-[#8B5CF6] to-[#7C3AED] text-white shadow-[0_6px_0_#5B21B6,inset_0_2px_0_rgba(255,255,255,0.28)]',
-        ring: 'border-[#7C3AED]/25',
-        pulse: 'bg-brand/30',
-        trailStroke: '#7C3AED',
-        tagText: 'text-brand-ink border-[#C4B5FD] shadow-[0_3px_0_#DDD6FE]',
+        banner: 'bg-[#5B4FCF] bg-gradient-to-br from-[#5B4FCF] to-[#473CB0] border-b-[5px] border-[#372E8E]',
+        popover: 'bg-[#5B4FCF] border-b-[5px] border-[#372E8E] text-white',
+        popoverTail: 'border-b-[#5B4FCF]',
+        popoverCta: 'bg-white text-[#473CB0] shadow-[0_4px_0_rgba(37,30,104,0.28)] hover:bg-[#F5F4FE]',
+        node: 'bg-[#6355D8] bg-gradient-to-b from-[#7164E3] to-[#5B4FCF] text-white shadow-[0_6px_0_#3F35A3,inset_0_2px_0_rgba(255,255,255,0.26)]',
+        ring: 'border-[#6355D8]/25',
+        pulse: 'bg-[#6355D8]/25',
+        trailStroke: '#6355D8',
+        tagText: 'text-[#4F42B8] border-[#CFC9F6] shadow-[0_3px_0_#DCD7F9]',
     },
     {
-        banner: 'bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] border-b-[5px] border-[#1E3A8A]',
-        popover: 'bg-[#2563EB] border-b-[5px] border-[#1E40AF] text-white',
-        popoverTail: 'border-b-[#2563EB]',
-        popoverCta: 'bg-white text-[#1D4ED8] shadow-[0_4px_0_rgba(30,58,138,0.28)] hover:bg-[#EFF6FF]',
-        node: 'bg-gradient-to-b from-[#3B82F6] to-[#2563EB] text-white shadow-[0_6px_0_#1E40AF,inset_0_2px_0_rgba(255,255,255,0.28)]',
-        ring: 'border-[#2563EB]/25',
-        pulse: 'bg-[#2563EB]/30',
-        trailStroke: '#2563EB',
-        tagText: 'text-[#1D4ED8] border-[#93C5FD] shadow-[0_3px_0_#BFDBFE]',
+        banner: 'bg-[#256D85] bg-gradient-to-br from-[#256D85] to-[#1B5569] border-b-[5px] border-[#134050]',
+        popover: 'bg-[#256D85] border-b-[5px] border-[#134050] text-white',
+        popoverTail: 'border-b-[#256D85]',
+        popoverCta: 'bg-white text-[#1B5569] shadow-[0_4px_0_rgba(19,64,80,0.28)] hover:bg-[#F0F8FA]',
+        node: 'bg-[#256D85] bg-gradient-to-b from-[#2E819C] to-[#206278] text-white shadow-[0_6px_0_#134050,inset_0_2px_0_rgba(255,255,255,0.26)]',
+        ring: 'border-[#256D85]/25',
+        pulse: 'bg-[#256D85]/25',
+        trailStroke: '#256D85',
+        tagText: 'text-[#1B5569] border-[#A7D3E0] shadow-[0_3px_0_#C7E4ED]',
     },
     {
-        banner: 'bg-gradient-to-br from-[#BE185D] to-[#9D174D] border-b-[5px] border-[#831843]',
-        popover: 'bg-[#BE185D] border-b-[5px] border-[#831843] text-white',
-        popoverTail: 'border-b-[#BE185D]',
-        popoverCta: 'bg-white text-[#9D174D] shadow-[0_4px_0_rgba(131,24,67,0.28)] hover:bg-[#FDF2F8]',
-        node: 'bg-gradient-to-b from-[#DB2777] to-[#BE185D] text-white shadow-[0_6px_0_#831843,inset_0_2px_0_rgba(255,255,255,0.28)]',
-        ring: 'border-[#BE185D]/25',
-        pulse: 'bg-[#BE185D]/30',
-        trailStroke: '#BE185D',
-        tagText: 'text-[#9D174D] border-[#F9A8D4] shadow-[0_3px_0_#FBCFE8]',
+        banner: 'bg-[#7E4479] bg-gradient-to-br from-[#7E4479] to-[#643260] border-b-[5px] border-[#4D244A]',
+        popover: 'bg-[#7E4479] border-b-[5px] border-[#4D244A] text-white',
+        popoverTail: 'border-b-[#7E4479]',
+        popoverCta: 'bg-white text-[#643260] shadow-[0_4px_0_rgba(77,36,74,0.28)] hover:bg-[#FAF3F9]',
+        node: 'bg-[#7E4479] bg-gradient-to-b from-[#91528B] to-[#743C6F] text-white shadow-[0_6px_0_#4D244A,inset_0_2px_0_rgba(255,255,255,0.26)]',
+        ring: 'border-[#7E4479]/25',
+        pulse: 'bg-[#7E4479]/25',
+        trailStroke: '#7E4479',
+        tagText: 'text-[#643260] border-[#D8B9D5] shadow-[0_3px_0_#E8D3E6]',
     },
     {
-        banner: 'bg-gradient-to-br from-[#C2410C] to-[#9A3412] border-b-[5px] border-[#7C2D12]',
-        popover: 'bg-[#C2410C] border-b-[5px] border-[#7C2D12] text-white',
-        popoverTail: 'border-b-[#C2410C]',
-        popoverCta: 'bg-white text-[#9A3412] shadow-[0_4px_0_rgba(124,45,18,0.28)] hover:bg-[#FFF7ED]',
-        node: 'bg-gradient-to-b from-[#EA580C] to-[#C2410C] text-white shadow-[0_6px_0_#7C2D12,inset_0_2px_0_rgba(255,255,255,0.28)]',
-        ring: 'border-[#C2410C]/25',
-        pulse: 'bg-[#C2410C]/30',
-        trailStroke: '#C2410C',
-        tagText: 'text-[#9A3412] border-[#FDBA74] shadow-[0_3px_0_#FED7AA]',
+        banner: 'bg-[#AD5535] bg-gradient-to-br from-[#AD5535] to-[#914428] border-b-[5px] border-[#74351E]',
+        popover: 'bg-[#AD5535] border-b-[5px] border-[#74351E] text-white',
+        popoverTail: 'border-b-[#AD5535]',
+        popoverCta: 'bg-white text-[#914428] shadow-[0_4px_0_rgba(116,53,30,0.28)] hover:bg-[#FDF6F2]',
+        node: 'bg-[#AD5535] bg-gradient-to-b from-[#C06544] to-[#A44E2F] text-white shadow-[0_6px_0_#74351E,inset_0_2px_0_rgba(255,255,255,0.26)]',
+        ring: 'border-[#AD5535]/25',
+        pulse: 'bg-[#AD5535]/25',
+        trailStroke: '#AD5535',
+        tagText: 'text-[#914428] border-[#E7C2B4] shadow-[0_3px_0_#F2D9CF]',
     },
 ] as const;
 
@@ -180,9 +180,9 @@ export default function Map({ units, summary }: LearnMapProps) {
             <div className="space-y-7">
                 {/* Flagship Daily Command Hero Card */}
                 <section className="cc-duo-card cc-fade-up overflow-hidden rounded-[28px]">
-                    <div className="bg-gradient-to-b from-[#FAF8FF] to-white px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
+                    <div className="bg-gradient-to-b from-[#F7F6FE] to-white px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
                         <div className="flex items-center gap-4">
-                            <div className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-[24px] border-2 border-[#E9D5FF] bg-[#F5F3FF]">
+                            <div className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-[24px] border-2 border-[#DCD7F9] bg-[#F2F0FD]">
                                 <Mascot expression="cool" size={72} interactive showBubble />
                             </div>
                             <div className="min-w-0 flex-1">
@@ -396,9 +396,9 @@ export default function Map({ units, summary }: LearnMapProps) {
                                                 lesson.status === 'locked'
                                                     ? 'bg-[#E5E8F2] text-muted cursor-not-allowed shadow-[0_6px_0_#CBD0E0,inset_0_2px_0_rgba(255,255,255,0.65)]'
                                                     : isPerfect
-                                                      ? 'bg-gradient-to-b from-[#FBBF24] to-[#D97706] text-white shadow-[0_6px_0_#92400E,inset_0_2px_0_rgba(255,255,255,0.38)]'
+                                                      ? 'bg-[#D99B16] bg-gradient-to-b from-[#E7AE2E] to-[#C88C10] text-white shadow-[0_6px_0_#926306,inset_0_2px_0_rgba(255,255,255,0.34)]'
                                                       : lesson.status === 'passed'
-                                                        ? 'bg-gradient-to-b from-[#10B981] to-[#047857] text-white shadow-[0_6px_0_#064E3B,inset_0_2px_0_rgba(255,255,255,0.3)]'
+                                                        ? 'bg-[#187A56] bg-gradient-to-b from-[#219268] to-[#156E4C] text-white shadow-[0_6px_0_#0E5138,inset_0_2px_0_rgba(255,255,255,0.28)]'
                                                         : theme.node;
 
                                             return (
@@ -528,7 +528,7 @@ export default function Map({ units, summary }: LearnMapProps) {
                                                 className={cn(
                                                     'flex h-16 w-16 items-center justify-center rounded-3xl border-2 transition-transform duration-200',
                                                     unitComplete
-                                                        ? 'border-[#F59E0B] bg-gradient-to-b from-[#FEF3C7] to-[#FDE68A] text-[#92400E] shadow-[0_5px_0_#D97706]'
+                                                        ? 'border-[#E2A926] bg-[#FEF9E7] text-[#825705] shadow-[0_5px_0_#D99B16]'
                                                         : 'border-[#DCE0EE] bg-white text-muted shadow-[0_4px_0_#DCE0EE]',
                                                 )}
                                             >

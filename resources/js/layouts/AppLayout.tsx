@@ -63,7 +63,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                             title={`Streak ${streak} hari`}
                             aria-label={`Streak ${streak} hari, lihat detail di Dashboard`}
                             className={cn(
-                                'bg-flame-soft text-flame-ink focus-visible:outline-focus inline-flex min-h-9 items-center gap-1 rounded-xl border-2 border-[#FED7AA] px-2.5 py-1 text-sm font-black tabular-nums shadow-[0_2px_0_#FED7AA] transition-[transform,border-color,box-shadow] duration-150 hover:border-[#FDBA74] active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2',
+                                'bg-flame-soft text-flame-ink focus-visible:outline-focus inline-flex min-h-9 items-center gap-1 rounded-xl border-2 border-[#F5D6BA] px-2.5 py-1 text-sm font-black tabular-nums shadow-[0_2px_0_#F5D6BA] transition-[transform,border-color,box-shadow] duration-150 hover:border-[#EAB991] active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2',
                                 streakBump && 'cc-pill-bump',
                             )}
                         >
@@ -80,7 +80,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                             title={`${xp} XP`}
                             aria-label={`${xp} XP, lihat detail di Dashboard`}
                             className={cn(
-                                'bg-brand-soft text-brand-ink focus-visible:outline-focus inline-flex min-h-9 items-center gap-1 rounded-xl border-2 border-[#DDD6FE] px-2.5 py-1 text-sm font-black tabular-nums shadow-[0_2px_0_#DDD6FE] transition-[transform,border-color,box-shadow] duration-150 hover:border-brand-light active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2',
+                                'bg-brand-soft text-brand-ink focus-visible:outline-focus inline-flex min-h-9 items-center gap-1 rounded-xl border-2 border-[#DCD7F9] px-2.5 py-1 text-sm font-black tabular-nums shadow-[0_2px_0_#DCD7F9] transition-[transform,border-color,box-shadow] duration-150 hover:border-brand-light active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2',
                                 xpBump && 'cc-pill-bump',
                             )}
                         >

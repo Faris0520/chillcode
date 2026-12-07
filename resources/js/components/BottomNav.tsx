@@ -46,7 +46,7 @@ export default function BottomNav() {
                             className={cn(
                                 'focus-visible:outline-focus group relative flex min-h-[50px] flex-col items-center justify-center rounded-2xl px-1 py-1.5 transition-[color,background-color,border-color,transform,box-shadow] duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:active:scale-95',
                                 isActive
-                                    ? 'bg-brand-soft text-brand-ink border-2 border-[#C4B5FD] shadow-[0_2px_0_#DDD6FE]'
+                                    ? 'bg-brand-soft text-brand-ink border-2 border-[#CFC9F6] shadow-[0_2px_0_#DCD7F9]'
                                     : 'text-muted hover:bg-snow hover:text-ink border-2 border-transparent',
                             )}
                             aria-current={isActive ? 'page' : undefined}

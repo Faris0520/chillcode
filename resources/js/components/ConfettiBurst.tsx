@@ -18,7 +18,7 @@ interface Particle {
     opacity: number;
 }
 
-const COLORS = ['#7C3AED', '#F59E0B', '#10B981', '#2563EB', '#FB7185', '#A78BFA'];
+const COLORS = ['#6355D8', '#D99B16', '#187A56', '#256D85', '#D96B27', '#A59BF0'];
 
 export function ConfettiBurst({ active, durationMs = 2600 }: ConfettiBurstProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
