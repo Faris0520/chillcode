@@ -6,6 +6,7 @@ import { CountUp } from '@/components/CountUp';
 import { Mascot } from '@/components/Mascot';
 import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
+import { SoundToggle } from '@/components/SoundToggle';
 import { QuestionRenderer } from '@/components/Question/QuestionRenderer';
 import { type AnswerResult, type PlayerQuestion, type QuestionAnswer } from '@/components/Question/types';
 import { ToastContainer, fireToast } from '@/components/Toast';
@@ -292,9 +293,12 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                     {lesson.unit_position ? `Unit ${lesson.unit_position}` : 'Materi'}
                                     {lesson.position ? ` · Pelajaran ${lesson.position}` : ''}
                                 </span>
-                                <span className="bg-snow text-muted shrink-0 rounded-lg px-2.5 py-1 text-xs font-extrabold tabular-nums">
-                                    {questionCount} soal
-                                </span>
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                    <span className="bg-snow text-muted shrink-0 rounded-lg px-2.5 py-1 text-xs font-extrabold tabular-nums">
+                                        {questionCount} soal
+                                    </span>
+                                    <SoundToggle />
+                                </div>
                             </div>
                             {/* Smooth Reading Progress Indicator */}
                             <div className="bg-line/60 h-[3px] w-full overflow-hidden" aria-hidden="true">
@@ -474,6 +478,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                     label={`Soal ${index + 1} dari ${queue.length}`}
                                 />
                             </div>
+                            <SoundToggle />
                         </header>
 
                         {error && (

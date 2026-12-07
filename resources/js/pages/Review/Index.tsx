@@ -7,6 +7,7 @@ import { CountUp } from '@/components/CountUp';
 import { Mascot } from '@/components/Mascot';
 import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
+import { SoundToggle } from '@/components/SoundToggle';
 import { fireToast } from '@/components/Toast';
 import AppLayout from '@/layouts/AppLayout';
 import { errorMessage, http } from '@/lib/http';
@@ -417,6 +418,7 @@ export default function Index({
                             </div>
                             <ProgressBar value={index + 1} max={cards.length} shimmer className="h-2.5" />
                         </div>
+                        <SoundToggle />
                     </div>
 
                     {error && (
