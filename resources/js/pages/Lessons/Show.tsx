@@ -10,7 +10,7 @@ import { ToastContainer, fireToast } from '@/components/Toast';
 import { Translation } from '@/components/Translation';
 import { errorMessage, http } from '@/lib/http';
 import { Head, Link, router } from '@inertiajs/react';
-import { Award, BookmarkPlus, Flame, Info, Languages, TrendingUp, X, Zap } from 'lucide-react';
+import { Award, BookmarkPlus, CheckCircle2, Flame, Info, Languages, TrendingUp, X, XCircle, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 interface TermItem {
@@ -69,6 +69,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
     const [queue, setQueue] = useState<PlayerQuestion[]>([]);
     const [originalCount, setOriginalCount] = useState(0);
     const [firstPassCorrect, setFirstPassCorrect] = useState(0);
+    const [combo, setCombo] = useState(0);
     const [index, setIndex] = useState(0);
     const [lastResult, setLastResult] = useState<AnswerResult | null>(null);
     const [summary, setSummary] = useState<Summary | null>(null);
@@ -162,6 +163,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             setQueue(data.questions);
             setOriginalCount(data.questions.length);
             setFirstPassCorrect(0);
+            setCombo(0);
             setIndex(0);
             setLastResult(null);
             setSummary(null);
@@ -189,6 +191,12 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             });
 
             setLastResult(data);
+
+            if (data.is_correct) {
+                setCombo((prev) => prev + 1);
+            } else {
+                setCombo(0);
+            }
 
             if (data.is_correct && !isRetry) {
                 setFirstPassCorrect((count) => count + 1);
@@ -427,27 +435,52 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
 
                 {step === 'question' && currentQuestion && (
                     <div className="flex min-h-dvh flex-1 flex-col">
-                        <header className="border-line flex shrink-0 items-center gap-3 border-b px-4 py-3">
+                        <header className="border-line/80 sticky top-0 z-20 flex shrink-0 items-center gap-3 border-b bg-white/90 px-3 py-3 backdrop-blur-md sm:px-4">
                             <button
                                 type="button"
                                 onClick={() => setExitOpen(true)}
-                                className="text-muted hover:bg-brand-soft flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                                className="text-muted hover:bg-brand-soft hover:text-brand-ink focus-visible:outline-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
                                 aria-label="Keluar dari pelajaran"
                             >
-                                <X className="h-6 w-6" />
+                                <X className="h-5 w-5" strokeWidth={2.4} />
                             </button>
-                            <div className="min-w-0 flex-1 space-y-1">
-                                <div className="text-muted flex items-center justify-between gap-2 text-xs font-black">
-                                    <span>
+                            <div className="min-w-0 flex-1 space-y-1.5">
+                                <div className="flex items-center justify-between gap-2 text-xs font-extrabold tabular-nums">
+                                    <span className="text-ink">
                                         Soal {index + 1} dari {queue.length}
                                     </span>
-                                    {isRetry && <span className="text-cherry">Ulangan</span>}
+                                    <div className="flex items-center gap-1.5">
+                                        {combo >= 2 && (
+                                            <span
+                                                key={`combo-${combo}`}
+                                                className="cc-combo-pop bg-flame-soft text-flame-ink border-flame/25 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-black"
+                                            >
+                                                <Flame className="fill-flame text-flame h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                                <span>{combo}x Beruntun</span>
+                                            </span>
+                                        )}
+                                        {isRetry && (
+                                            <span className="bg-cherry-soft text-cherry rounded-lg px-2 py-0.5 text-[11px] font-extrabold">
+                                                Ulangan
+                                            </span>
+                                        )}
+                                    </div>
                                 </div>
-                                <ProgressBar value={index + 1} max={queue.length} />
+                                <ProgressBar
+                                    value={index + 1}
+                                    max={queue.length}
+                                    shimmer
+                                    className="h-3"
+                                    label={`Soal ${index + 1} dari ${queue.length}`}
+                                />
                             </div>
                         </header>
 
-                        {error && <p className="text-cherry px-4 pt-3 text-sm font-bold">{error}</p>}
+                        {error && (
+                            <p className="bg-cherry-soft text-cherry mx-4 mt-3 rounded-xl px-3.5 py-2.5 text-sm font-bold" role="alert">
+                                {error}
+                            </p>
+                        )}
 
                         <QuestionRenderer
                             key={`${currentQuestion.id}-${index}`}
@@ -462,31 +495,49 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
 
                         {lastResult && (
                             <footer
-                                className={`sticky bottom-0 space-y-3 border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${lastResult.is_correct ? 'border-forest/30 bg-forest-soft' : 'border-cherry/30 bg-cherry-soft'}`}
+                                className={`cc-drawer-up sticky bottom-0 z-20 space-y-3.5 border-t-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(17,26,58,0.08)] sm:px-5 ${
+                                    lastResult.is_correct ? 'border-forest/30 bg-forest-soft' : 'border-cherry/30 bg-cherry-soft'
+                                }`}
                                 aria-live="polite"
                             >
-                                <div>
-                                    <p className={`text-lg font-black ${lastResult.is_correct ? 'text-forest' : 'text-cherry'}`}>
-                                        {lastResult.is_correct ? 'Benar!' : 'Belum tepat'}
-                                    </p>
-                                    <div className="mt-1">
-                                        <Translation
-                                            text={lastResult.explanation}
-                                            translation={lastResult.explanation_translation}
-                                            level={lesson.translation_level}
-                                            context="explanation"
-                                            terms={terms}
-                                            onOpen={recordTranslationOpen}
-                                        />
+                                <div className="flex items-start gap-3">
+                                    <Mascot
+                                        expression={lastResult.is_correct ? 'cheer' : 'encourage'}
+                                        size={48}
+                                        alt=""
+                                        className="shrink-0"
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-1.5">
+                                            {lastResult.is_correct ? (
+                                                <CheckCircle2 className="text-forest h-5 w-5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+                                            ) : (
+                                                <XCircle className="text-cherry h-5 w-5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+                                            )}
+                                            <p className={`text-base font-black ${lastResult.is_correct ? 'text-forest' : 'text-cherry'}`}>
+                                                {lastResult.is_correct ? 'Jawaban benar' : 'Belum tepat'}
+                                            </p>
+                                        </div>
+                                        <div className="mt-1.5">
+                                            <Translation
+                                                text={lastResult.explanation}
+                                                translation={lastResult.explanation_translation}
+                                                level={lesson.translation_level}
+                                                context="explanation"
+                                                terms={terms}
+                                                onOpen={recordTranslationOpen}
+                                            />
+                                        </div>
+                                        {lastResult.retry && (
+                                            <p className="text-muted mt-2 text-xs font-bold">
+                                                Soal ini diulang sekali di akhir. Ulangan tidak mengubah akurasi putaran pertama.
+                                            </p>
+                                        )}
                                     </div>
-                                    {lastResult.retry && (
-                                        <p className="text-muted mt-1 text-xs font-bold">
-                                            Soal ini diulang sekali di akhir. Ulangan tidak mengubah akurasi putaran pertama.
-                                        </p>
-                                    )}
                                 </div>
                                 <ChillButton
                                     type="button"
+                                    size="lg"
                                     variant={lastResult.is_correct ? 'success' : 'danger'}
                                     className="w-full"
                                     loading={finishing}

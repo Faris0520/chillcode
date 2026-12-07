@@ -1,5 +1,6 @@
 import { CheckBar, QuestionFrame, QuestionPrompt } from '@/components/Question/QuestionFrame';
 import { type QuestionComponentProps } from '@/components/Question/types';
+import { tokenizePythonLine, type PythonTokenType } from '@/lib/python';
 import { cn } from '@/lib/utils';
 import {
     DndContext,
@@ -14,13 +15,23 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { X } from 'lucide-react';
+import { GripVertical, X } from 'lucide-react';
 import { useState, type PointerEvent as ReactPointerEvent } from 'react';
 
 interface CodeLine {
     id: string;
     text: string;
 }
+
+const tokenStyles: Record<PythonTokenType, string> = {
+    comment: 'text-[#94A3B8]',
+    string: 'text-[#86EFAC]',
+    keyword: 'text-[#C4B5FD] font-semibold',
+    builtin: 'text-[#7DD3FC]',
+    number: 'text-[#FDBA74]',
+    operator: 'text-[#CBD5E1]',
+    plain: 'text-[#E2E8F0]',
+};
 
 class MousePointerSensor extends PointerSensor {
     static activators = [
@@ -62,19 +73,11 @@ function shuffleLines(lines: string[]): CodeLine[] {
 }
 
 function renderSyntax(code: string) {
-    const tokens = code.split(/("[^"]*"|'[^']*')/g);
-
-    return tokens.map((token, idx) => {
-        if ((token.startsWith('"') && token.endsWith('"')) || (token.startsWith("'") && token.endsWith("'"))) {
-            return (
-                <span key={idx} className="text-[#86EFAC]">
-                    {token}
-                </span>
-            );
-        }
-
-        return <span key={idx}>{token}</span>;
-    });
+    return tokenizePythonLine(code).map((token, idx) => (
+        <span key={idx} className={tokenStyles[token.type]}>
+            {token.value}
+        </span>
+    ));
 }
 
 function PlacedSlot({
@@ -101,16 +104,17 @@ function PlacedSlot({
                 transition,
             }}
             className={cn(
-                'border-editor-line bg-editor-raised flex min-h-12 items-center gap-3 rounded-xl border px-3.5 py-2.5 shadow-xs',
-                isDragging && 'relative z-10 ring-2 ring-[#7CC4FF]',
+                'cc-pop-in border-editor-line bg-editor-raised flex min-h-12 items-center gap-2.5 rounded-xl border px-3 py-2.5 shadow-xs',
+                isDragging && 'relative z-10 ring-2 ring-[#7DD3FC]',
             )}
         >
-            <span className="w-4 shrink-0 font-mono text-xs text-[#64748B] select-none">{slotNumber}</span>
+            <span className="w-4 shrink-0 font-mono text-xs text-[#64748B] tabular-nums select-none">{slotNumber}</span>
+            {!locked && <GripVertical className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />}
             <button
                 type="button"
                 disabled={locked}
                 onClick={() => onRemove(line.id)}
-                className="min-w-0 flex-1 touch-none overflow-x-auto text-left font-mono text-sm whitespace-pre text-[#7CC4FF]"
+                className="min-w-0 flex-1 touch-none overflow-x-auto text-left font-mono text-sm whitespace-pre"
                 aria-label={`Keluarkan baris ${slotNumber}: ${line.text}`}
                 {...attributes}
                 {...listeners}
@@ -122,7 +126,7 @@ function PlacedSlot({
                     type="button"
                     onClick={() => onRemove(line.id)}
                     aria-label={`Hapus baris ${slotNumber}`}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#9AA3C7] hover:bg-white/10 hover:text-white"
+                    className="focus-visible:outline-focus flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#94A3B8] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2"
                 >
                     <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -198,15 +202,23 @@ export function ArrangeCode({ question, locked, result, onSubmit, level, terms, 
         >
             <QuestionPrompt question={question} level={level} terms={terms} onOpenTranslation={onOpenTranslation} />
 
-            <div className="border-editor-line bg-editor overflow-hidden rounded-2xl border shadow-sm">
-                <div className="border-editor-line flex items-center justify-between border-b px-4 py-2.5">
+            <div
+                className={cn(
+                    'border-editor-line bg-editor overflow-hidden rounded-2xl border shadow-[0_8px_24px_rgba(15,23,42,0.14)]',
+                    result && result.is_correct && 'cc-cheer ring-forest/60 ring-2',
+                    result && !result.is_correct && 'cc-shake ring-cherry/60 ring-2',
+                )}
+            >
+                <div className="border-editor-line flex items-center justify-between border-b bg-[#131D33] px-4 py-2.5">
                     <div className="flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" aria-hidden="true" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" aria-hidden="true" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" aria-hidden="true" />
-                        <span className="ml-2 font-mono text-xs font-semibold text-[#9AA3C7]">main.py</span>
+                        <span className="flex items-center gap-1.5" aria-hidden="true">
+                            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                        </span>
+                        <span className="ml-1 font-mono text-xs font-semibold text-[#CBD5E1]">main.py</span>
                     </div>
-                    <span className="font-mono text-[11px] font-bold tracking-wider text-[#9AA3C7] uppercase">PYTHON</span>
+                    <span className="font-mono text-xs font-semibold text-[#94A3B8]">Python 3</span>
                 </div>
 
                 <div className="space-y-2.5 p-3.5">
@@ -221,10 +233,12 @@ export function ArrangeCode({ question, locked, result, onSubmit, level, terms, 
                     {Array.from({ length: emptySlotCount }).map((_, idx) => (
                         <div
                             key={`empty-${idx}`}
-                            className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-dashed border-[#2A3555] px-3.5 py-2.5"
+                            className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-dashed border-[#2A3759] px-3.5 py-2.5"
                         >
-                            <span className="w-4 shrink-0 font-mono text-xs text-[#64748B] select-none">{placed.length + idx + 1}</span>
-                            <span className="text-xs text-[#475569]"></span>
+                            <span className="w-4 shrink-0 font-mono text-xs text-[#64748B] tabular-nums select-none">
+                                {placed.length + idx + 1}
+                            </span>
+                            <span className="font-mono text-xs text-[#64748B]">Slot baris {placed.length + idx + 1}</span>
                         </div>
                     ))}
                 </div>
@@ -232,7 +246,7 @@ export function ArrangeCode({ question, locked, result, onSubmit, level, terms, 
 
             {pool.length > 0 && (
                 <div className="space-y-2.5">
-                    <p className="text-muted text-xs font-black tracking-wider uppercase">Ketuk atau seret baris ke editor</p>
+                    <p className="text-muted text-xs font-extrabold">Ketuk baris untuk memindahkan ke editor</p>
                     <div className="space-y-2.5">
                         {pool.map((line) => (
                             <button
@@ -240,7 +254,7 @@ export function ArrangeCode({ question, locked, result, onSubmit, level, terms, 
                                 type="button"
                                 disabled={locked}
                                 onClick={() => addToEditor(line)}
-                                className="border-line text-ink focus-visible:outline-focus flex min-h-12 w-full items-center overflow-x-auto rounded-2xl border-2 bg-white px-4 py-3 text-left font-mono text-sm font-semibold whitespace-pre shadow-[0_3px_0_#E2E6F2] transition-all hover:bg-[#FAFBFD] active:translate-y-0.5 active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-50"
+                                className="cc-pop-in border-line hover:border-brand-light text-ink focus-visible:outline-focus flex min-h-12 w-full items-center overflow-x-auto rounded-2xl border-2 bg-white px-4 py-3 text-left font-mono text-sm font-semibold whitespace-pre shadow-[0_3px_0_var(--color-line)] transition-[transform,background-color,border-color,box-shadow] duration-150 hover:bg-snow motion-safe:active:translate-y-[2px] active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-50"
                             >
                                 {line.text}
                             </button>

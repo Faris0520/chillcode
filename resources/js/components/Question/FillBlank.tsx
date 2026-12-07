@@ -1,6 +1,18 @@
 import { CheckBar, QuestionFrame, QuestionPrompt } from '@/components/Question/QuestionFrame';
 import { type QuestionComponentProps } from '@/components/Question/types';
+import { tokenizePythonLine, type PythonTokenType } from '@/lib/python';
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
+
+const tokenStyles: Record<PythonTokenType, string> = {
+    comment: 'text-[#94A3B8]',
+    string: 'text-[#86EFAC]',
+    keyword: 'text-[#C4B5FD] font-semibold',
+    builtin: 'text-[#7DD3FC]',
+    number: 'text-[#FDBA74]',
+    operator: 'text-[#CBD5E1]',
+    plain: 'text-[#E2E8F0]',
+};
 
 function splitPromptAndCode(raw: string): { prompt: string | null; code: string } {
     const newlineIndex = raw.indexOf('\n');
@@ -20,19 +32,12 @@ function splitPromptAndCode(raw: string): { prompt: string | null; code: string 
 }
 
 function renderCodeSegment(text: string) {
-    const tokens = text.split(/("[^"]*"|'[^']*')/g);
-
-    return tokens.map((token, idx) => {
-        if ((token.startsWith('"') && token.endsWith('"')) || (token.startsWith("'") && token.endsWith("'"))) {
-            return (
-                <span key={idx} className="text-[#86EFAC]">
-                    {token}
-                </span>
-            );
-        }
-
-        return <span key={idx}>{token}</span>;
-    });
+    if (text === '') return null;
+    return tokenizePythonLine(text).map((token, idx) => (
+        <span key={idx} className={tokenStyles[token.type]}>
+            {token.value}
+        </span>
+    ));
 }
 
 export function FillBlank({ question, locked, result, onSubmit, level, terms, onOpenTranslation }: QuestionComponentProps) {
@@ -41,6 +46,7 @@ export function FillBlank({ question, locked, result, onSubmit, level, terms, on
     const blankCount = Math.max(code.split('___').length - 1, 0);
     const [values, setValues] = useState<string[]>(() => Array.from({ length: blankCount }, () => ''));
     const ready = blankCount > 0 && values.every((value) => value.trim() !== '');
+    const expectedAnswers = result?.correct_answer.answer ?? [];
 
     let runningBlankIndex = 0;
 
@@ -55,26 +61,36 @@ export function FillBlank({ question, locked, result, onSubmit, level, terms, on
                 onOpenTranslation={onOpenTranslation}
             />
 
-            <div className="space-y-2.5">
-                <div className="border-editor-line bg-editor overflow-hidden rounded-2xl border shadow-sm">
-                    <div className="border-editor-line flex items-center justify-between border-b px-4 py-2.5">
+            <div className="space-y-3">
+                <div
+                    className={cn(
+                        'border-editor-line bg-editor overflow-hidden rounded-2xl border shadow-[0_8px_24px_rgba(15,23,42,0.14)]',
+                        result && result.is_correct && 'cc-cheer ring-forest/60 ring-2',
+                        result && !result.is_correct && 'cc-shake ring-cherry/60 ring-2',
+                    )}
+                >
+                    <div className="border-editor-line flex items-center justify-between border-b bg-[#131D33] px-4 py-2.5">
                         <div className="flex items-center gap-2">
-                            <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" aria-hidden="true" />
-                            <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" aria-hidden="true" />
-                            <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" aria-hidden="true" />
-                            <span className="ml-2 font-mono text-xs font-semibold text-[#9AA3C7]">main.py</span>
+                            <span className="flex items-center gap-1.5" aria-hidden="true">
+                                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                            </span>
+                            <span className="ml-1 font-mono text-xs font-semibold text-[#CBD5E1]">main.py</span>
                         </div>
-                        <span className="font-mono text-[11px] font-bold tracking-wider text-[#9AA3C7] uppercase">PYTHON</span>
+                        <span className="font-mono text-xs font-semibold text-[#94A3B8]">Python 3</span>
                     </div>
 
-                    <div className="overflow-x-auto px-4 py-4 font-mono text-sm leading-9 text-[#E6E9F5]">
+                    <div className="overflow-x-auto px-4 py-4 font-mono text-sm leading-10 text-[#E2E8F0]">
                         {codeLines.map((line, lineIdx) => {
                             const parts = line.split('___');
                             const blanksInLine = parts.length - 1;
 
                             return (
                                 <div key={lineIdx} className="flex items-center gap-3 whitespace-pre">
-                                    <span className="w-5 shrink-0 text-right text-xs text-[#64748B] select-none">{lineIdx + 1}</span>
+                                    <span className="w-5 shrink-0 text-right text-xs text-[#64748B] tabular-nums select-none">
+                                        {lineIdx + 1}
+                                    </span>
                                     <div className="min-w-0 flex-1">
                                         {parts.map((part, partIdx) => {
                                             let blankEl = null;
@@ -83,9 +99,11 @@ export function FillBlank({ question, locked, result, onSubmit, level, terms, on
                                                 const currentIdx = runningBlankIndex;
                                                 runningBlankIndex += 1;
                                                 const value = values[currentIdx] ?? '';
+                                                const isAnswerCorrect = result?.is_correct === true;
+                                                const isAnswerWrong = result?.is_correct === false;
 
                                                 blankEl = (
-                                                    <span className="relative mx-0.5 inline-block min-h-9 min-w-[4.5rem] align-middle">
+                                                    <span className="relative mx-1 inline-block min-h-10 min-w-[4.75rem] align-middle">
                                                         <span
                                                             className="invisible inline-block px-3 py-1 font-mono text-sm font-bold whitespace-pre"
                                                             aria-hidden="true"
@@ -102,12 +120,21 @@ export function FillBlank({ question, locked, result, onSubmit, level, terms, on
                                                             autoCorrect="off"
                                                             spellCheck={false}
                                                             aria-label={`Bagian kosong ${currentIdx + 1}`}
+                                                            onFocus={(event) => {
+                                                                event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                            }}
                                                             onChange={(event) => {
                                                                 const next = [...values];
                                                                 next[currentIdx] = event.target.value;
                                                                 setValues(next);
                                                             }}
-                                                            className="bg-editor-raised focus:ring-brand/40 absolute inset-0 h-full w-full rounded-xl border-2 border-dashed border-[#A855F7] px-2.5 text-center font-mono text-sm font-bold text-white outline-none placeholder:text-[#9AA3C7] focus:border-solid focus:border-[#3B82F6] focus:ring-3"
+                                                            className={cn(
+                                                                'bg-editor-raised absolute inset-0 h-full w-full rounded-xl border-2 px-2.5 text-center font-mono text-sm font-bold text-white outline-none transition-[border-color,background-color] duration-150 placeholder:text-[#94A3B8]',
+                                                                !result &&
+                                                                    'border-dashed border-[#A78BFA] focus:border-solid focus:border-[#7DD3FC] focus:ring-2 focus:ring-[#7DD3FC]/35',
+                                                                isAnswerCorrect && 'border-solid border-[#34D399] bg-[#064E3B]/70 text-[#A7F3D0]',
+                                                                isAnswerWrong && 'border-solid border-[#FB7185] bg-[#881337]/60 text-[#FFE4E6]',
+                                                            )}
                                                         />
                                                     </span>
                                                 );
@@ -127,7 +154,14 @@ export function FillBlank({ question, locked, result, onSubmit, level, terms, on
                     </div>
                 </div>
 
-                <p className="text-muted text-xs font-semibold">Ketik jawabanmu langsung di kotak bergaris.</p>
+                {result && !result.is_correct && expectedAnswers.length > 0 ? (
+                    <div className="bg-snow border-line rounded-xl border px-3.5 py-2.5 text-xs font-bold">
+                        <span className="text-muted">Jawaban yang tepat: </span>
+                        <span className="text-ink font-mono">{expectedAnswers.join(', ')}</span>
+                    </div>
+                ) : (
+                    <p className="text-muted text-xs font-semibold">Ketik jawabanmu langsung di kotak bergaris.</p>
+                )}
             </div>
         </QuestionFrame>
     );
