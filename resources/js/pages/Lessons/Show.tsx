@@ -84,6 +84,16 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
     const [preAttemptTranslationCount, setPreAttemptTranslationCount] = useState(0);
     const preAttemptTranslationCountRef = useRef(0);
     const retriedQuestionIds = useRef<Set<number>>(new Set());
+    const celebratedAttemptRef = useRef<number | null>(null);
+    const badgeSoundTimerRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (badgeSoundTimerRef.current !== null) {
+                window.clearTimeout(badgeSoundTimerRef.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
         if (step !== 'lesson') {
@@ -147,6 +157,11 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
         setStarting(true);
         setError(null);
         retriedQuestionIds.current = new Set();
+        celebratedAttemptRef.current = null;
+        if (badgeSoundTimerRef.current !== null) {
+            window.clearTimeout(badgeSoundTimerRef.current);
+            badgeSoundTimerRef.current = null;
+        }
 
         try {
             const { data } = await http.post<{ attempt_id: number; questions: PlayerQuestion[] }>(route('lessons.start', lesson.id), {
@@ -241,6 +256,21 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             setSummary(data);
             setSelectedSummaryTermId(null);
             setStep('summary');
+
+            if (celebratedAttemptRef.current !== attemptId) {
+                celebratedAttemptRef.current = attemptId;
+                if (data.passed) {
+                    soundManager.play('lesson_complete');
+                    if (data.new_badges.length > 0) {
+                        badgeSoundTimerRef.current = window.setTimeout(() => {
+                            soundManager.play('badge_unlock');
+                            badgeSoundTimerRef.current = null;
+                        }, 420);
+                    }
+                } else {
+                    soundManager.play('wrong');
+                }
+            }
 
             for (const badge of data.new_badges) {
                 fireToast('success', `Lencana baru: ${badge.name}`);

@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 import { type ReviewAnswerFeedback, type ReviewCard, type ReviewPageProps, type ReviewSummary } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRight, Award, BookOpen, Calendar, Check, Crown, Eye, RotateCcw, TrendingUp, X, Zap } from 'lucide-react';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 type Step = 'idle' | 'playing' | 'summary';
 
@@ -74,6 +74,16 @@ export default function Index({
     const [finishing, setFinishing] = useState(false);
     const [exitOpen, setExitOpen] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const celebratedSessionRef = useRef<number | null>(null);
+    const badgeSoundTimerRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (badgeSoundTimerRef.current !== null) {
+                window.clearTimeout(badgeSoundTimerRef.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
         setDueCount(initialDueCount);
@@ -92,6 +102,11 @@ export default function Index({
 
         setStarting(true);
         setError(null);
+        celebratedSessionRef.current = null;
+        if (badgeSoundTimerRef.current !== null) {
+            window.clearTimeout(badgeSoundTimerRef.current);
+            badgeSoundTimerRef.current = null;
+        }
 
         try {
             const { data } = await http.post<{ session_id: number; cards: ReviewCard[] }>(route('review.start'));
@@ -163,6 +178,17 @@ export default function Index({
             setDueCount(data.remaining_due);
             setStep('summary');
 
+            if (celebratedSessionRef.current !== sessionId) {
+                celebratedSessionRef.current = sessionId;
+                soundManager.play('lesson_complete');
+                if (data.new_badges.length > 0) {
+                    badgeSoundTimerRef.current = window.setTimeout(() => {
+                        soundManager.play('badge_unlock');
+                        badgeSoundTimerRef.current = null;
+                    }, 420);
+                }
+            }
+
             for (const badge of data.new_badges) {
                 fireToast('success', `Lencana baru: ${badge.name}`);
             }
@@ -224,6 +250,10 @@ export default function Index({
     }, [step, exitOpen, revealed, feedback, submitting, finishing, submitAnswer, goNext]);
 
     function exitSession() {
+        if (badgeSoundTimerRef.current !== null) {
+            window.clearTimeout(badgeSoundTimerRef.current);
+            badgeSoundTimerRef.current = null;
+        }
         setExitOpen(false);
         setStep('idle');
         setSessionId(null);
