@@ -20,7 +20,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                 <div className="mx-auto flex h-[64px] max-w-[430px] items-center justify-between px-4">
                     {/* ChillCode Official Logo - Sized prominently per user request */}
                     <Link href={route('learn')} className="flex items-center">
-                        <img src="/images/chillcode-logo.png" alt="ChillCode" className="h-[42px] w-auto object-contain" />
+                        <img src="/images/chillcode-logo.png" alt="ChillCode" width={817} height={205} className="h-8 w-auto" />
                     </Link>
 
                     {/* Stats: Streak, XP, Level */}

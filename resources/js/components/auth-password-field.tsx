@@ -1,7 +1,7 @@
 import InputError from '@/components/input-error';
 import { cn } from '@/lib/utils';
 import { Eye, EyeOff } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 export const authFieldClass =
     'h-12 w-full rounded-xl border-2 border-[#6F748C] bg-white px-4 text-base text-ink transition-[border-color] duration-150 ease-out placeholder:text-muted focus-visible:border-brand focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-snow disabled:text-muted aria-invalid:border-cherry';
@@ -22,6 +22,9 @@ interface AuthPasswordFieldProps {
     placeholder?: string;
     minLength?: number;
     autoFocus?: boolean;
+    hint?: ReactNode;
+    showLabel?: string;
+    hideLabel?: string;
 }
 
 export function AuthPasswordField({
@@ -34,9 +37,14 @@ export function AuthPasswordField({
     placeholder,
     minLength,
     autoFocus = false,
+    hint,
+    showLabel = 'Tampilkan kata sandi',
+    hideLabel = 'Sembunyikan kata sandi',
 }: AuthPasswordFieldProps) {
     const [visible, setVisible] = useState(false);
     const errorId = `${id}-error`;
+    const hintId = `${id}-hint`;
+    const describedBy = [hint ? hintId : undefined, error ? errorId : undefined].filter(Boolean).join(' ') || undefined;
 
     return (
         <div className="grid gap-2">
@@ -56,14 +64,14 @@ export function AuthPasswordField({
                     disabled={disabled}
                     placeholder={placeholder}
                     aria-invalid={error ? true : undefined}
-                    aria-describedby={error ? errorId : undefined}
+                    aria-describedby={describedBy}
                     className={cn(authFieldClass, 'pe-14')}
                 />
                 <button
                     type="button"
                     className="text-muted hover:bg-snow hover:text-ink focus-visible:outline-focus aria-pressed:text-brand absolute end-0.5 top-0.5 bottom-0.5 flex w-11 cursor-pointer items-center justify-center rounded-[10px] transition-[color,background-color,scale] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:enabled:active:scale-[0.96] motion-reduce:transition-[color,background-color]"
                     aria-pressed={visible}
-                    aria-label={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                    aria-label={visible ? hideLabel : showLabel}
                     aria-controls={id}
                     disabled={disabled}
                     onClick={() => setVisible((current) => !current)}
@@ -74,6 +82,11 @@ export function AuthPasswordField({
                     </span>
                 </button>
             </div>
+            {hint ? (
+                <p id={hintId} className="text-body text-sm font-semibold">
+                    {hint}
+                </p>
+            ) : null}
             <InputError id={errorId} message={error} className="text-cherry font-bold" role="alert" />
         </div>
     );
