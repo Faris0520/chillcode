@@ -4,7 +4,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 export const authFieldClass =
-    'h-12 w-full rounded-xl border-2 border-[#6F748C] bg-white px-4 text-base text-ink transition-[border-color] duration-150 ease-out placeholder:text-muted focus-visible:border-brand focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-snow disabled:text-muted aria-invalid:border-cherry';
+    'h-12 w-full rounded-xl border-[1.5px] border-[#7C8599] bg-white px-4 text-base font-semibold text-ink transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-muted focus-visible:border-brand focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-snow disabled:text-muted aria-invalid:border-cherry';
 
 const iconLayer =
     'col-start-1 row-start-1 size-5 transition-[opacity,filter,scale] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:scale-100 motion-reduce:blur-none motion-reduce:transition-opacity motion-reduce:duration-150';
