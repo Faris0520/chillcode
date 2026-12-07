@@ -1,0 +1,17 @@
+Interface Sounds (1.0)
+Created/distributed by Kenney (https://www.kenney.nl)
+Source mirror: https://github.com/Calinou/kenney-interface-sounds
+
+License: Creative Commons Zero (CC0 1.0 Universal)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+This content is free to use in personal, educational, and commercial projects.
+
+File mapping in public/sounds/:
+- correct.wav         <- confirmation_001.wav
+- wrong.wav           <- minimize_008.wav
+- lesson_complete.wav <- confirmation_002.wav
+- badge_unlock.wav    <- confirmation_004.wav
+- select.wav          <- select_007.wav
+- mascot.wav          <- pluck_001.wav
+- utility_pop.wav     <- toggle_004.wav
