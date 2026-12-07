@@ -8,7 +8,7 @@ interface ChillCardProps extends HTMLAttributes<HTMLDivElement> {
 const ChillCard = forwardRef<HTMLDivElement, ChillCardProps>(({ interactive = false, className, ...props }, ref) => (
     <div
         ref={ref}
-        className={cn('cc-surface rounded-2xl p-5', interactive && 'cc-surface-interactive', className)}
+        className={cn('cc-duo-card rounded-[22px] p-5', interactive && 'cc-duo-card-interactive', className)}
         {...props}
     />
 ));

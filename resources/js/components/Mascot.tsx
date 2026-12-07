@@ -31,6 +31,8 @@ export function Mascot({
     animated = true,
     interactive = false,
     showBubble = false,
+    width = 154,
+    height = 162,
 }: MascotProps) {
     const [squishing, setSquishing] = useState(false);
     const [bubbleText, setBubbleText] = useState<string | null>(null);
@@ -70,14 +72,12 @@ export function Mascot({
         }
     }
 
-    const sizeStyle = typeof size === 'number' ? { width: `${size}px`, height: `${size}px` } : { width: size, height: size };
-    const isSmilingEyes = expression === 'happy' || expression === 'cheer' || expression === 'celebrate' || squishing;
+    const sizePx = typeof size === 'number' ? `${size}px` : size;
     const isCelebrating = expression === 'celebrate';
     const isCheer = expression === 'cheer';
     const isEncourage = expression === 'encourage';
-    const isThink = expression === 'think';
 
-    const bodyMotionClass = squishing
+    const motionClass = squishing
         ? 'cc-mascot-squish'
         : isCelebrating
           ? 'cc-mascot-celebrate'
@@ -89,147 +89,61 @@ export function Mascot({
                 ? 'cc-mascot-float'
                 : '';
 
-    const svgElement = (
-        <svg
-            viewBox="0 0 160 164"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            style={sizeStyle}
-            className={cn('shrink-0 overflow-visible select-none', !interactive && className)}
-            role={alt ? 'img' : undefined}
-            aria-label={alt || undefined}
-            aria-hidden={alt === '' ? true : undefined}
-        >
-            {/* Soft ground shadow synced with float */}
-            <ellipse
-                cx="80"
-                cy="152"
-                rx="38"
-                ry="6"
-                fill="#111A3A"
-                fillOpacity="0.1"
-                className={animated && !isCelebrating ? 'cc-mascot-shadow' : undefined}
-            />
+    const mascotArtwork = (
+        <span className={cn('relative inline-flex shrink-0 items-center justify-center select-none', !interactive && className)}>
+            {/* Celebration starburst halo behind the official mascot */}
+            {isCelebrating && (
+                <span
+                    aria-hidden="true"
+                    className="cc-sunburst-spin pointer-events-none absolute -inset-5 rounded-full opacity-90"
+                    style={{
+                        background:
+                            'repeating-conic-gradient(from 0deg, rgba(245, 158, 11, 0.16) 0deg 18deg, transparent 18deg 36deg)',
+                        maskImage: 'radial-gradient(circle, black 35%, transparent 72%)',
+                        WebkitMaskImage: 'radial-gradient(circle, black 35%, transparent 72%)',
+                    }}
+                />
+            )}
 
-            {/* Celebration / cheer sparkles */}
+            {/* Sparkle accents around the official mascot on celebrate, cheer, or tap */}
             {(isCelebrating || isCheer || squishing) && (
-                <g aria-hidden="true">
+                <svg
+                    viewBox="0 0 140 140"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-3 h-[calc(100%+1.5rem)] w-[calc(100%+1.5rem)] overflow-visible"
+                >
                     <path
-                        d="M22 26L25 18L28 26L36 29L28 32L25 40L22 32L14 29L22 26Z"
+                        d="M16 24L19 15L22 24L31 27L22 30L19 39L16 30L7 27L16 24Z"
                         fill="#F59E0B"
                         className="cc-sparkle"
                     />
                     <path
-                        d="M135 20L137.5 13L140 20L147 22.5L140 25L137.5 32L135 25L128 22.5L135 20Z"
+                        d="M118 16L120.5 9L123 16L130 18.5L123 21L120.5 28L118 21L111 18.5L118 16Z"
                         fill="#7C3AED"
                         className="cc-sparkle"
                         style={{ animationDelay: '220ms' }}
                     />
-                    <circle
-                        cx="142"
-                        cy="56"
-                        r="4"
-                        fill="#10B981"
-                        className="cc-sparkle"
-                        style={{ animationDelay: '420ms' }}
-                    />
-                </g>
+                    <circle cx="124" cy="54" r="4" fill="#10B981" className="cc-sparkle" style={{ animationDelay: '380ms' }} />
+                    <circle cx="14" cy="68" r="3" fill="#2563EB" className="cc-sparkle" style={{ animationDelay: '520ms' }} />
+                </svg>
             )}
 
-            <g className={bodyMotionClass} style={{ transformOrigin: '80px 92px' }}>
-                {/* Left & Right Cat Ears (outer violet hood) */}
-                <path
-                    d="M37 70C34 45 40 24 51 20C60 17 72 28 78 36H82C88 28 100 17 109 20C120 24 126 45 123 70Z"
-                    fill="#7C3AED"
-                />
-                {/* Inner white ear cutouts */}
-                <path d="M46 58C45 45 48 34 53 32C58 30 65 37 69 44L46 58Z" fill="#FFFFFF" />
-                <path d="M114 58C115 45 112 34 107 32C102 30 95 37 91 44L114 58Z" fill="#FFFFFF" />
-
-                {/* Main Rounded Head Silhouette */}
-                <ellipse cx="80" cy="88" rx="48" ry="50" fill="#7C3AED" />
-                {/* Subtle lower shading for depth */}
-                <path
-                    d="M36 96C42 122 60 138 80 138C100 138 118 122 124 96C116 112 99 124 80 124C61 124 44 112 36 96Z"
-                    fill="#6D28D9"
-                />
-
-                {/* Left Headphone Cup */}
-                <g>
-                    <rect x="20" y="68" width="20" height="38" rx="10" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="3.5" />
-                    <path d="M27 79C25.5 84 25.5 90 27 95" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
-                </g>
-
-                {/* Right Headphone Cup */}
-                <g>
-                    <rect x="120" y="68" width="20" height="38" rx="10" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="3.5" />
-                    <path d="M133 79C134.5 84 134.5 90 133 95" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
-                </g>
-
-                {/* White Face Cutout */}
-                <path
-                    d="M44 74C44 58 59 50 80 50C101 50 116 58 116 74V89C116 101 106 109 94 108C87 107 84 105 80 105C76 105 73 107 66 108C54 109 44 101 44 89V74Z"
-                    fill="#FFFFFF"
-                />
-
-                {/* Cute Hair Bangs */}
-                <path
-                    d="M57 52C62 59 64 66 64 70C69 66 72 62 74 58C75 64 78 69 81 72C85 66 89 60 93 52C88 49 71 48 57 52Z"
-                    fill="#7C3AED"
-                />
-
-                {/* Rosy Blush Cheeks */}
-                <circle cx="54" cy="94" r="6" fill="#FBCFE8" />
-                <circle cx="106" cy="94" r="6" fill="#FBCFE8" />
-
-                {/* Eyes */}
-                {isSmilingEyes ? (
-                    <g stroke="#111A3A" strokeWidth="4.2" strokeLinecap="round">
-                        <path d="M58 84C60.5 77 67.5 77 70 84" />
-                        <path d="M90 84C92.5 77 99.5 77 102 84" />
-                    </g>
-                ) : isThink ? (
-                    <g>
-                        <g className={animated ? 'cc-mascot-eye' : undefined}>
-                            <circle cx="64" cy="82" r="7.5" fill="#111A3A" />
-                            <circle cx="66.5" cy="79" r="2.5" fill="#FFFFFF" />
-                        </g>
-                        <g className={animated ? 'cc-mascot-eye' : undefined}>
-                            <circle cx="96" cy="80.5" r="7.5" fill="#111A3A" />
-                            <circle cx="98.5" cy="77.5" r="2.5" fill="#FFFFFF" />
-                        </g>
-                    </g>
-                ) : (
-                    <g>
-                        <g className={animated ? 'cc-mascot-eye' : undefined}>
-                            <circle cx="64" cy="82" r="7.8" fill="#111A3A" />
-                            <circle cx="66.8" cy="79.2" r="2.6" fill="#FFFFFF" />
-                        </g>
-                        <g className={animated ? 'cc-mascot-eye' : undefined}>
-                            <circle cx="96" cy="82" r="7.8" fill="#111A3A" />
-                            <circle cx="98.8" cy="79.2" r="2.6" fill="#FFFFFF" />
-                        </g>
-                    </g>
-                )}
-
-                {/* Signature </> Code Emblem on Collar/Chin */}
-                <g
-                    stroke="#FFFFFF"
-                    strokeWidth="4.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={animated ? 'cc-mascot-code' : undefined}
-                >
-                    <path d="M64 117L57 123L64 129" />
-                    <path d="M83 114L77 132" />
-                    <path d="M96 117L103 123L96 129" />
-                </g>
-            </g>
-        </svg>
+            {/* Exact Official ChillCode Mascot PNG — unaltered artwork */}
+            <img
+                src="/images/chillcode-mascot.png"
+                alt={alt}
+                width={width}
+                height={height}
+                decoding="async"
+                style={{ width: sizePx, height: 'auto' }}
+                className={cn('relative z-10 shrink-0 object-contain drop-shadow-[0_6px_12px_rgba(124,58,237,0.14)]', motionClass)}
+            />
+        </span>
     );
 
     if (!interactive) {
-        return svgElement;
+        return mascotArtwork;
     }
 
     return (
@@ -238,11 +152,11 @@ export function Mascot({
                 <div
                     role="status"
                     aria-live="polite"
-                    className="cc-pop-in border-brand-light/80 text-ink pointer-events-none absolute -top-11 left-1/2 z-20 -translate-x-1/2 rounded-xl border bg-white px-3 py-1.5 text-xs font-extrabold whitespace-nowrap shadow-[0_6px_18px_rgba(17,26,58,0.12)]"
+                    className="cc-pop-in border-brand-light text-ink pointer-events-none absolute -top-12 left-1/2 z-30 -translate-x-1/2 rounded-2xl border-2 bg-white px-3.5 py-1.5 text-xs font-black whitespace-nowrap shadow-[0_6px_0_rgba(124,58,237,0.12),0_10px_24px_rgba(17,26,58,0.12)]"
                 >
                     {bubbleText}
                     <span
-                        className="border-brand-light/80 absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-r border-b bg-white"
+                        className="border-brand-light absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-r-2 border-b-2 bg-white"
                         aria-hidden="true"
                     />
                 </div>
@@ -253,7 +167,7 @@ export function Mascot({
                 aria-label="Sapa maskot ChillCode"
                 className="focus-visible:outline-focus group relative inline-flex cursor-pointer items-center justify-center rounded-2xl p-0.5 transition-transform duration-150 [-webkit-tap-highlight-color:transparent] focus-visible:outline-3 focus-visible:outline-offset-2"
             >
-                {svgElement}
+                {mascotArtwork}
             </button>
         </div>
     );

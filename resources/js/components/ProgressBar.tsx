@@ -57,7 +57,10 @@ export function ProgressBar({
             aria-valuemin={0}
             aria-valuemax={max}
             aria-label={label ?? `${pct}% selesai`}
-            className={cn('h-3 w-full overflow-hidden rounded-full bg-[#E8ECF4]', className)}
+            className={cn(
+                'h-3.5 w-full overflow-hidden rounded-full bg-[#E5E9F3] shadow-[inset_0_2px_4px_rgba(17,26,58,0.08)]',
+                className,
+            )}
         >
             <div
                 className={cn(
@@ -66,7 +69,15 @@ export function ProgressBar({
                     barClassName,
                 )}
                 style={{ width: `${displayPct}%` }}
-            />
+            >
+                {/* Signature sculpted top specular gloss inside filled tube */}
+                {displayPct > 4 && (
+                    <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-[20%] right-1.5 left-1.5 h-[30%] rounded-full bg-white/30"
+                    />
+                )}
+            </div>
         </div>
     );
 }

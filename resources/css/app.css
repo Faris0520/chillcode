@@ -476,6 +476,25 @@
     }
 }
 
+@keyframes cc-sunburst-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes cc-tag-bob {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -4px, 0);
+    }
+}
+
 /* Utility classes */
 .cc-fade-up {
     animation: cc-fade-up 320ms var(--ease-crisp) both;
@@ -514,6 +533,41 @@
     stroke-dasharray: 32;
     stroke-dashoffset: 0;
     animation: cc-check-draw 520ms var(--ease-crisp) 180ms both;
+}
+
+.cc-sunburst-spin {
+    animation: cc-sunburst-spin 22s linear infinite;
+}
+
+.cc-tag-bob {
+    animation: cc-tag-bob 2s ease-in-out infinite;
+}
+
+/* Flagship Duolingo-caliber sculpted 2px + tactile bottom lip cards */
+.cc-duo-card {
+    background-color: #ffffff;
+    border: 2px solid #e4e7f2;
+    box-shadow: 0 3px 0 #e4e7f2;
+}
+
+.cc-duo-card-interactive {
+    transition:
+        transform 160ms var(--ease-spring),
+        border-color 150ms var(--ease-crisp),
+        box-shadow 150ms var(--ease-crisp);
+}
+
+@media (hover: hover) {
+    .cc-duo-card-interactive:hover {
+        transform: translate3d(0, -2px, 0);
+        border-color: #c4b5fd;
+        box-shadow: 0 5px 0 #ddd6fe;
+    }
+}
+
+.cc-duo-card-interactive:active {
+    transform: translate3d(0, 2px, 0);
+    box-shadow: 0 1px 0 #e4e7f2;
 }
 
 /* Elevated layered surface (soft, grounded, non-floating) */
@@ -664,7 +718,9 @@
     .cc-mascot-celebrate,
     .cc-mascot-tilt,
     .cc-mascot-code,
-    .cc-sparkle {
+    .cc-sparkle,
+    .cc-sunburst-spin,
+    .cc-tag-bob {
         animation: none !important;
     }
 
@@ -675,6 +731,7 @@
     }
 
     .cc-surface-interactive,
+    .cc-duo-card-interactive,
     .cc-accordion {
         transition: none !important;
     }
