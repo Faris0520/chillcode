@@ -23,19 +23,19 @@ const unitPalettes = [
         unlockedBar: 'bg-brand-soft border border-brand-light',
     },
     {
-        badge: 'bg-[#2563EB] text-white shadow-[0_3px_0_#1E40AF]',
-        passedBar: 'bg-[#2563EB]',
-        unlockedBar: 'bg-[#EFF6FF] border border-[#93C5FD]',
+        badge: 'bg-[#256D85] text-white shadow-[0_3px_0_#134050]',
+        passedBar: 'bg-[#256D85]',
+        unlockedBar: 'bg-[#EEF7FA] border border-[#A7D3E0]',
     },
     {
-        badge: 'bg-[#BE185D] text-white shadow-[0_3px_0_#831843]',
-        passedBar: 'bg-[#BE185D]',
-        unlockedBar: 'bg-[#FCE7F3] border border-[#F9A8D4]',
+        badge: 'bg-[#7E4479] text-white shadow-[0_3px_0_#4D244A]',
+        passedBar: 'bg-[#7E4479]',
+        unlockedBar: 'bg-[#F8F0F7] border border-[#D8B9D5]',
     },
     {
-        badge: 'bg-[#C2410C] text-white shadow-[0_3px_0_#7C2D12]',
-        passedBar: 'bg-[#C2410C]',
-        unlockedBar: 'bg-[#FFF7ED] border border-[#FDBA74]',
+        badge: 'bg-[#AD5535] text-white shadow-[0_3px_0_#74351E]',
+        passedBar: 'bg-[#AD5535]',
+        unlockedBar: 'bg-[#FCF3EF] border border-[#E7C2B4]',
     },
 ] as const;
 
@@ -77,7 +77,7 @@ function DailyGoalRing({ completed, goal }: { completed: number; goal: number })
                     cy="37"
                     r={radius}
                     fill="none"
-                    stroke={ratio >= 1 ? '#047857' : '#EA580C'}
+                    stroke={ratio >= 1 ? '#187A56' : '#D96B27'}
                     strokeWidth="7"
                     strokeLinecap="round"
                     strokeDasharray={circumference}
@@ -304,7 +304,7 @@ export default function Dashboard({ progress, xp, streak, terms, badges, history
                                 max={Math.max(streak.longest, 1)}
                                 animateOnMount
                                 className="h-2"
-                                barClassName="bg-[#2563EB]"
+                                barClassName="bg-[#256D85]"
                             />
                             <p className="text-muted text-[11px] font-semibold tabular-nums">Streak aktif: {streak.effective} hari</p>
                         </ChillCard>

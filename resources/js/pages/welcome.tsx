@@ -26,19 +26,19 @@ const units = [
         title: 'Tipe Data dan Operator',
         topics: 'Angka, teks, dan operator dasar.',
         help: 'Terjemahan sebagian',
-        node: 'bg-[#2563EB] shadow-[0_4px_0_#1E40AF]',
+        node: 'bg-[#256D85] shadow-[0_4px_0_#134050]',
     },
     {
         title: 'Percabangan dan Perulangan',
         topics: 'if, for, dan while.',
         help: 'Terjemahan sebagian',
-        node: 'bg-[#BE185D] shadow-[0_4px_0_#831843]',
+        node: 'bg-[#7E4479] shadow-[0_4px_0_#4D244A]',
     },
     {
         title: 'Fungsi dan List',
         topics: 'def, parameter, dan list.',
         help: 'Terjemahan minimal',
-        node: 'bg-[#C2410C] shadow-[0_4px_0_#7C2D12]',
+        node: 'bg-[#AD5535] shadow-[0_4px_0_#74351E]',
     },
 ];
 

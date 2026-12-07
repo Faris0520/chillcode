@@ -8,7 +8,7 @@
     />
     <span class="fi-cc-brand-text flex flex-col leading-none">
         <span class="text-sm font-bold tracking-tight text-slate-950 dark:text-slate-50">
-            Chill<span class="text-[#7C3AED] dark:text-[#C4B5FD]">Code</span>
+            Chill<span class="text-[#6355D8] dark:text-[#CFC9F6]">Code</span>
         </span>
         <span class="mt-0.5 text-xs font-normal text-slate-500 dark:text-slate-400">
             Admin Panel

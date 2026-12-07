@@ -580,13 +580,13 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </div>
                             </div>
 
-                            {/* Iconic Duolingo 3-Pod Sculpted Victory Cards */}
+                            {/* Iconic Duolingo 3-Pod Sculpted Victory Cards (Calm Honey, Sage, Ocean) */}
                             <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
                                 <div
-                                    className="cc-pop-in rounded-[20px] bg-[#F59E0B] p-1 shadow-[0_4px_0_#B45309]"
+                                    className="cc-pop-in rounded-[20px] bg-[#E2A926] p-1 shadow-[0_4px_0_#A1700A]"
                                     style={{ animationDelay: '80ms' }}
                                 >
-                                    <div className="px-1.5 py-1.5 text-center text-[11px] font-black tracking-wide text-[#451A03]">
+                                    <div className="px-1.5 py-1.5 text-center text-[11px] font-black tracking-wide text-[#422802]">
                                         XP didapat
                                     </div>
                                     <div className="text-ink flex items-center justify-center gap-1 rounded-[15px] bg-white py-3.5 text-lg font-black tabular-nums sm:text-xl">
@@ -613,7 +613,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </div>
 
                                 <div
-                                    className="cc-pop-in rounded-[20px] bg-[#2563EB] p-1 shadow-[0_4px_0_#1E40AF]"
+                                    className="cc-pop-in rounded-[20px] bg-[#256D85] p-1 shadow-[0_4px_0_#134050]"
                                     style={{ animationDelay: '240ms' }}
                                 >
                                     <div className="px-1.5 py-1.5 text-center text-[11px] font-black tracking-wide text-white">
@@ -770,10 +770,10 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                                 <li
                                                     key={badge.code}
                                                     style={{ animationDelay: `${440 + badgeIdx * 90}ms` }}
-                                                    className="cc-pop-in cc-metallic-shimmer flex items-center gap-3.5 rounded-2xl border-2 border-[#F59E0B] bg-gradient-to-r from-[#FFFBEB] to-[#FEF3C7] px-4 py-3.5 shadow-[0_4px_0_#D97706]"
+                                                    className="cc-pop-in cc-metallic-shimmer flex items-center gap-3.5 rounded-2xl border-2 border-[#E2A926] bg-[#FEF9E7] px-4 py-3.5 shadow-[0_4px_0_#C89012]"
                                                 >
                                                     <span
-                                                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F59E0B] text-white shadow-[0_3px_0_#B45309] ring-2 ring-white/70"
+                                                        className="bg-sun flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-[0_3px_0_#926306] ring-2 ring-white/70"
                                                         aria-hidden="true"
                                                     >
                                                         <BadgeIcon className="h-6 w-6 stroke-[2.3]" />
