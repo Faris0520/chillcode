@@ -46,24 +46,24 @@ export default function AppLayout({ children }: AppLayoutProps) {
             <ToastContainer />
 
             {/* Sticky Frosted Header (Glassmorphism surface 1 of 2 max) */}
-            <header className="border-line/80 sticky top-0 z-20 border-b bg-white/85 backdrop-blur-md">
-                <div className="mx-auto flex h-16 max-w-[520px] items-center justify-between gap-2 px-4 sm:px-5">
+            <header className="sticky top-0 z-30 border-b-2 border-[#E6E8F2] bg-white/90 backdrop-blur-md">
+                <div className="mx-auto flex h-16 max-w-[520px] items-center justify-between gap-2 px-3.5 sm:px-5">
                     <Link
                         href={route('learn')}
-                        className="focus-visible:outline-focus inline-flex min-h-11 items-center rounded-xl py-1 focus-visible:outline-3 focus-visible:outline-offset-2"
+                        className="focus-visible:outline-focus inline-flex min-h-11 shrink-0 items-center rounded-xl py-1 focus-visible:outline-3 focus-visible:outline-offset-2"
                         aria-label="Beranda ChillCode"
                     >
                         <ChillLogo size="sm" />
                     </Link>
 
-                    {/* Interactive Gamification Pills */}
+                    {/* Sculpted Tactile Gamification Capsules */}
                     <div className="flex items-center gap-1.5 sm:gap-2">
                         <Link
                             href={route('dashboard')}
                             title={`Streak ${streak} hari`}
                             aria-label={`Streak ${streak} hari, lihat detail di Dashboard`}
                             className={cn(
-                                'bg-flame-soft text-flame-ink border-flame/15 hover:border-flame/35 focus-visible:outline-focus inline-flex min-h-9 items-center gap-1 rounded-full border px-2.5 py-1 text-sm font-black tabular-nums transition-[background-color,border-color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2',
+                                'bg-flame-soft text-flame-ink focus-visible:outline-focus inline-flex min-h-9 items-center gap-1 rounded-xl border-2 border-[#FED7AA] px-2.5 py-1 text-sm font-black tabular-nums shadow-[0_2px_0_#FED7AA] transition-[transform,border-color,box-shadow] duration-150 hover:border-[#FDBA74] active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2',
                                 streakBump && 'cc-pill-bump',
                             )}
                         >
@@ -80,7 +80,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                             title={`${xp} XP`}
                             aria-label={`${xp} XP, lihat detail di Dashboard`}
                             className={cn(
-                                'bg-brand-soft text-brand-ink border-brand/15 hover:border-brand/35 focus-visible:outline-focus inline-flex min-h-9 items-center gap-1 rounded-full border px-2.5 py-1 text-sm font-black tabular-nums transition-[background-color,border-color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2',
+                                'bg-brand-soft text-brand-ink focus-visible:outline-focus inline-flex min-h-9 items-center gap-1 rounded-xl border-2 border-[#DDD6FE] px-2.5 py-1 text-sm font-black tabular-nums shadow-[0_2px_0_#DDD6FE] transition-[transform,border-color,box-shadow] duration-150 hover:border-brand-light active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2',
                                 xpBump && 'cc-pill-bump',
                             )}
                         >
@@ -92,7 +92,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                             href={route('profile')}
                             title={`Level ${level}`}
                             aria-label={`Level ${level}, buka Profil`}
-                            className="bg-ink hover:bg-ink/90 focus-visible:outline-focus flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm font-black text-white tabular-nums shadow-[0_2px_0_#050A1C] transition-transform duration-150 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2"
+                            className="bg-ink hover:bg-ink/90 focus-visible:outline-focus flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm font-black text-white tabular-nums shadow-[0_3px_0_#050A1C] transition-[transform,box-shadow] duration-150 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
                             {level}
                         </Link>
