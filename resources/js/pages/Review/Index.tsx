@@ -264,7 +264,7 @@ export default function Index({
                     {dueCount === 0 ? (
                         <ChillCard className="cc-fade-up space-y-5 rounded-[26px] p-5" style={{ animationDelay: '50ms' }}>
                             <div className="flex items-center gap-4">
-                                <Mascot expression="happy" size={74} interactive showBubble />
+                                <Mascot expression="happy" size={74} interactive showBubble bubblePlacement="top-start" />
                                 <div className="min-w-0 flex-1">
                                     <h2 className="text-ink text-base leading-snug font-black">
                                         Tidak ada istilah untuk diulang hari ini
@@ -292,7 +292,7 @@ export default function Index({
                     ) : (
                         <ChillCard className="cc-fade-up space-y-5 rounded-[26px] p-5" style={{ animationDelay: '50ms' }}>
                             <div className="flex items-center gap-4">
-                                <Mascot expression="think" size={74} interactive showBubble />
+                                <Mascot expression="think" size={74} interactive showBubble bubblePlacement="top-start" />
                                 <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                                         <span className="text-brand text-[34px] leading-none font-black tabular-nums">

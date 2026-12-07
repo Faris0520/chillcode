@@ -10,7 +10,7 @@ import AppLayout from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
 import { type ProfileEditProps } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Award, BookCheck, BookOpen, Calendar, ChevronRight, Flame, KeyRound, LogOut, Mail, ShieldCheck, Target, User, Zap } from 'lucide-react';
+import { Award, BookCheck, BookOpen, Calendar, ChevronRight, Flame, KeyRound, LogOut, Mail, Pencil, ShieldCheck, Target, User, Zap } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 
 const goalOptions = [
@@ -138,10 +138,10 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
             <Head title="Profil - ChillCode" />
 
             <div className="space-y-6">
-                {/* Flagship Duolingo-Class Gamified Profile Hero Card */}
-                <section className="cc-duo-card cc-fade-up overflow-hidden rounded-[28px]">
+                {/* Flagship Duolingo-Class Gamified Profile Hero Card (no outer overflow-hidden so speech bubble never clips) */}
+                <section className="cc-duo-card cc-fade-up rounded-[28px]">
                     {/* Illustrated Twilight-Indigo Scenic Cover */}
-                    <div className="cc-unit-dots relative h-32 overflow-hidden bg-[#5B4FCF] bg-gradient-to-br from-[#5B4FCF] via-[#4C41B9] to-[#393096] px-4 pt-3.5">
+                    <div className="cc-unit-dots relative h-32 overflow-hidden rounded-t-[26px] bg-[#5B4FCF] bg-gradient-to-br from-[#5B4FCF] via-[#4C41B9] to-[#393096] px-4 pt-3.5">
                         {/* Subtle scenic hills & night-code decorative vectors */}
                         <svg
                             viewBox="0 0 420 130"
@@ -167,8 +167,17 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                             <circle cx="192" cy="52" r="1.8" fill="white" fillOpacity="0.35" />
                         </svg>
 
-                        {/* Top-right Streak Status Badge on Cover */}
-                        <div className="relative z-10 flex justify-end">
+                        {/* Cover Action Bar: Quick Edit Name + Live Streak Status */}
+                        <div className="relative z-10 flex items-center justify-between gap-2">
+                            <button
+                                type="button"
+                                onClick={openNameModal}
+                                aria-label="Ubah nama profil"
+                                className="focus-visible:outline-focus inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-black/22 text-white transition-colors hover:bg-black/32 focus-visible:outline-2 focus-visible:outline-offset-2"
+                            >
+                                <Pencil className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
+                            </button>
+
                             <span className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-black/22 px-3 py-1 text-xs font-extrabold text-white tabular-nums">
                                 <Flame className="h-3.5 w-3.5 fill-[#FDBA74] text-[#FDBA74]" aria-hidden="true" />
                                 <span>{stats.streak > 0 ? `Streak ${stats.streak} hari` : 'Mulai streak hari ini'}</span>
@@ -176,27 +185,31 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                         </div>
                     </div>
 
-                    {/* Avatar Overlap + Learner Identity */}
+                    {/* Unified Circular Portrait Avatar Overlap + Learner Identity */}
                     <div className="px-5 pb-5">
                         <div className="flex items-end justify-between gap-3">
-                            <div className="relative z-10 -mt-13 shrink-0">
-                                <div className="rounded-[26px] bg-white p-1.5 shadow-[0_5px_0_#D8DDEA]">
-                                    <div className="bg-brand-soft flex h-22 w-22 items-center justify-center rounded-[20px] border-2 border-[#DCD7F9]">
-                                        <Mascot size={70} interactive showBubble />
-                                    </div>
+                            <div className="relative z-20 -mt-12 shrink-0">
+                                <div className="rounded-full bg-white p-1.5 shadow-[0_6px_18px_rgba(23,32,56,0.14)] ring-1 ring-[#E2E6F0]">
+                                    <Mascot
+                                        variant="avatar"
+                                        size={84}
+                                        interactive
+                                        showBubble
+                                        bubblePlacement="top-start"
+                                        alt={`Foto profil ${profile.name}`}
+                                    />
                                 </div>
-                                <span
-                                    className="cc-pop-in bg-ink absolute -right-1.5 -bottom-1.5 flex h-8 min-w-8 items-center justify-center rounded-xl border-2 border-white px-2 text-xs font-black text-white tabular-nums shadow-sm"
-                                    aria-label={`Level ${stats.level}`}
-                                >
-                                    Lv {stats.level}
-                                </span>
                             </div>
 
-                            <span className="bg-brand-soft text-brand-ink mb-1 inline-flex items-center gap-1.5 rounded-xl border-2 border-[#DCD7F9] px-3 py-1 text-xs font-black">
-                                <ShieldCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
-                                <span>{learnerRank}</span>
-                            </span>
+                            <div className="mb-1 flex flex-wrap items-center justify-end gap-1.5">
+                                <span className="bg-ink inline-flex items-center rounded-xl px-2.5 py-1 text-xs font-black text-white tabular-nums">
+                                    Level {stats.level}
+                                </span>
+                                <span className="bg-brand-soft text-brand-ink inline-flex items-center gap-1 rounded-xl border-2 border-[#DCD7F9] px-2.5 py-1 text-xs font-black">
+                                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+                                    <span>{learnerRank}</span>
+                                </span>
+                            </div>
                         </div>
 
                         <div className="mt-3.5 min-w-0">
@@ -210,7 +223,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                     </div>
 
                     {/* Duolingo-Style 3-Column Quick Overview Strip */}
-                    <div className="grid grid-cols-3 divide-x-2 divide-[#EAEDF6] border-t-2 border-[#EAEDF6] bg-[#F8F9FD] text-center">
+                    <div className="grid grid-cols-3 divide-x-2 divide-[#EAEDF6] rounded-b-[26px] border-t-2 border-[#EAEDF6] bg-[#F8F9FD] text-center">
                         <div className="px-2 py-3">
                             <p className="text-ink text-base leading-none font-black tabular-nums">{stats.xp}</p>
                             <p className="text-muted mt-1 text-[11px] font-bold">Total XP</p>

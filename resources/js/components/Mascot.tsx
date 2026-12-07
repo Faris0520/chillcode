@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 
 export type MascotExpression = 'happy' | 'cool' | 'think' | 'wave' | 'cheer' | 'encourage' | 'celebrate';
+export type MascotBubblePlacement = 'top' | 'top-start' | 'bottom-start' | 'right';
 
 export interface MascotProps {
     expression?: MascotExpression;
@@ -11,6 +12,8 @@ export interface MascotProps {
     animated?: boolean;
     interactive?: boolean;
     showBubble?: boolean;
+    bubblePlacement?: MascotBubblePlacement;
+    variant?: 'default' | 'avatar';
     width?: number;
     height?: number;
 }
@@ -31,6 +34,8 @@ export function Mascot({
     animated = true,
     interactive = false,
     showBubble = false,
+    bubblePlacement = 'top',
+    variant = 'default',
     width = 154,
     height = 162,
 }: MascotProps) {
@@ -73,23 +78,67 @@ export function Mascot({
     }
 
     const sizePx = typeof size === 'number' ? `${size}px` : size;
+    const isAvatar = variant === 'avatar';
     const isCelebrating = expression === 'celebrate';
     const isCheer = expression === 'cheer';
     const isEncourage = expression === 'encourage';
 
-    const motionClass = squishing
-        ? 'cc-mascot-squish'
-        : isCelebrating
-          ? 'cc-mascot-celebrate'
-          : isCheer
+    const motionClass = isAvatar
+        ? squishing
             ? 'cc-cheer'
-            : isEncourage
-              ? 'cc-mascot-tilt'
-              : animated
-                ? 'cc-mascot-float'
-                : '';
+            : ''
+        : squishing
+          ? 'cc-mascot-squish'
+          : isCelebrating
+            ? 'cc-mascot-celebrate'
+            : isCheer
+              ? 'cc-cheer'
+              : isEncourage
+                ? 'cc-mascot-tilt'
+                : animated
+                  ? 'cc-mascot-float'
+                  : '';
 
-    const mascotArtwork = (
+    const bubblePositionClass =
+        bubblePlacement === 'right'
+            ? 'top-1/2 left-[calc(100%+10px)] -translate-y-1/2'
+            : bubblePlacement === 'bottom-start'
+              ? 'top-[calc(100%+10px)] left-0'
+              : bubblePlacement === 'top-start'
+                ? '-top-12 left-0'
+                : '-top-12 left-1/2 -translate-x-1/2';
+
+    const bubbleTailClass =
+        bubblePlacement === 'right'
+            ? 'top-1/2 -left-1.5 -translate-y-1/2 border-b-2 border-l-2'
+            : bubblePlacement === 'bottom-start'
+              ? '-top-1.5 left-8 border-t-2 border-l-2'
+              : bubblePlacement === 'top-start'
+                ? '-bottom-1.5 left-8 border-r-2 border-b-2'
+                : '-bottom-1.5 left-1/2 -translate-x-1/2 border-r-2 border-b-2';
+
+    const mascotArtwork = isAvatar ? (
+        /* Unified circular portrait avatar — crops mascot cleanly into frame so it never floats detached */
+        <span
+            style={{ width: sizePx, height: sizePx }}
+            className={cn(
+                'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-b from-[#EDEAFE] via-[#E5E0FC] to-[#D8D0F8] select-none',
+                !interactive && className,
+            )}
+        >
+            <img
+                src="/images/chillcode-mascot.png"
+                alt={alt}
+                width={width}
+                height={height}
+                decoding="async"
+                className={cn(
+                    'h-full w-full translate-y-[7%] scale-[1.16] object-contain object-top transition-transform duration-200',
+                    motionClass,
+                )}
+            />
+        </span>
+    ) : (
         <span className={cn('relative inline-flex shrink-0 items-center justify-center select-none', !interactive && className)}>
             {/* Celebration starburst halo behind the official mascot */}
             {isCelebrating && (
@@ -98,7 +147,7 @@ export function Mascot({
                     className="cc-sunburst-spin pointer-events-none absolute -inset-5 rounded-full opacity-90"
                     style={{
                         background:
-                            'repeating-conic-gradient(from 0deg, rgba(245, 158, 11, 0.16) 0deg 18deg, transparent 18deg 36deg)',
+                            'repeating-conic-gradient(from 0deg, rgba(217, 155, 22, 0.16) 0deg 18deg, transparent 18deg 36deg)',
                         maskImage: 'radial-gradient(circle, black 35%, transparent 72%)',
                         WebkitMaskImage: 'radial-gradient(circle, black 35%, transparent 72%)',
                     }}
@@ -115,17 +164,17 @@ export function Mascot({
                 >
                     <path
                         d="M16 24L19 15L22 24L31 27L22 30L19 39L16 30L7 27L16 24Z"
-                        fill="#F59E0B"
+                        fill="#D99B16"
                         className="cc-sparkle"
                     />
                     <path
                         d="M118 16L120.5 9L123 16L130 18.5L123 21L120.5 28L118 21L111 18.5L118 16Z"
-                        fill="#7C3AED"
+                        fill="#6355D8"
                         className="cc-sparkle"
                         style={{ animationDelay: '220ms' }}
                     />
-                    <circle cx="124" cy="54" r="4" fill="#10B981" className="cc-sparkle" style={{ animationDelay: '380ms' }} />
-                    <circle cx="14" cy="68" r="3" fill="#2563EB" className="cc-sparkle" style={{ animationDelay: '520ms' }} />
+                    <circle cx="124" cy="54" r="4" fill="#187A56" className="cc-sparkle" style={{ animationDelay: '380ms' }} />
+                    <circle cx="14" cy="68" r="3" fill="#256D85" className="cc-sparkle" style={{ animationDelay: '520ms' }} />
                 </svg>
             )}
 
@@ -137,7 +186,7 @@ export function Mascot({
                 height={height}
                 decoding="async"
                 style={{ width: sizePx, height: 'auto' }}
-                className={cn('relative z-10 shrink-0 object-contain drop-shadow-[0_6px_12px_rgba(124,58,237,0.14)]', motionClass)}
+                className={cn('relative z-10 shrink-0 object-contain drop-shadow-[0_6px_12px_rgba(99,85,216,0.14)]', motionClass)}
             />
         </span>
     );
@@ -152,11 +201,14 @@ export function Mascot({
                 <div
                     role="status"
                     aria-live="polite"
-                    className="cc-pop-in border-brand-light text-ink pointer-events-none absolute -top-12 left-1/2 z-30 -translate-x-1/2 rounded-2xl border-2 bg-white px-3.5 py-1.5 text-xs font-black whitespace-nowrap shadow-[0_6px_0_rgba(124,58,237,0.12),0_10px_24px_rgba(17,26,58,0.12)]"
+                    className={cn(
+                        'cc-pop-in border-brand-light text-ink pointer-events-none absolute z-30 w-max max-w-[min(14.5rem,calc(100vw-3rem))] rounded-2xl border-2 bg-white px-3.5 py-1.5 text-xs leading-snug font-black shadow-[0_4px_0_#DCD7F9,0_10px_24px_rgba(23,32,56,0.12)]',
+                        bubblePositionClass,
+                    )}
                 >
                     {bubbleText}
                     <span
-                        className="border-brand-light absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-r-2 border-b-2 bg-white"
+                        className={cn('border-brand-light absolute h-2.5 w-2.5 rotate-45 bg-white', bubbleTailClass)}
                         aria-hidden="true"
                     />
                 </div>
@@ -165,7 +217,10 @@ export function Mascot({
                 type="button"
                 onClick={handleInteract}
                 aria-label="Sapa maskot ChillCode"
-                className="focus-visible:outline-focus group relative inline-flex cursor-pointer items-center justify-center rounded-2xl p-0.5 transition-transform duration-150 [-webkit-tap-highlight-color:transparent] focus-visible:outline-3 focus-visible:outline-offset-2"
+                className={cn(
+                    'focus-visible:outline-focus group relative inline-flex cursor-pointer items-center justify-center transition-transform duration-150 [-webkit-tap-highlight-color:transparent] focus-visible:outline-3 focus-visible:outline-offset-2',
+                    isAvatar ? 'rounded-full' : 'rounded-2xl p-0.5',
+                )}
             >
                 {mascotArtwork}
             </button>

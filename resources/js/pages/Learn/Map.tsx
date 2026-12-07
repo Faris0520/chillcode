@@ -178,18 +178,16 @@ export default function Map({ units, summary }: LearnMapProps) {
             <Head title="Belajar Python - ChillCode" />
 
             <div className="space-y-7">
-                {/* Flagship Daily Command Hero Card */}
-                <section className="cc-duo-card cc-fade-up overflow-hidden rounded-[28px]">
-                    <div className="bg-gradient-to-b from-[#F7F6FE] to-white px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
+                {/* Flagship Daily Command Hero Card (no overflow-hidden so mascot bubble never clips) */}
+                <section className="cc-duo-card cc-fade-up rounded-[28px]">
+                    <div className="rounded-[26px] bg-gradient-to-b from-[#F7F6FE] to-white px-5 pt-5 pb-5 sm:px-6 sm:pt-6">
                         <div className="flex items-center gap-4">
-                            <div className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-[24px] border-2 border-[#DCD7F9] bg-[#F2F0FD]">
-                                <Mascot expression="cool" size={72} interactive showBubble />
+                            <div className="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full bg-[#F2F0FD] ring-2 ring-[#DCD7F9]">
+                                <Mascot expression="cool" size={68} interactive showBubble bubblePlacement="bottom-start" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <span className="bg-brand-soft text-brand-ink inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-extrabold">
-                                    {firstName ? `Halo, ${firstName}` : 'Halo'}
-                                </span>
-                                <h1 className="text-ink mt-1.5 text-[21px] leading-snug font-black tracking-tight sm:text-[23px]">
+                                <p className="text-muted text-sm font-extrabold">{firstName ? `Halo, ${firstName}` : 'Halo'}</p>
+                                <h1 className="text-ink mt-0.5 text-[21px] leading-snug font-black tracking-tight sm:text-[23px]">
                                     Santai 5 menit, yuk lanjut
                                 </h1>
                             </div>
