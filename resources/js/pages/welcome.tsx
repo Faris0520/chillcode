@@ -1,4 +1,5 @@
 import { Mascot } from '@/components/Mascot';
+import { WelcomePractice } from '@/components/WelcomePractice';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -230,9 +231,12 @@ export default function Welcome() {
                             Baca sebentar, lalu langsung latihan
                         </h2>
                         <p className="text-body mt-1 max-w-[52ch] text-base leading-relaxed">
-                            Tiap pelajaran dibuka dengan materi singkat, lalu soal interaktif dalam empat bentuk:
+                            Tiap pelajaran dibuka dengan materi singkat, lalu soal yang langsung diperiksa. Coba dua soal dari{' '}
+                            <span lang="en">Printing a Message</span>.
                         </p>
-                        <ul className="mt-4 flex flex-wrap gap-2">
+                        <WelcomePractice startHref={startHref} startLabel={isSignedIn ? 'Lanjut belajar' : 'Mulai pelajaran pertama'} />
+                        <p className="text-body mt-6 text-base">Di pelajaran lengkap ada empat bentuk soal:</p>
+                        <ul className="mt-3 flex flex-wrap gap-2">
                             {questionTypes.map((type) => (
                                 <li
                                     key={type}
