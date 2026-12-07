@@ -10,8 +10,8 @@ import { ToastContainer, fireToast } from '@/components/Toast';
 import { Translation } from '@/components/Translation';
 import { errorMessage, http } from '@/lib/http';
 import { Head, Link, router } from '@inertiajs/react';
-import { Award, BookmarkPlus, Flame, TrendingUp, X, Zap } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Award, BookmarkPlus, Flame, Info, Languages, TrendingUp, X, Zap } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 interface TermItem {
     id: number;
@@ -78,9 +78,49 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
     const [finishing, setFinishing] = useState(false);
     const [exitOpen, setExitOpen] = useState(false);
     const [openTermId, setOpenTermId] = useState<number | null>(null);
+    const [readProgress, setReadProgress] = useState(0);
     const [preAttemptTranslationCount, setPreAttemptTranslationCount] = useState(0);
     const preAttemptTranslationCountRef = useRef(0);
     const retriedQuestionIds = useRef<Set<number>>(new Set());
+
+    useEffect(() => {
+        if (step !== 'lesson') {
+            setReadProgress(0);
+            return;
+        }
+
+        function updateScrollProgress() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            if (docHeight <= 10) {
+                setReadProgress(1);
+                return;
+            }
+            setReadProgress(Math.min(1, Math.max(0, scrollTop / docHeight)));
+        }
+
+        updateScrollProgress();
+        window.addEventListener('scroll', updateScrollProgress, { passive: true });
+        window.addEventListener('resize', updateScrollProgress, { passive: true });
+
+        return () => {
+            window.removeEventListener('scroll', updateScrollProgress);
+            window.removeEventListener('resize', updateScrollProgress);
+        };
+    }, [step]);
+
+    useEffect(() => {
+        if (openTermId === null) return;
+
+        function onKeyDown(event: KeyboardEvent) {
+            if (event.key === 'Escape') {
+                setOpenTermId(null);
+            }
+        }
+
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [openTermId]);
 
     const currentQuestion = queue[index] ?? null;
     const isRetry = originalCount > 0 && index >= originalCount;
@@ -227,90 +267,153 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                 <p className="text-body text-sm font-semibold">Kamu bisa mulai percobaan baru saat membuka materi ini lagi.</p>
             </Modal>
 
-            <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-white">
+            <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col bg-white sm:shadow-[0_0_40px_rgba(17,26,58,0.06)]">
                 {step === 'lesson' && (
                     <div className="flex min-h-dvh flex-1 flex-col">
-                        <header className="border-line flex h-14 shrink-0 items-center justify-between border-b px-4">
-                            <Link
-                                href={route('learn')}
-                                className="text-muted hover:bg-brand-soft hover:text-brand flex h-11 w-11 items-center justify-center rounded-full"
-                                aria-label="Kembali ke peta"
-                            >
-                                <X className="h-6 w-6" />
-                            </Link>
-                            <span className="text-ink min-w-0 truncate text-center text-xs font-black">
-                                {lesson.unit_position ? `Unit ${lesson.unit_position}` : 'Materi'}
-                                {lesson.position ? ` · Pelajaran ${lesson.position}` : ''}
-                            </span>
-                            <span className="text-muted w-11 text-right text-xs font-black">{questionCount} soal</span>
+                        {/* Sticky Header with Reading Progress Bar (fixes clipped header bug) */}
+                        <header className="border-line/80 sticky top-0 z-20 shrink-0 border-b bg-white/90 backdrop-blur-md">
+                            <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-4">
+                                <Link
+                                    href={route('learn')}
+                                    className="text-muted hover:bg-brand-soft hover:text-brand-ink focus-visible:outline-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                                    aria-label="Kembali ke peta"
+                                >
+                                    <X className="h-5 w-5" strokeWidth={2.4} />
+                                </Link>
+                                <span className="text-ink min-w-0 truncate text-center text-xs font-extrabold sm:text-sm">
+                                    {lesson.unit_position ? `Unit ${lesson.unit_position}` : 'Materi'}
+                                    {lesson.position ? ` · Pelajaran ${lesson.position}` : ''}
+                                </span>
+                                <span className="bg-snow text-muted shrink-0 rounded-lg px-2.5 py-1 text-xs font-extrabold tabular-nums">
+                                    {questionCount} soal
+                                </span>
+                            </div>
+                            {/* Smooth Reading Progress Indicator */}
+                            <div className="bg-line/60 h-[3px] w-full overflow-hidden" aria-hidden="true">
+                                <div
+                                    className="bg-brand h-full w-full origin-left transition-transform duration-150 ease-out"
+                                    style={{ transform: `scaleX(${readProgress})` }}
+                                />
+                            </div>
                         </header>
 
-                        <main className="flex-1 space-y-5 overflow-y-auto px-4 py-5">
-                            <div className="border-line bg-snow flex items-start gap-3 rounded-2xl border p-4">
-                                <Mascot expression="think" size={54} />
-                                <p className="text-body text-sm leading-relaxed font-semibold">
-                                    Baca materinya dulu. Jawaban latihan diperiksa setelah kamu menekan Periksa.
-                                </p>
+                        <main className="flex-1 space-y-6 px-4 py-5 sm:px-5 sm:py-6">
+                            {/* Mascot Speech Bubble */}
+                            <div className="cc-fade-up flex items-center gap-3.5">
+                                <Mascot expression="think" size={58} className="shrink-0" />
+                                <div className="border-line bg-snow/90 relative flex-1 rounded-2xl border px-4 py-3">
+                                    <span
+                                        className="border-line bg-snow/90 absolute top-1/2 -left-1.5 h-3 w-3 -translate-y-1/2 rotate-45 border-b border-l"
+                                        aria-hidden="true"
+                                    />
+                                    <p className="text-body relative text-sm leading-relaxed font-semibold">
+                                        Baca materinya dulu. Jawaban latihan diperiksa setelah kamu menekan <span className="text-ink font-extrabold">Periksa</span>.
+                                    </p>
+                                </div>
                             </div>
 
-                            <div className="space-y-2">
-                                <span className="bg-brand-soft text-brand inline-flex rounded-full px-3 py-0.5 text-xs font-black tracking-wider uppercase">
-                                    {levelLabels[lesson.translation_level]}
+                            {/* Single Non-Duplicated Lesson Heading */}
+                            <div className="cc-fade-up space-y-2" style={{ animationDelay: '50ms' }}>
+                                <span className="bg-brand-soft text-brand-ink border-brand-light/60 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-extrabold">
+                                    <Languages className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                                    <span>{levelLabels[lesson.translation_level]}</span>
                                 </span>
-                                <h1 className="text-2xl leading-tight font-black">{lesson.title}</h1>
+                                <h1 className="text-ink text-2xl leading-tight font-black tracking-tight sm:text-[26px]">
+                                    {lesson.title}
+                                </h1>
                                 {lesson.unit_title && <p className="text-muted text-sm font-bold">{lesson.unit_title}</p>}
                             </div>
 
-                            <Translation
-                                text={lesson.content_html}
-                                translation={lesson.content_translation}
-                                translationHtml={lesson.content_translation_html}
-                                level={lesson.translation_level}
-                                context="lesson"
-                                terms={terms}
-                                onOpen={recordTranslationOpen}
-                            />
+                            {/* Lesson Content + Translation + Separated Common Mistakes */}
+                            <div className="cc-fade-up" style={{ animationDelay: '100ms' }}>
+                                <Translation
+                                    text={lesson.content_html}
+                                    translation={lesson.content_translation}
+                                    translationHtml={lesson.content_translation_html}
+                                    level={lesson.translation_level}
+                                    context="lesson"
+                                    terms={terms}
+                                    stripLeadingHeading
+                                    onOpen={recordTranslationOpen}
+                                />
+                            </div>
 
+                            {/* Interactive Code Example Card */}
                             {lesson.code_example && (
-                                <div className="space-y-2">
-                                    <p className="text-muted text-xs font-black tracking-wider uppercase">Contoh kode</p>
-                                    <CodeBlock>{lesson.code_example}</CodeBlock>
-                                </div>
+                                <section className="cc-fade-up space-y-2.5" style={{ animationDelay: '140ms' }} aria-label="Contoh kode">
+                                    <h2 className="text-ink text-sm font-extrabold">Contoh kode</h2>
+                                    <CodeBlock showOutput>{lesson.code_example}</CodeBlock>
+                                </section>
                             )}
 
+                            {/* Interactive Key Term Chips & Animated Definition Sheet */}
                             {terms.length > 0 && lesson.translation_level !== 'minimal' && (
-                                <div className="space-y-2">
-                                    <p className="text-muted text-xs font-black tracking-wider uppercase">Istilah kunci</p>
+                                <section className="cc-fade-up space-y-3" style={{ animationDelay: '180ms' }} aria-label="Istilah kunci">
+                                    <div className="flex items-baseline justify-between gap-2">
+                                        <h2 className="text-ink text-sm font-extrabold">Istilah kunci</h2>
+                                        <span className="text-muted text-xs font-semibold">Ketuk untuk lihat arti</span>
+                                    </div>
                                     <ul className="flex flex-wrap gap-2">
-                                        {terms.map((term) => (
-                                            <li key={term.id}>
-                                                <button
-                                                    type="button"
-                                                    aria-expanded={openTermId === term.id}
-                                                    onClick={() => setOpenTermId((current) => (current === term.id ? null : term.id))}
-                                                    className="bg-brand-soft text-brand focus-visible:outline-focus rounded-full px-3 py-1.5 text-sm font-black focus-visible:outline-3 focus-visible:outline-offset-2"
-                                                >
-                                                    {term.term}
-                                                </button>
-                                            </li>
-                                        ))}
+                                        {terms.map((term) => {
+                                            const active = openTermId === term.id;
+
+                                            return (
+                                                <li key={term.id}>
+                                                    <button
+                                                        type="button"
+                                                        aria-expanded={active}
+                                                        onClick={() => setOpenTermId((current) => (current === term.id ? null : term.id))}
+                                                        className={`focus-visible:outline-focus inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-extrabold transition-[background-color,border-color,color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                                                            active
+                                                                ? 'border-brand bg-brand text-white shadow-[0_3px_0_var(--color-brand-dark)]'
+                                                                : 'border-brand-light/70 bg-brand-soft text-brand-ink hover:border-brand'
+                                                        }`}
+                                                    >
+                                                        <span className="border-b border-dotted border-current">{term.term}</span>
+                                                        <Info className="h-3.5 w-3.5 shrink-0 opacity-85" strokeWidth={2.2} aria-hidden="true" />
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
                                     </ul>
+
                                     {terms
                                         .filter((term) => term.id === openTermId)
                                         .map((term) => (
-                                            <p key={term.id} className="text-body text-sm font-semibold">
-                                                <span className="text-brand font-black">{term.term}: </span>
-                                                {term.meaning}
-                                            </p>
+                                            <div
+                                                key={term.id}
+                                                role="region"
+                                                aria-label={`Arti istilah ${term.term}`}
+                                                className="cc-pop-in border-brand-light bg-brand-soft/75 flex items-start justify-between gap-3 rounded-2xl border p-4 shadow-[0_6px_18px_rgba(17,26,58,0.06)]"
+                                            >
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="text-brand-ink font-mono text-xs font-extrabold">{term.term}</p>
+                                                    <p className="text-ink mt-1 text-sm leading-relaxed font-bold">{term.meaning}</p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setOpenTermId(null)}
+                                                    aria-label="Tutup arti istilah"
+                                                    className="text-muted hover:text-ink hover:bg-brand/10 focus-visible:outline-focus flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors focus-visible:outline-2"
+                                                >
+                                                    <X className="h-4 w-4" aria-hidden="true" />
+                                                </button>
+                                            </div>
                                         ))}
-                                </div>
+                                </section>
                             )}
                         </main>
 
-                        <div className="border-line sticky bottom-0 space-y-3 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                            {error && <p className="text-cherry text-sm font-bold">{error}</p>}
+                        <div className="border-line/80 sticky bottom-0 z-10 space-y-3 border-t bg-white/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+                            {error && (
+                                <p className="bg-cherry-soft text-cherry rounded-xl px-3.5 py-2.5 text-sm font-bold" role="alert">
+                                    {error}
+                                </p>
+                            )}
                             <ChillButton
                                 type="button"
+                                size="lg"
+                                shimmer
                                 className="w-full"
                                 loading={starting}
                                 disabled={questionCount === 0}
