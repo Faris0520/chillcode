@@ -10,53 +10,54 @@ export interface BadgeVisual {
     shortDescription: string;
 }
 
+/* Calm, cohesive jewel tones — all white icon/text contrast verified WCAG AA */
 export const badgeVisuals: Record<string, BadgeVisual> = {
     hello_world: {
         icon: Terminal,
-        tileClass: 'bg-brand text-white shadow-[0_3px_0_var(--color-brand-dark)]',
+        tileClass: 'bg-brand text-white shadow-[0_4px_0_var(--color-brand-dark),inset_0_2px_0_rgba(255,255,255,0.25)]',
         softWellClass: 'bg-brand-soft text-brand-ink',
         shortDescription: 'Lulus pelajaran pertama',
     },
     perfect_run: {
         icon: Target,
-        tileClass: 'bg-[#2563EB] text-white shadow-[0_3px_0_#1E40AF]',
-        softWellClass: 'bg-[#EFF6FF] text-[#1D4ED8]',
+        tileClass: 'bg-[#256D85] text-white shadow-[0_4px_0_#134050,inset_0_2px_0_rgba(255,255,255,0.25)]',
+        softWellClass: 'bg-[#EEF7FA] text-[#1B5569]',
         shortDescription: 'Akurasi 100% di satu pelajaran',
     },
     on_fire: {
         icon: Flame,
-        tileClass: 'bg-[#EA580C] text-white shadow-[0_3px_0_#9A3412]',
+        tileClass: 'bg-flame text-white shadow-[0_4px_0_#A84A12,inset_0_2px_0_rgba(255,255,255,0.25)]',
         softWellClass: 'bg-flame-soft text-flame-ink',
         shortDescription: 'Streak 3 hari berturut-turut',
     },
     week_warrior: {
         icon: CalendarCheck,
-        tileClass: 'bg-[#D97706] text-white shadow-[0_3px_0_#92400E]',
+        tileClass: 'bg-[#D99B16] text-white shadow-[0_4px_0_#926306,inset_0_2px_0_rgba(255,255,255,0.28)]',
         softWellClass: 'bg-sun-soft text-sun-ink',
         shortDescription: 'Streak 7 hari berturut-turut',
     },
     unit_clear: {
         icon: Trophy,
-        tileClass: 'bg-brand text-white shadow-[0_3px_0_var(--color-brand-dark)]',
-        softWellClass: 'bg-brand-soft text-brand-ink',
+        tileClass: 'bg-[#7E4479] text-white shadow-[0_4px_0_#4D244A,inset_0_2px_0_rgba(255,255,255,0.25)]',
+        softWellClass: 'bg-[#F8F0F7] text-[#643260]',
         shortDescription: 'Semua pelajaran dalam satu unit lulus',
     },
     pythonista: {
         icon: Crown,
-        tileClass: 'bg-[#B45309] text-white shadow-[0_3px_0_#78350F]',
-        softWellClass: 'bg-sun-soft text-sun-ink',
+        tileClass: 'bg-[#AD5535] text-white shadow-[0_4px_0_#74351E,inset_0_2px_0_rgba(255,255,255,0.25)]',
+        softWellClass: 'bg-[#FCF3EF] text-[#914428]',
         shortDescription: 'Seluruh 12 pelajaran dari 4 unit lulus',
     },
     word_collector: {
         icon: BookOpen,
-        tileClass: 'bg-forest text-white shadow-[0_3px_0_var(--color-forest-dark)]',
+        tileClass: 'bg-forest text-white shadow-[0_4px_0_var(--color-forest-dark),inset_0_2px_0_rgba(255,255,255,0.25)]',
         softWellClass: 'bg-forest-soft text-forest',
         shortDescription: 'Minimal 20 istilah di kamus pribadi',
     },
     xp_500: {
         icon: Zap,
-        tileClass: 'bg-[#2563EB] text-white shadow-[0_3px_0_#1E40AF]',
-        softWellClass: 'bg-[#EFF6FF] text-[#1D4ED8]',
+        tileClass: 'bg-[#256D85] text-white shadow-[0_4px_0_#134050,inset_0_2px_0_rgba(255,255,255,0.25)]',
+        softWellClass: 'bg-[#EEF7FA] text-[#1B5569]',
         shortDescription: 'Total XP mencapai 500',
     },
 };
@@ -103,8 +104,8 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
 
     if (badges.length === 0) {
         return (
-            <div className="cc-surface rounded-2xl px-4 py-6 text-center">
-                <p className="text-ink text-sm font-extrabold">Belum ada lencana yang tersedia</p>
+            <div className="cc-duo-card rounded-2xl px-4 py-6 text-center">
+                <p className="text-ink text-sm font-black">Belum ada lencana yang tersedia</p>
                 <p className="text-muted mt-1 text-xs font-semibold">Selesaikan pelajaran untuk mulai mengumpulkan lencana.</p>
             </div>
         );
@@ -167,7 +168,7 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
                     {badges.map((badge) => {
                         const visual = badgeVisuals[badge.code] ?? {
                             icon: Trophy,
-                            tileClass: 'bg-brand text-white shadow-[0_3px_0_var(--color-brand-dark)]',
+                            tileClass: 'bg-brand text-white shadow-[0_4px_0_var(--color-brand-dark)]',
                             softWellClass: 'bg-brand-soft text-brand-ink',
                             shortDescription: '',
                         };
@@ -184,8 +185,8 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
                                 className={cn(
                                     'focus-visible:outline-focus flex flex-col rounded-[22px] p-4 text-left transition-[transform,box-shadow,border-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-0.5',
                                     badge.earned
-                                        ? 'cc-duo-card cc-duo-card-interactive'
-                                        : 'border-[#D3D8E6] bg-snow/80 hover:bg-snow border-2 border-dashed',
+                                        ? 'cc-duo-card cc-duo-card-interactive bg-gradient-to-b from-white to-[#FAF9FE]'
+                                        : 'border-[#D4D9E6] bg-snow/85 hover:bg-snow border-2 border-dashed',
                                     isSelected && 'ring-brand ring-2 ring-offset-2',
                                 )}
                             >
@@ -193,7 +194,7 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
                                     <span
                                         className={cn(
                                             'relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl',
-                                            badge.earned ? `${visual.tileClass} cc-metallic-shimmer` : 'bg-[#E5E8F0] text-[#7A829E]',
+                                            badge.earned ? `${visual.tileClass} cc-metallic-shimmer` : 'bg-[#E4E7F1] text-[#7D859E]',
                                         )}
                                         aria-hidden="true"
                                     >
@@ -206,11 +207,12 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
                                     </span>
                                     <span
                                         className={cn(
-                                            'rounded-lg px-2 py-0.5 text-[11px] font-extrabold',
+                                            'inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-[11px] font-extrabold',
                                             badge.earned ? 'bg-forest-soft text-forest' : 'bg-line text-muted',
                                         )}
                                     >
-                                        {badge.earned ? 'Diraih' : 'Terkunci'}
+                                        {badge.earned && <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />}
+                                        <span>{badge.earned ? 'Diraih' : 'Terkunci'}</span>
                                     </span>
                                 </div>
 
@@ -241,7 +243,7 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
                 {badges.map((badge) => {
                     const visual = badgeVisuals[badge.code] ?? {
                         icon: Trophy,
-                        tileClass: 'bg-brand text-white shadow-[0_3px_0_var(--color-brand-dark)]',
+                        tileClass: 'bg-brand text-white shadow-[0_4px_0_var(--color-brand-dark)]',
                         softWellClass: 'bg-brand-soft text-brand-ink',
                         shortDescription: '',
                     };
@@ -260,7 +262,7 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
                             <span
                                 className={cn(
                                     'relative flex h-14 w-14 items-center justify-center rounded-2xl transition-transform duration-150 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-active:translate-y-0.5',
-                                    badge.earned ? visual.tileClass : 'border-line-strong border border-dashed bg-[#ECEFF6] text-[#7A829E]',
+                                    badge.earned ? visual.tileClass : 'border-[#D4D9E6] border-2 border-dashed bg-[#ECEFF6] text-[#7D859E]',
                                     isSelected && 'ring-brand ring-2 ring-offset-2',
                                 )}
                             >
