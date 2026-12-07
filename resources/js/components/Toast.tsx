@@ -1,8 +1,8 @@
+import { cn } from '@/lib/utils';
+import { type SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
 import { Check, Info, X, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { cn } from '@/lib/utils';
-import { type SharedData } from '@/types';
 
 type ToastType = 'success' | 'error' | 'info';
 
@@ -27,7 +27,7 @@ const icons: Record<ToastType, React.ComponentType<{ className?: string }>> = {
 const styles: Record<ToastType, string> = {
     success: 'bg-forest-soft border-forest/30 text-forest',
     error: 'bg-cherry-soft border-cherry/30 text-cherry',
-    info: 'bg-brand-soft border-brand-light text-brand',
+    info: 'bg-brand-soft border-brand-light text-brand-ink',
 };
 
 export function ToastContainer() {
@@ -39,7 +39,7 @@ export function ToastContainer() {
         setToasts((prev) => [...prev, { id, type, text }]);
         setTimeout(() => {
             setToasts((prev) => prev.filter((t) => t.id !== id));
-        }, 3000);
+        }, 3200);
     }, []);
 
     useEffect(() => {
@@ -65,7 +65,7 @@ export function ToastContainer() {
 
     return (
         <div
-            className="fixed left-1/2 top-4 z-50 flex w-full max-w-sm -translate-x-1/2 flex-col gap-2 px-4"
+            className="fixed top-4 left-1/2 z-50 flex w-full max-w-sm -translate-x-1/2 flex-col gap-2 px-4"
             aria-live="polite"
         >
             {toasts.map((toast) => {
@@ -74,19 +74,20 @@ export function ToastContainer() {
                     <div
                         key={toast.id}
                         className={cn(
-                            'flex items-center gap-3 rounded-xl border p-3 text-sm font-semibold shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2',
+                            'cc-pop-in flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-bold shadow-[0_8px_24px_rgba(17,26,58,0.12)]',
                             styles[toast.type],
                         )}
                         role="alert"
                     >
-                        <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                        <span className="flex-1">{toast.text}</span>
+                        <Icon className="h-5 w-5 shrink-0 stroke-[2.2]" aria-hidden="true" />
+                        <span className="flex-1 leading-snug">{toast.text}</span>
                         <button
+                            type="button"
                             onClick={() => dismiss(toast.id)}
-                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+                            className="focus-visible:outline-focus flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-black/5 focus-visible:outline-2"
                             aria-label="Tutup notifikasi"
                         >
-                            <X className="h-3.5 w-3.5" />
+                            <X className="h-4 w-4" aria-hidden="true" />
                         </button>
                     </div>
                 );
@@ -94,4 +95,3 @@ export function ToastContainer() {
         </div>
     );
 }
-

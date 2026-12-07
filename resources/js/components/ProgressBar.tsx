@@ -1,14 +1,54 @@
 import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
 
 interface ProgressBarProps {
     value: number;
     max: number;
     className?: string;
     barClassName?: string;
+    shimmer?: boolean;
+    animateOnMount?: boolean;
+    label?: string;
 }
 
-export function ProgressBar({ value, max, className, barClassName }: ProgressBarProps) {
-    const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+export function ProgressBar({
+    value,
+    max,
+    className,
+    barClassName,
+    shimmer = false,
+    animateOnMount = false,
+    label,
+}: ProgressBarProps) {
+    const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((value / max) * 100))) : 0;
+    const [mounted, setMounted] = useState(!animateOnMount);
+
+    useEffect(() => {
+        if (!animateOnMount) {
+            setMounted(true);
+            return;
+        }
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+            setMounted(true);
+            return;
+        }
+
+        let inner = 0;
+        const outer = requestAnimationFrame(() => {
+            inner = requestAnimationFrame(() => setMounted(true));
+        });
+
+        return () => {
+            cancelAnimationFrame(outer);
+            if (inner !== 0) {
+                cancelAnimationFrame(inner);
+            }
+        };
+    }, [animateOnMount]);
+
+    const displayPct = mounted ? pct : 0;
 
     return (
         <div
@@ -16,17 +56,17 @@ export function ProgressBar({ value, max, className, barClassName }: ProgressBar
             aria-valuenow={value}
             aria-valuemin={0}
             aria-valuemax={max}
-            aria-label={`${pct}% selesai`}
-            className={cn('h-3 w-full overflow-hidden rounded-full bg-line', className)}
+            aria-label={label ?? `${pct}% selesai`}
+            className={cn('h-3 w-full overflow-hidden rounded-full bg-[#E8ECF4]', className)}
         >
             <div
                 className={cn(
-                    'h-full rounded-full bg-brand transition-[width] duration-300',
+                    'relative h-full rounded-full bg-brand transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+                    shimmer && displayPct > 0 && 'cc-shimmer-track',
                     barClassName,
                 )}
-                style={{ width: `${pct}%` }}
+                style={{ width: `${displayPct}%` }}
             />
         </div>
     );
 }
-
