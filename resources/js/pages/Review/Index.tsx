@@ -11,6 +11,7 @@ import { SoundToggle } from '@/components/SoundToggle';
 import { fireToast } from '@/components/Toast';
 import AppLayout from '@/layouts/AppLayout';
 import { errorMessage, http } from '@/lib/http';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { type ReviewAnswerFeedback, type ReviewCard, type ReviewPageProps, type ReviewSummary } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -130,6 +131,7 @@ export default function Index({
                 });
 
                 setFeedback(data);
+                soundManager.play(data.remembered ? 'correct' : 'wrong');
             } catch (caught) {
                 setError(errorMessage(caught));
             } finally {
@@ -195,6 +197,7 @@ export default function Index({
             if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
                 event.preventDefault();
                 setRevealed(true);
+                soundManager.play('utility_pop');
                 return;
             }
 
@@ -438,7 +441,16 @@ export default function Index({
                                 <p className="text-muted text-sm font-medium">
                                     Coba ingat artinya terlebih dahulu sebelum membuka jawaban.
                                 </p>
-                                <ChillButton type="button" variant="secondary" size="lg" className="w-full" onClick={() => setRevealed(true)}>
+                                <ChillButton
+                                    type="button"
+                                    variant="secondary"
+                                    size="lg"
+                                    className="w-full"
+                                    onClick={() => {
+                                        setRevealed(true);
+                                        soundManager.play('utility_pop');
+                                    }}
+                                >
                                     <Eye className="h-4 w-4 stroke-[2.2]" aria-hidden="true" />
                                     <span>Lihat jawaban</span>
                                 </ChillButton>

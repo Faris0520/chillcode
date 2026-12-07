@@ -12,6 +12,7 @@ import { type AnswerResult, type PlayerQuestion, type QuestionAnswer } from '@/c
 import { ToastContainer, fireToast } from '@/components/Toast';
 import { Translation } from '@/components/Translation';
 import { errorMessage, http } from '@/lib/http';
+import { soundManager } from '@/lib/sound-manager';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRight, Award, BookmarkPlus, CheckCircle2, Flame, Info, Languages, TrendingUp, X, XCircle, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -193,9 +194,16 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             setLastResult(data);
 
             if (data.is_correct) {
-                setCombo((prev) => prev + 1);
+                const nextCombo = combo + 1;
+                setCombo(nextCombo);
+                if (nextCombo >= 2) {
+                    soundManager.play('combo', { comboStep: nextCombo });
+                } else {
+                    soundManager.play('correct');
+                }
             } else {
                 setCombo(0);
+                soundManager.play('wrong');
             }
 
             if (data.is_correct && !isRetry) {
