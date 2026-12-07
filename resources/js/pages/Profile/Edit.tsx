@@ -1,6 +1,7 @@
 import { BadgeGrid } from '@/components/BadgeGrid';
 import { ChillButton } from '@/components/ChillButton';
 import { ChillCard } from '@/components/ChillCard';
+import { CountUp } from '@/components/CountUp';
 import { Mascot } from '@/components/Mascot';
 import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
@@ -56,7 +57,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
     });
 
     const earnedBadgeCount = badges.filter((badge) => badge.earned).length;
-    const xpRemaining = 100 - stats.level_progress;
+    const xpRemaining = Math.max(0, 100 - stats.level_progress);
 
     function handleSelectDailyGoal(goal: number) {
         if (goal === profile.daily_goal || savingGoal !== null) {
@@ -127,11 +128,16 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
             <Head title="Profil - ChillCode" />
 
             <div className="space-y-6">
-                <section className="flex items-center gap-4">
-                    <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-[22px] border-2 border-brand-light/70 bg-brand-soft">
-                        <Mascot size={62} />
+                {/* Aesthetic Profile Header Card with Soft Gradient Ring */}
+                <section className="cc-surface cc-fade-up flex items-center gap-4 rounded-[28px] p-5">
+                    <div className="relative shrink-0">
+                        <div className="rounded-[24px] bg-gradient-to-br from-[#7C3AED] via-[#6366F1] to-[#C4B5FD] p-[2.5px] shadow-[0_6px_18px_rgba(124,58,237,0.18)]">
+                            <div className="bg-brand-soft flex h-20 w-20 items-center justify-center rounded-[21.5px]">
+                                <Mascot size={66} interactive showBubble />
+                            </div>
+                        </div>
                         <span
-                            className="bg-ink absolute -right-1.5 -bottom-1.5 flex h-7 min-w-7 items-center justify-center rounded-lg border-2 border-white px-1.5 text-xs font-black text-white tabular-nums"
+                            className="cc-pop-in bg-ink absolute -right-1.5 -bottom-1.5 flex h-7 min-w-7 items-center justify-center rounded-xl border-2 border-white px-1.5 text-xs font-black text-white tabular-nums shadow-sm"
                             aria-label={`Level ${stats.level}`}
                         >
                             {stats.level}
@@ -141,68 +147,93 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                     <div className="min-w-0 flex-1">
                         <h1 className="text-ink truncate text-2xl leading-tight font-black tracking-tight">{profile.name}</h1>
                         <p className="text-body mt-0.5 truncate text-sm font-medium">{profile.email}</p>
-                        <p className="text-muted mt-1 inline-flex items-center gap-1.5 text-xs font-semibold">
+                        <p className="text-muted mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold">
                             <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>{formatJoinedDate(profile.joined_at)}</span>
                         </p>
                     </div>
                 </section>
 
-                <section className="space-y-3" aria-labelledby="heading-stats">
+                {/* Statistics Section with Pastel Icon Wells & Animated Count-Up */}
+                <section className="cc-fade-up space-y-3" style={{ animationDelay: '60ms' }} aria-labelledby="heading-stats">
                     <h2 id="heading-stats" className="text-ink text-lg font-black">
                         Statistik
                     </h2>
 
                     <div className="grid grid-cols-2 gap-3">
-                        <ChillCard className="flex items-center gap-3 rounded-[20px] p-4">
-                            <Flame className="h-6 w-6 shrink-0 fill-[#FF9600] text-[#FF9600]" aria-hidden="true" />
-                            <div className="min-w-0">
-                                <p className="text-ink text-xl leading-none font-black tabular-nums">{stats.streak}</p>
-                                <p className="text-muted mt-1 text-xs font-semibold">hari streak</p>
-                                <p className="text-muted text-[11px] font-bold tabular-nums">Rekor {stats.longest_streak} hari</p>
-                            </div>
-                        </ChillCard>
-
-                        <ChillCard className="flex items-center gap-3 rounded-[20px] p-4">
-                            <Zap className="h-6 w-6 shrink-0 fill-[#FFC800] text-[#FFC800]" aria-hidden="true" />
-                            <div className="min-w-0">
-                                <p className="text-ink text-xl leading-none font-black tabular-nums">{stats.xp}</p>
-                                <p className="text-muted mt-1 text-xs font-semibold">total XP</p>
-                            </div>
-                        </ChillCard>
-
-                        <ChillCard className="flex items-center gap-3 rounded-[20px] p-4">
-                            <BookCheck className="text-brand h-6 w-6 shrink-0 stroke-[2.2]" aria-hidden="true" />
+                        <ChillCard interactive className="flex items-start gap-3 p-4">
+                            <span className="bg-flame-soft text-flame-ink flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                                <Flame className="fill-flame text-flame h-5 w-5" aria-hidden="true" />
+                            </span>
                             <div className="min-w-0">
                                 <p className="text-ink text-xl leading-none font-black tabular-nums">
-                                    {stats.lessons_passed}
-                                    <span className="text-muted text-sm font-bold">/{stats.lessons_total}</span>
+                                    <CountUp to={stats.streak} durationMs={650} />
                                 </p>
-                                <p className="text-muted mt-1 text-xs font-semibold">pelajaran lulus</p>
+                                <p className="text-body mt-1 text-xs font-bold">hari streak</p>
+                                <p className="text-muted mt-0.5 text-[11px] font-semibold tabular-nums">Rekor {stats.longest_streak} hari</p>
                             </div>
                         </ChillCard>
 
-                        <ChillCard className="flex items-center gap-3 rounded-[20px] p-4">
-                            <BookOpen className="h-6 w-6 shrink-0 stroke-[2.2] text-[#2B6FEA]" aria-hidden="true" />
+                        <ChillCard interactive className="flex items-start gap-3 p-4">
+                            <span className="bg-sun-soft text-sun-ink flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                                <Zap className="fill-sun text-sun h-5 w-5" aria-hidden="true" />
+                            </span>
                             <div className="min-w-0">
-                                <p className="text-ink text-xl leading-none font-black tabular-nums">{stats.terms_in_dictionary}</p>
-                                <p className="text-muted mt-1 text-xs font-semibold">istilah di kamus</p>
+                                <p className="text-ink text-xl leading-none font-black tabular-nums">
+                                    <CountUp to={stats.xp} durationMs={720} delayMs={60} />
+                                </p>
+                                <p className="text-body mt-1 text-xs font-bold">total XP</p>
+                                <p className="text-muted mt-0.5 text-[11px] font-semibold tabular-nums">Level {stats.level}</p>
+                            </div>
+                        </ChillCard>
+
+                        <ChillCard interactive className="flex items-start gap-3 p-4">
+                            <span className="bg-brand-soft text-brand-ink flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                                <BookCheck className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-ink text-xl leading-none font-black tabular-nums">
+                                    <CountUp to={stats.lessons_passed} durationMs={650} delayMs={110} />
+                                    <span className="text-muted text-sm font-bold">/{stats.lessons_total}</span>
+                                </p>
+                                <p className="text-body mt-1 text-xs font-bold">pelajaran lulus</p>
+                            </div>
+                        </ChillCard>
+
+                        <ChillCard interactive className="flex items-start gap-3 p-4">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#1D4ED8]">
+                                <BookOpen className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-ink text-xl leading-none font-black tabular-nums">
+                                    <CountUp to={stats.terms_in_dictionary} durationMs={650} delayMs={160} />
+                                </p>
+                                <p className="text-body mt-1 text-xs font-bold">istilah di kamus</p>
                             </div>
                         </ChillCard>
                     </div>
 
-                    <ChillCard className="space-y-2.5 rounded-[20px] p-4">
-                        <div className="flex items-baseline justify-between gap-2 text-xs tabular-nums">
+                    {/* Level Progress Card */}
+                    <ChillCard className="space-y-3 p-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs tabular-nums">
                             <span className="text-ink font-black">Level {stats.level}</span>
-                            <span className="text-muted font-bold">
+                            <span className="bg-sun-soft text-sun-ink rounded-lg px-2 py-0.5 font-extrabold">
                                 {xpRemaining} XP lagi ke Level {stats.level + 1}
                             </span>
                         </div>
-                        <ProgressBar value={stats.level_progress} max={100} className="bg-[#E8EDF5]" barClassName="bg-sun" />
+                        <ProgressBar
+                            value={stats.level_progress}
+                            max={100}
+                            animateOnMount
+                            shimmer
+                            barClassName="bg-sun"
+                            label={`Progres Level ${stats.level}: ${stats.level_progress} dari 100 XP`}
+                        />
                     </ChillCard>
                 </section>
 
-                <section className="space-y-3" aria-labelledby="heading-profile-badges">
+                {/* Interactive Badge Gallery */}
+                <section className="cc-fade-up space-y-3" style={{ animationDelay: '120ms' }} aria-labelledby="heading-profile-badges">
                     <div className="flex items-baseline justify-between gap-2">
                         <h2 id="heading-profile-badges" className="text-ink text-lg font-black">
                             Lencana
@@ -215,7 +246,8 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                     <BadgeGrid badges={badges} />
                 </section>
 
-                <section className="space-y-3" aria-labelledby="heading-daily-goal">
+                {/* Daily Goal Selector */}
+                <section className="cc-fade-up space-y-3" style={{ animationDelay: '160ms' }} aria-labelledby="heading-daily-goal">
                     <h2 id="heading-daily-goal" className="text-ink text-lg font-black">
                         Target harian
                     </h2>
@@ -234,10 +266,10 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                                     disabled={savingGoal !== null}
                                     onClick={() => handleSelectDailyGoal(option.value)}
                                     className={cn(
-                                        'focus-visible:outline-focus flex min-h-[68px] flex-col items-center justify-center rounded-2xl border-2 px-1 py-2 text-center transition-[color,background-color,border-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60',
+                                        'focus-visible:outline-focus flex min-h-[68px] flex-col items-center justify-center rounded-2xl border-2 px-1 py-2 text-center transition-[transform,color,background-color,border-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-0.5 active:shadow-none disabled:opacity-60',
                                         isActive
-                                            ? 'border-brand bg-brand-soft/70 text-brand shadow-[0_3px_0_var(--color-brand)]'
-                                            : 'border-line text-ink bg-white shadow-[0_3px_0_var(--color-line)] hover:bg-snow',
+                                            ? 'border-brand bg-brand-soft text-brand-ink shadow-[0_3px_0_var(--color-brand)]'
+                                            : 'border-line text-ink hover:border-brand-light/70 hover:bg-snow bg-white shadow-[0_3px_0_var(--color-line)]',
                                     )}
                                 >
                                     <span className="text-lg leading-none font-black tabular-nums">
@@ -246,7 +278,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                                     <span
                                         className={cn(
                                             'mt-1 text-[10px] leading-tight font-extrabold',
-                                            isActive ? 'text-brand' : 'text-muted',
+                                            isActive ? 'text-brand-ink' : 'text-muted',
                                         )}
                                     >
                                         {option.label}
@@ -256,18 +288,19 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                         })}
                     </div>
 
-                    <p className="text-body text-xs font-medium tabular-nums">
+                    <p className="text-body text-xs font-semibold tabular-nums">
                         <span className="text-ink font-black">{profile.daily_goal} pelajaran</span> sehari, kira-kira{' '}
                         {profile.daily_goal * 5} menit.
                     </p>
                 </section>
 
-                <section className="space-y-3" aria-labelledby="heading-account">
+                {/* Account Settings */}
+                <section className="cc-fade-up space-y-3" style={{ animationDelay: '200ms' }} aria-labelledby="heading-account">
                     <h2 id="heading-account" className="text-ink text-lg font-black">
                         Akun
                     </h2>
 
-                    <ChillCard className="divide-line divide-y overflow-hidden rounded-[20px] p-0">
+                    <ChillCard className="divide-line divide-y overflow-hidden p-0">
                         <div className="flex items-center justify-between gap-3 px-4 py-3.5">
                             <div className="min-w-0 flex-1">
                                 <p className="text-muted text-xs font-semibold">Nama panggilan</p>
@@ -276,7 +309,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                             <button
                                 type="button"
                                 onClick={openNameModal}
-                                className="text-brand focus-visible:outline-focus inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-xl px-2.5 text-sm font-extrabold hover:bg-brand-soft/60 focus-visible:outline-2"
+                                className="text-brand-ink focus-visible:outline-focus inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-xl px-3 text-sm font-extrabold transition-colors hover:bg-brand-soft focus-visible:outline-2"
                             >
                                 <span>Ubah</span>
                                 <ChevronRight className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
@@ -298,7 +331,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                             <button
                                 type="button"
                                 onClick={openPasswordModal}
-                                className="text-brand focus-visible:outline-focus inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-xl px-2.5 text-sm font-extrabold hover:bg-brand-soft/60 focus-visible:outline-2"
+                                className="text-brand-ink focus-visible:outline-focus inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-xl px-3 text-sm font-extrabold transition-colors hover:bg-brand-soft focus-visible:outline-2"
                             >
                                 <span>Ubah</span>
                                 <ChevronRight className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
@@ -309,7 +342,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                     <button
                         type="button"
                         onClick={() => router.post(route('logout'))}
-                        className="border-line text-cherry focus-visible:outline-focus flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 bg-white px-4 py-3 text-sm font-black shadow-[0_3px_0_var(--color-line)] transition-[background-color,transform] duration-150 hover:bg-cherry-soft/60 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2"
+                        className="border-line-strong text-cherry focus-visible:outline-focus flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-[1.5px] bg-white px-4 py-3 text-sm font-black shadow-[0_3px_0_var(--color-line)] transition-[background-color,transform,box-shadow] duration-150 hover:bg-cherry-soft/70 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                         <LogOut className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
                         <span>Keluar</span>
@@ -336,18 +369,13 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                             placeholder="Nama kamu"
                             required
                             maxLength={100}
-                            className="border-line text-ink focus:border-brand focus:ring-brand/20 w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-base font-semibold outline-none focus:ring-3"
+                            className="border-line-strong text-ink focus:border-brand focus:ring-brand/20 min-h-12 w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-base font-semibold outline-none focus:ring-3"
                         />
                         <InputError message={profileForm.errors.name} />
                     </div>
 
                     <div className="flex gap-2.5 pt-1">
-                        <ChillButton
-                            type="button"
-                            variant="secondary"
-                            className="flex-1"
-                            onClick={() => setNameModalOpen(false)}
-                        >
+                        <ChillButton type="button" variant="secondary" className="flex-1" onClick={() => setNameModalOpen(false)}>
                             Batal
                         </ChillButton>
                         <ChillButton type="submit" className="flex-1" loading={profileForm.processing}>
@@ -375,7 +403,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                             value={passwordForm.data.current_password}
                             onChange={(e) => passwordForm.setData('current_password', e.target.value)}
                             required
-                            className="border-line text-ink focus:border-brand focus:ring-brand/20 w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-base font-semibold outline-none focus:ring-3"
+                            className="border-line-strong text-ink focus:border-brand focus:ring-brand/20 min-h-12 w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-base font-semibold outline-none focus:ring-3"
                         />
                         <InputError message={passwordForm.errors.current_password} />
                     </div>
@@ -392,7 +420,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                             onChange={(e) => passwordForm.setData('password', e.target.value)}
                             required
                             minLength={8}
-                            className="border-line text-ink focus:border-brand focus:ring-brand/20 w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-base font-semibold outline-none focus:ring-3"
+                            className="border-line-strong text-ink focus:border-brand focus:ring-brand/20 min-h-12 w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-base font-semibold outline-none focus:ring-3"
                         />
                         <InputError message={passwordForm.errors.password} />
                     </div>
@@ -409,18 +437,13 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                             onChange={(e) => passwordForm.setData('password_confirmation', e.target.value)}
                             required
                             minLength={8}
-                            className="border-line text-ink focus:border-brand focus:ring-brand/20 w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-base font-semibold outline-none focus:ring-3"
+                            className="border-line-strong text-ink focus:border-brand focus:ring-brand/20 min-h-12 w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-base font-semibold outline-none focus:ring-3"
                         />
                         <InputError message={passwordForm.errors.password_confirmation} />
                     </div>
 
                     <div className="flex gap-2.5 pt-1">
-                        <ChillButton
-                            type="button"
-                            variant="secondary"
-                            className="flex-1"
-                            onClick={() => setPasswordModalOpen(false)}
-                        >
+                        <ChillButton type="button" variant="secondary" className="flex-1" onClick={() => setPasswordModalOpen(false)}>
                             Batal
                         </ChillButton>
                         <ChillButton type="submit" className="flex-1" loading={passwordForm.processing}>
