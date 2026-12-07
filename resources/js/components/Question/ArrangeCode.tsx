@@ -1,6 +1,7 @@
 import { CheckBar, QuestionFrame, QuestionPrompt } from '@/components/Question/QuestionFrame';
 import { type QuestionComponentProps } from '@/components/Question/types';
 import { tokenizePythonLine, type PythonTokenType } from '@/lib/python';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import {
     DndContext,
@@ -151,6 +152,7 @@ export function ArrangeCode({ question, locked, result, onSubmit, level, terms, 
             return;
         }
 
+        soundManager.play('select');
         setPool((current) => current.filter((item) => item.id !== line.id));
         setPlaced((current) => [...current, line]);
     }
@@ -166,6 +168,7 @@ export function ArrangeCode({ question, locked, result, onSubmit, level, terms, 
             return;
         }
 
+        soundManager.play('select');
         setPlaced((current) => current.filter((item) => item.id !== id));
         setPool((current) => [...current, target]);
     }
@@ -177,16 +180,15 @@ export function ArrangeCode({ question, locked, result, onSubmit, level, terms, 
             return;
         }
 
-        setPlaced((current) => {
-            const from = current.findIndex((line) => line.id === active.id);
-            const to = current.findIndex((line) => line.id === over.id);
+        const from = placed.findIndex((line) => line.id === active.id);
+        const to = placed.findIndex((line) => line.id === over.id);
 
-            if (from < 0 || to < 0) {
-                return current;
-            }
+        if (from < 0 || to < 0) {
+            return;
+        }
 
-            return arrayMove(current, from, to);
-        });
+        soundManager.play('select');
+        setPlaced((current) => arrayMove(current, from, to));
     }
 
     const emptySlotCount = Math.max(totalSlots - placed.length, 0);

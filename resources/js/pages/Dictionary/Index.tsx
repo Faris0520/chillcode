@@ -2,6 +2,7 @@ import { ChillButton } from '@/components/ChillButton';
 import { ChillCard } from '@/components/ChillCard';
 import { CodeBlock } from '@/components/CodeBlock';
 import AppLayout from '@/layouts/AppLayout';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
 import { Bookmark, BookmarkCheck, BookOpen, Search, X } from 'lucide-react';
@@ -104,6 +105,7 @@ export default function Index({ terms, filters }: DictionaryPageProps) {
             {},
             {
                 preserveScroll: true,
+                onSuccess: () => soundManager.play('utility_pop'),
                 onError: () => setActionError('Tidak bisa menyimpan istilah ini. Coba lagi.'),
                 onFinish: () => setPendingId(null),
             },
@@ -115,6 +117,7 @@ export default function Index({ terms, filters }: DictionaryPageProps) {
         setPendingId(id);
         router.delete(route('dictionary.destroy', id), {
             preserveScroll: true,
+            onSuccess: () => soundManager.play('utility_pop'),
             onError: () => setActionError('Tidak bisa menghapus istilah ini. Coba lagi.'),
             onFinish: () => setPendingId(null),
         });
@@ -192,6 +195,7 @@ export default function Index({ terms, filters }: DictionaryPageProps) {
                             )}
                             onClick={() => {
                                 if (filters.tab !== 'all') {
+                                    soundManager.play('select');
                                     visit(query, 'all');
                                 }
                             }}
@@ -210,6 +214,7 @@ export default function Index({ terms, filters }: DictionaryPageProps) {
                             )}
                             onClick={() => {
                                 if (filters.tab !== 'mine') {
+                                    soundManager.play('select');
                                     visit(query, 'mine');
                                 }
                             }}

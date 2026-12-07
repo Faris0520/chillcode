@@ -1,3 +1,4 @@
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
@@ -43,6 +44,11 @@ export default function BottomNav() {
                         <Link
                             key={item.label}
                             href={item.href}
+                            onClick={() => {
+                                if (!isActive) {
+                                    soundManager.play('select');
+                                }
+                            }}
                             className={cn(
                                 'focus-visible:outline-focus group relative flex min-h-[50px] flex-col items-center justify-center rounded-2xl px-1 py-1.5 transition-[color,background-color,border-color,transform,box-shadow] duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:active:scale-95',
                                 isActive

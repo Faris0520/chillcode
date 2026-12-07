@@ -1,3 +1,4 @@
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 
@@ -57,6 +58,7 @@ export function Mascot({
     }, []);
 
     function handleInteract() {
+        soundManager.play('mascot');
         setSquishing(false);
         requestAnimationFrame(() => setSquishing(true));
 

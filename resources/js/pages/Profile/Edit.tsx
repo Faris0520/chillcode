@@ -6,11 +6,30 @@ import { Mascot } from '@/components/Mascot';
 import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
 import InputError from '@/components/input-error';
+import { useSound } from '@/hooks/use-sound';
 import AppLayout from '@/layouts/AppLayout';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { type ProfileEditProps } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Award, BookCheck, BookOpen, Calendar, ChevronRight, Flame, KeyRound, LogOut, Mail, Pencil, ShieldCheck, Target, User, Zap } from 'lucide-react';
+import {
+    Award,
+    BookCheck,
+    BookOpen,
+    Calendar,
+    ChevronRight,
+    Flame,
+    KeyRound,
+    LogOut,
+    Mail,
+    Pencil,
+    ShieldCheck,
+    Target,
+    User,
+    Volume2,
+    VolumeX,
+    Zap,
+} from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 
 const goalOptions = [
@@ -52,6 +71,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
     const [nameModalOpen, setNameModalOpen] = useState(false);
     const [passwordModalOpen, setPasswordModalOpen] = useState(false);
     const [savingGoal, setSavingGoal] = useState<number | null>(null);
+    const { enabled: soundEnabled, toggle: toggleSound } = useSound();
 
     const profileForm = useForm({
         name: profile.name,
@@ -74,6 +94,7 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
             return;
         }
 
+        soundManager.play('select');
         setSavingGoal(goal);
         profileForm.setData('daily_goal', goal);
         profileForm.transform(() => ({
@@ -455,13 +476,57 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
                     </ChillCard>
                 </section>
 
-                {/* Structured Account Settings */}
                 <section className="cc-fade-up space-y-3" style={{ animationDelay: '210ms' }} aria-labelledby="heading-account">
                     <h2 id="heading-account" className="text-ink text-lg font-black">
-                        Akun dan keamanan
+                        Preferensi dan akun
                     </h2>
 
                     <ChillCard className="divide-line divide-y overflow-hidden p-0">
+                        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
+                                <span
+                                    className={cn(
+                                        'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors',
+                                        soundEnabled ? 'bg-brand-soft text-brand-ink' : 'bg-snow text-muted',
+                                    )}
+                                >
+                                    {soundEnabled ? (
+                                        <Volume2 className="h-4.5 w-4.5" strokeWidth={2.2} aria-hidden="true" />
+                                    ) : (
+                                        <VolumeX className="h-4.5 w-4.5" strokeWidth={2.2} aria-hidden="true" />
+                                    )}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-ink text-sm font-black">Efek suara</p>
+                                    <p className="text-muted mt-0.5 text-xs font-semibold">
+                                        {soundEnabled ? 'Aktif saat latihan dan review' : 'Dimatikan di perangkat ini'}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={soundEnabled}
+                                aria-label="Efek suara"
+                                onClick={toggleSound}
+                                className="focus-visible:outline-focus inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-1 focus-visible:outline-2 focus-visible:outline-offset-2"
+                            >
+                                <span
+                                    className={cn(
+                                        'relative inline-flex h-7 w-12 items-center rounded-full border-2 transition-colors duration-200',
+                                        soundEnabled ? 'border-brand bg-brand' : 'border-[#7C8599] bg-[#7C8599]',
+                                    )}
+                                >
+                                    <span
+                                        className={cn(
+                                            'inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform duration-200',
+                                            soundEnabled ? 'translate-x-5' : 'translate-x-0.5',
+                                        )}
+                                    />
+                                </span>
+                            </button>
+                        </div>
+
                         <div className="flex items-center justify-between gap-3 px-4 py-3.5">
                             <div className="flex min-w-0 flex-1 items-center gap-3">
                                 <span className="bg-snow text-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">

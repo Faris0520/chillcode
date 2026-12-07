@@ -1,5 +1,6 @@
 import { ChillButton } from '@/components/ChillButton';
 import { Mascot } from '@/components/Mascot';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { CheckCircle2, XCircle } from 'lucide-react';
@@ -51,7 +52,11 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
 
             const number = Number(event.key);
             if (number >= 1 && number <= choiceOptions.length) {
-                setSelected(number - 1);
+                const next = number - 1;
+                if (selected !== next) {
+                    soundManager.play('select');
+                }
+                setSelected(next);
                 setNudge('');
             }
         };
@@ -59,7 +64,7 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
         window.addEventListener('keydown', onKeyDown);
 
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [step, result]);
+    }, [step, result, selected]);
 
     function resetAttempt() {
         setResult(null);
@@ -78,8 +83,10 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
             return;
         }
 
+        const isCorrect = selected === correctChoice;
         setNudge('');
-        setResult(selected === correctChoice ? 'correct' : 'wrong');
+        setResult(isCorrect ? 'correct' : 'wrong');
+        soundManager.play(isCorrect ? 'correct' : 'wrong');
     }
 
     function checkBlank() {
@@ -90,8 +97,10 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
             return;
         }
 
+        const isCorrect = answer === 'print';
         setNudge('');
-        setResult(answer === 'print' ? 'correct' : 'wrong');
+        setResult(isCorrect ? 'correct' : 'wrong');
+        soundManager.play(isCorrect ? 'correct' : 'wrong');
     }
 
     function restart() {
@@ -144,6 +153,9 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
                             result={result}
                             onSelect={(index) => {
                                 if (result === null) {
+                                    if (selected !== index) {
+                                        soundManager.play('select');
+                                    }
                                     setSelected(index);
                                     setNudge('');
                                 }
@@ -209,9 +221,15 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
                                 variant="success"
                                 className="w-full"
                                 onClick={() => {
+                                    const nextStep = step === 'choice' ? 'blank' : 'done';
                                     setResult(null);
                                     setNudge('');
-                                    setStep(step === 'choice' ? 'blank' : 'done');
+                                    setStep(nextStep);
+                                    if (nextStep === 'done') {
+                                        soundManager.play('lesson_complete');
+                                    } else {
+                                        soundManager.play('select');
+                                    }
                                 }}
                             >
                                 {step === 'choice' ? 'Soal berikutnya' : 'Selesai'}

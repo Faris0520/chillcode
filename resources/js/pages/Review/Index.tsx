@@ -7,14 +7,16 @@ import { CountUp } from '@/components/CountUp';
 import { Mascot } from '@/components/Mascot';
 import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
+import { SoundToggle } from '@/components/SoundToggle';
 import { fireToast } from '@/components/Toast';
 import AppLayout from '@/layouts/AppLayout';
 import { errorMessage, http } from '@/lib/http';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { type ReviewAnswerFeedback, type ReviewCard, type ReviewPageProps, type ReviewSummary } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRight, Award, BookOpen, Calendar, Check, Crown, Eye, RotateCcw, TrendingUp, X, Zap } from 'lucide-react';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 type Step = 'idle' | 'playing' | 'summary';
 
@@ -72,6 +74,16 @@ export default function Index({
     const [finishing, setFinishing] = useState(false);
     const [exitOpen, setExitOpen] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const celebratedSessionRef = useRef<number | null>(null);
+    const badgeSoundTimerRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (badgeSoundTimerRef.current !== null) {
+                window.clearTimeout(badgeSoundTimerRef.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
         setDueCount(initialDueCount);
@@ -90,6 +102,11 @@ export default function Index({
 
         setStarting(true);
         setError(null);
+        celebratedSessionRef.current = null;
+        if (badgeSoundTimerRef.current !== null) {
+            window.clearTimeout(badgeSoundTimerRef.current);
+            badgeSoundTimerRef.current = null;
+        }
 
         try {
             const { data } = await http.post<{ session_id: number; cards: ReviewCard[] }>(route('review.start'));
@@ -129,6 +146,7 @@ export default function Index({
                 });
 
                 setFeedback(data);
+                soundManager.play(data.remembered ? 'correct' : 'wrong');
             } catch (caught) {
                 setError(errorMessage(caught));
             } finally {
@@ -159,6 +177,17 @@ export default function Index({
             setSessionSummary(data);
             setDueCount(data.remaining_due);
             setStep('summary');
+
+            if (celebratedSessionRef.current !== sessionId) {
+                celebratedSessionRef.current = sessionId;
+                soundManager.play('lesson_complete');
+                if (data.new_badges.length > 0) {
+                    badgeSoundTimerRef.current = window.setTimeout(() => {
+                        soundManager.play('badge_unlock');
+                        badgeSoundTimerRef.current = null;
+                    }, 420);
+                }
+            }
 
             for (const badge of data.new_badges) {
                 fireToast('success', `Lencana baru: ${badge.name}`);
@@ -194,6 +223,7 @@ export default function Index({
             if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
                 event.preventDefault();
                 setRevealed(true);
+                soundManager.play('utility_pop');
                 return;
             }
 
@@ -220,6 +250,10 @@ export default function Index({
     }, [step, exitOpen, revealed, feedback, submitting, finishing, submitAnswer, goNext]);
 
     function exitSession() {
+        if (badgeSoundTimerRef.current !== null) {
+            window.clearTimeout(badgeSoundTimerRef.current);
+            badgeSoundTimerRef.current = null;
+        }
         setExitOpen(false);
         setStep('idle');
         setSessionId(null);
@@ -417,6 +451,7 @@ export default function Index({
                             </div>
                             <ProgressBar value={index + 1} max={cards.length} shimmer className="h-2.5" />
                         </div>
+                        <SoundToggle />
                     </div>
 
                     {error && (
@@ -436,7 +471,16 @@ export default function Index({
                                 <p className="text-muted text-sm font-medium">
                                     Coba ingat artinya terlebih dahulu sebelum membuka jawaban.
                                 </p>
-                                <ChillButton type="button" variant="secondary" size="lg" className="w-full" onClick={() => setRevealed(true)}>
+                                <ChillButton
+                                    type="button"
+                                    variant="secondary"
+                                    size="lg"
+                                    className="w-full"
+                                    onClick={() => {
+                                        setRevealed(true);
+                                        soundManager.play('utility_pop');
+                                    }}
+                                >
                                     <Eye className="h-4 w-4 stroke-[2.2]" aria-hidden="true" />
                                     <span>Lihat jawaban</span>
                                 </ChillButton>

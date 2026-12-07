@@ -1,3 +1,4 @@
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { type BadgeItem } from '@/types';
 import { BookOpen, CalendarCheck, Check, Crown, Flame, Lock, Target, Terminal, Trophy, X, Zap, type LucideIcon } from 'lucide-react';
@@ -181,7 +182,10 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
                                 key={badge.code}
                                 type="button"
                                 aria-expanded={isSelected}
-                                onClick={() => setSelectedCode((cur) => (cur === badge.code ? null : badge.code))}
+                                onClick={() => {
+                                    soundManager.play('utility_pop');
+                                    setSelectedCode((cur) => (cur === badge.code ? null : badge.code));
+                                }}
                                 className={cn(
                                     'focus-visible:outline-focus flex flex-col rounded-[22px] p-4 text-left transition-[transform,box-shadow,border-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-0.5',
                                     badge.earned
@@ -254,7 +258,10 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
                         <button
                             key={badge.code}
                             type="button"
-                            onClick={() => setSelectedCode((current) => (current === badge.code ? null : badge.code))}
+                            onClick={() => {
+                                soundManager.play('utility_pop');
+                                setSelectedCode((current) => (current === badge.code ? null : badge.code));
+                            }}
                             aria-expanded={isSelected}
                             aria-label={`${badge.name}, ${badge.earned ? 'diraih' : 'terkunci'}`}
                             className="focus-visible:outline-focus group flex min-h-14 flex-col items-center justify-center rounded-2xl p-1 text-center focus-visible:outline-2 focus-visible:outline-offset-2"

@@ -1,6 +1,7 @@
 import { CheckBar, QuestionFrame, QuestionPrompt } from '@/components/Question/QuestionFrame';
 import { type QuestionComponentProps } from '@/components/Question/types';
 import { tokenizePythonLine, type PythonTokenType } from '@/lib/python';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { Bug, Check } from 'lucide-react';
 import { useState } from 'react';
@@ -55,7 +56,12 @@ export function FindBug({ question, locked, result, onSubmit, level, terms, onOp
                                 type="button"
                                 disabled={locked}
                                 aria-pressed={isSelected}
-                                onClick={() => setSelected(lineNumber)}
+                                onClick={() => {
+                                    if (selected !== lineNumber) {
+                                        soundManager.play('select');
+                                    }
+                                    setSelected(lineNumber);
+                                }}
                                 className={cn(
                                     'focus-visible:outline-focus flex min-h-12 w-full min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left font-mono text-sm transition-[background-color,border-color,transform] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2',
                                     isCorrect && 'cc-cheer border-[#34D399] bg-[#065F46]/40 text-white',

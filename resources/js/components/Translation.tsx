@@ -1,3 +1,4 @@
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { AlertTriangle, ChevronDown, Languages, X } from 'lucide-react';
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
@@ -196,6 +197,8 @@ export function Translation({
     }, [terms]);
 
     function handleToggleTranslation() {
+        soundManager.play('utility_pop');
+
         if (!isOpen) {
             setIsOpen(true);
             onOpen?.();
@@ -207,6 +210,8 @@ export function Translation({
     }
 
     function openTermPopover(term: string, meaning: string) {
+        soundManager.play('utility_pop');
+
         if (activeTerm !== null && activeTerm.term.toLowerCase() === term.toLowerCase()) {
             setActiveTerm(null);
 

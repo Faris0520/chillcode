@@ -1,5 +1,6 @@
 import { CheckBar, QuestionFrame, QuestionPrompt } from '@/components/Question/QuestionFrame';
 import { type QuestionComponentProps } from '@/components/Question/types';
+import { soundManager } from '@/lib/sound-manager';
 import { cn } from '@/lib/utils';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -28,13 +29,17 @@ export function MultipleChoice({ question, locked, result, onSubmit, level, term
             }
 
             event.preventDefault();
-            setSelected(choice - 1);
+            const next = choice - 1;
+            if (selected !== next) {
+                soundManager.play('select');
+            }
+            setSelected(next);
         }
 
         window.addEventListener('keydown', onKeyDown);
 
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [locked, options.length]);
+    }, [locked, options.length, selected]);
 
     return (
         <QuestionFrame
@@ -57,7 +62,12 @@ export function MultipleChoice({ question, locked, result, onSubmit, level, term
                             type="button"
                             disabled={locked}
                             aria-pressed={isSelected}
-                            onClick={() => setSelected(index)}
+                            onClick={() => {
+                                if (selected !== index) {
+                                    soundManager.play('select');
+                                }
+                                setSelected(index);
+                            }}
                             className={cn(
                                 'focus-visible:outline-focus flex min-h-[58px] w-full items-center gap-3.5 rounded-2xl border-2 px-4 py-3 text-left transition-[transform,background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:outline-3 focus-visible:outline-offset-2',
                                 isCorrect && 'cc-cheer border-forest bg-forest-soft shadow-[0_4px_0_var(--color-forest)]',

@@ -6,11 +6,13 @@ import { CountUp } from '@/components/CountUp';
 import { Mascot } from '@/components/Mascot';
 import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
+import { SoundToggle } from '@/components/SoundToggle';
 import { QuestionRenderer } from '@/components/Question/QuestionRenderer';
 import { type AnswerResult, type PlayerQuestion, type QuestionAnswer } from '@/components/Question/types';
 import { ToastContainer, fireToast } from '@/components/Toast';
 import { Translation } from '@/components/Translation';
 import { errorMessage, http } from '@/lib/http';
+import { soundManager } from '@/lib/sound-manager';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRight, Award, BookmarkPlus, CheckCircle2, Flame, Info, Languages, TrendingUp, X, XCircle, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -82,6 +84,16 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
     const [preAttemptTranslationCount, setPreAttemptTranslationCount] = useState(0);
     const preAttemptTranslationCountRef = useRef(0);
     const retriedQuestionIds = useRef<Set<number>>(new Set());
+    const celebratedAttemptRef = useRef<number | null>(null);
+    const badgeSoundTimerRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (badgeSoundTimerRef.current !== null) {
+                window.clearTimeout(badgeSoundTimerRef.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
         if (step !== 'lesson') {
@@ -142,9 +154,15 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             return;
         }
 
+        soundManager.play('select');
         setStarting(true);
         setError(null);
         retriedQuestionIds.current = new Set();
+        celebratedAttemptRef.current = null;
+        if (badgeSoundTimerRef.current !== null) {
+            window.clearTimeout(badgeSoundTimerRef.current);
+            badgeSoundTimerRef.current = null;
+        }
 
         try {
             const { data } = await http.post<{ attempt_id: number; questions: PlayerQuestion[] }>(route('lessons.start', lesson.id), {
@@ -192,9 +210,16 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             setLastResult(data);
 
             if (data.is_correct) {
-                setCombo((prev) => prev + 1);
+                const nextCombo = combo + 1;
+                setCombo(nextCombo);
+                if (nextCombo >= 2) {
+                    soundManager.play('combo', { comboStep: nextCombo });
+                } else {
+                    soundManager.play('correct');
+                }
             } else {
                 setCombo(0);
+                soundManager.play('wrong');
             }
 
             if (data.is_correct && !isRetry) {
@@ -214,6 +239,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
 
     async function goNext() {
         if (index + 1 < queue.length) {
+            soundManager.play('select');
             setIndex((current) => current + 1);
             setLastResult(null);
             setError(null);
@@ -232,6 +258,21 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
             setSummary(data);
             setSelectedSummaryTermId(null);
             setStep('summary');
+
+            if (celebratedAttemptRef.current !== attemptId) {
+                celebratedAttemptRef.current = attemptId;
+                if (data.passed) {
+                    soundManager.play('lesson_complete');
+                    if (data.new_badges.length > 0) {
+                        badgeSoundTimerRef.current = window.setTimeout(() => {
+                            soundManager.play('badge_unlock');
+                            badgeSoundTimerRef.current = null;
+                        }, 420);
+                    }
+                } else {
+                    soundManager.play('wrong');
+                }
+            }
 
             for (const badge of data.new_badges) {
                 fireToast('success', `Lencana baru: ${badge.name}`);
@@ -292,9 +333,12 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                     {lesson.unit_position ? `Unit ${lesson.unit_position}` : 'Materi'}
                                     {lesson.position ? ` · Pelajaran ${lesson.position}` : ''}
                                 </span>
-                                <span className="bg-snow text-muted shrink-0 rounded-lg px-2.5 py-1 text-xs font-extrabold tabular-nums">
-                                    {questionCount} soal
-                                </span>
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                    <span className="bg-snow text-muted shrink-0 rounded-lg px-2.5 py-1 text-xs font-extrabold tabular-nums">
+                                        {questionCount} soal
+                                    </span>
+                                    <SoundToggle />
+                                </div>
                             </div>
                             {/* Smooth Reading Progress Indicator */}
                             <div className="bg-line/60 h-[3px] w-full overflow-hidden" aria-hidden="true">
@@ -370,7 +414,10 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                                     <button
                                                         type="button"
                                                         aria-expanded={active}
-                                                        onClick={() => setOpenTermId((current) => (current === term.id ? null : term.id))}
+                                                        onClick={() => {
+                                                            soundManager.play('utility_pop');
+                                                            setOpenTermId((current) => (current === term.id ? null : term.id));
+                                                        }}
                                                         className={`focus-visible:outline-focus inline-flex min-h-11 items-center gap-1.5 rounded-2xl border-2 px-3.5 py-2 text-sm font-black transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 ${
                                                             active
                                                                 ? 'border-brand bg-brand text-white shadow-[0_3px_0_var(--color-brand-dark)]'
@@ -474,6 +521,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                     label={`Soal ${index + 1} dari ${queue.length}`}
                                 />
                             </div>
+                            <SoundToggle />
                         </header>
 
                         {error && (
@@ -720,9 +768,10 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                                         <button
                                                             type="button"
                                                             aria-pressed={active}
-                                                            onClick={() =>
-                                                                setSelectedSummaryTermId((cur) => (cur === term.id ? null : term.id))
-                                                            }
+                                                            onClick={() => {
+                                                                soundManager.play('utility_pop');
+                                                                setSelectedSummaryTermId((cur) => (cur === term.id ? null : term.id));
+                                                            }}
                                                             className={`focus-visible:outline-focus inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-[background-color,border-color,color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 ${
                                                                 active
                                                                     ? 'border-brand bg-brand text-white shadow-[0_2px_0_var(--color-brand-dark)]'
