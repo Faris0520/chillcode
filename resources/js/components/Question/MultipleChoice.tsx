@@ -60,14 +60,14 @@ export function MultipleChoice({ question, locked, result, onSubmit, level, term
                             onClick={() => setSelected(index)}
                             className={cn(
                                 'focus-visible:outline-focus flex min-h-[58px] w-full items-center gap-3.5 rounded-2xl border-2 px-4 py-3 text-left transition-[transform,background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:outline-3 focus-visible:outline-offset-2',
-                                isCorrect && 'cc-cheer border-forest bg-forest-soft shadow-[0_3px_0_var(--color-forest)]',
-                                isWrong && 'cc-shake border-cherry bg-cherry-soft shadow-[0_3px_0_var(--color-cherry)]',
+                                isCorrect && 'cc-cheer border-forest bg-forest-soft shadow-[0_4px_0_var(--color-forest)]',
+                                isWrong && 'cc-shake border-cherry bg-cherry-soft shadow-[0_4px_0_var(--color-cherry)]',
                                 !result &&
                                     isSelected &&
-                                    'border-brand bg-brand-soft shadow-[0_3px_0_var(--color-brand-dark)] motion-safe:active:translate-y-[2px] active:shadow-none',
+                                    'border-brand bg-brand-soft shadow-[0_4px_0_var(--color-brand-dark)] motion-safe:active:translate-y-[3px] active:shadow-none',
                                 !result &&
                                     !isSelected &&
-                                    'border-line hover:border-brand-light/80 hover:bg-snow/70 bg-white shadow-[0_3px_0_var(--color-line)] motion-safe:active:translate-y-[2px] active:shadow-none',
+                                    'border-[#DCE0EE] hover:border-brand-light hover:bg-snow/70 bg-white shadow-[0_4px_0_#DCE0EE] motion-safe:active:translate-y-[3px] active:shadow-none',
                                 result && !isCorrect && !isWrong && 'border-line bg-white opacity-60',
                             )}
                         >

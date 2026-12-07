@@ -78,9 +78,11 @@ const lessonProseClasses =
 
 function MistakeCallout({ title, html }: { title: string; html: string }) {
     return (
-        <aside className="bg-flame-soft/80 border-flame/25 rounded-2xl border p-4">
+        <aside className="bg-flame-soft rounded-[22px] border-2 border-[#FED7AA] p-4 shadow-[0_3px_0_#FED7AA] sm:p-5">
             <div className="text-flame-ink mb-2 flex items-center gap-2 text-sm font-black">
-                <AlertTriangle className="h-4 w-4 shrink-0" strokeWidth={2.3} aria-hidden="true" />
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFEDD5] text-[#C2410C]">
+                    <AlertTriangle className="h-4 w-4 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+                </span>
                 <span>{title}</span>
             </div>
             <div
@@ -347,9 +349,10 @@ export function Translation({
     const translationBox = (
         <div
             className={cn(
-                context === 'lesson' && 'border-brand-light/70 bg-brand-soft/65 rounded-2xl border p-4 sm:p-5',
-                context === 'question' && 'bg-snow/90 border-line rounded-xl border px-3.5 py-2.5',
-                context === 'explanation' && 'border-ink/10 rounded-xl border bg-white/85 px-3.5 py-2.5',
+                context === 'lesson' &&
+                    'rounded-[22px] border-2 border-[#DDD6FE] bg-[#FAF8FF] p-4 shadow-[0_3px_0_#E9D5FF] sm:p-5',
+                context === 'question' && 'bg-snow border-line rounded-2xl border-2 px-3.5 py-2.5',
+                context === 'explanation' && 'border-ink/10 rounded-xl border bg-white/90 px-3.5 py-2.5',
             )}
         >
             {context === 'lesson' && (

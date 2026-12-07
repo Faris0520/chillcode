@@ -43,7 +43,7 @@ export function CodeBlock({ children, className, showOutput = false, compact = f
     return (
         <div
             className={cn(
-                'border-editor-line bg-editor overflow-hidden rounded-2xl border shadow-[0_8px_24px_rgba(15,23,42,0.14)]',
+                'bg-editor overflow-hidden rounded-[22px] border-2 border-[#26334D] shadow-[0_6px_0_#070D1D]',
                 className,
             )}
         >
@@ -109,14 +109,14 @@ export function CodeBlock({ children, className, showOutput = false, compact = f
             {/* Interactive Output Preview Bar */}
             {simulatedOutput && simulatedOutput.length > 0 && (
                 <div className="border-editor-line border-t bg-[#0B1222]">
-                    <div className="flex items-center justify-between px-3.5 py-2">
+                    <div className="flex items-center justify-between px-3.5 py-2.5">
                         <button
                             type="button"
                             aria-expanded={outputOpen}
                             onClick={() => setOutputOpen((prev) => !prev)}
-                            className="focus-visible:outline-focus inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-extrabold text-[#E2E8F0] transition-[background-color,transform] duration-150 hover:bg-white/15 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2"
+                            className="focus-visible:outline-focus bg-forest hover:bg-forest-hover inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-black text-white shadow-[0_3px_0_var(--color-forest-dark)] transition-[background-color,transform,box-shadow] duration-150 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
-                            <Play className="h-3.5 w-3.5 fill-[#86EFAC] text-[#86EFAC]" aria-hidden="true" />
+                            <Play className="h-3.5 w-3.5 fill-white text-white" aria-hidden="true" />
                             <span>{outputOpen ? 'Sembunyikan output' : 'Lihat output'}</span>
                         </button>
                         <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#94A3B8]">

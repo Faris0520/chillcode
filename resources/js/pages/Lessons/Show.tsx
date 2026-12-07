@@ -308,22 +308,22 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                         <main className="flex-1 space-y-6 px-4 py-5 sm:px-5 sm:py-6">
                             {/* Mascot Speech Bubble */}
                             <div className="cc-fade-up flex items-center gap-3.5">
-                                <Mascot expression="think" size={58} className="shrink-0" />
-                                <div className="border-line bg-snow/90 relative flex-1 rounded-2xl border px-4 py-3">
+                                <Mascot expression="think" size={62} className="shrink-0" />
+                                <div className="cc-duo-card relative flex-1 rounded-2xl px-4 py-3">
                                     <span
-                                        className="border-line bg-snow/90 absolute top-1/2 -left-1.5 h-3 w-3 -translate-y-1/2 rotate-45 border-b border-l"
+                                        className="absolute top-1/2 -left-2 h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-b-2 border-l-2 border-[#E4E7F2] bg-white"
                                         aria-hidden="true"
                                     />
-                                    <p className="text-body relative text-sm leading-relaxed font-semibold">
-                                        Baca materinya dulu. Jawaban latihan diperiksa setelah kamu menekan <span className="text-ink font-extrabold">Periksa</span>.
+                                    <p className="text-body relative text-sm leading-relaxed font-bold">
+                                        Baca materinya dulu. Jawaban latihan diperiksa setelah kamu menekan <span className="text-ink font-black">Periksa</span>.
                                     </p>
                                 </div>
                             </div>
 
                             {/* Single Non-Duplicated Lesson Heading */}
                             <div className="cc-fade-up space-y-2" style={{ animationDelay: '50ms' }}>
-                                <span className="bg-brand-soft text-brand-ink border-brand-light/60 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-extrabold">
-                                    <Languages className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                                <span className="bg-brand-soft text-brand-ink inline-flex items-center gap-1.5 rounded-xl border-2 border-[#DDD6FE] px-3 py-1 text-xs font-black">
+                                    <Languages className="h-3.5 w-3.5 shrink-0" strokeWidth={2.3} aria-hidden="true" />
                                     <span>{levelLabels[lesson.translation_level]}</span>
                                 </span>
                                 <h1 className="text-ink text-2xl leading-tight font-black tracking-tight sm:text-[26px]">
@@ -333,7 +333,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                             </div>
 
                             {/* Lesson Content + Translation + Separated Common Mistakes */}
-                            <div className="cc-fade-up" style={{ animationDelay: '100ms' }}>
+                            <div className="cc-fade-up cc-duo-card rounded-[24px] p-5" style={{ animationDelay: '100ms' }}>
                                 <Translation
                                     text={lesson.content_html}
                                     translation={lesson.content_translation}
@@ -371,10 +371,10 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                                         type="button"
                                                         aria-expanded={active}
                                                         onClick={() => setOpenTermId((current) => (current === term.id ? null : term.id))}
-                                                        className={`focus-visible:outline-focus inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-extrabold transition-[background-color,border-color,color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                                                        className={`focus-visible:outline-focus inline-flex min-h-11 items-center gap-1.5 rounded-2xl border-2 px-3.5 py-2 text-sm font-black transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 ${
                                                             active
                                                                 ? 'border-brand bg-brand text-white shadow-[0_3px_0_var(--color-brand-dark)]'
-                                                                : 'border-brand-light/70 bg-brand-soft text-brand-ink hover:border-brand'
+                                                                : 'border-[#DDD6FE] bg-brand-soft text-brand-ink shadow-[0_3px_0_#DDD6FE] hover:border-brand'
                                                         }`}
                                                     >
                                                         <span className="border-b border-dotted border-current">{term.term}</span>
@@ -470,7 +470,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                     value={index + 1}
                                     max={queue.length}
                                     shimmer
-                                    className="h-3"
+                                    className="h-3.5"
                                     label={`Soal ${index + 1} dari ${queue.length}`}
                                 />
                             </div>
@@ -580,25 +580,29 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </div>
                             </div>
 
-                            {/* Staggered Metric Cards with Animated Count-Up */}
+                            {/* Iconic Duolingo 3-Pod Sculpted Victory Cards */}
                             <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
                                 <div
-                                    className="cc-pop-in cc-surface overflow-hidden rounded-2xl border border-[#FDE68A]"
+                                    className="cc-pop-in rounded-[20px] bg-[#F59E0B] p-1 shadow-[0_4px_0_#B45309]"
                                     style={{ animationDelay: '80ms' }}
                                 >
-                                    <div className="bg-sun-soft text-sun-ink px-2 py-2 text-xs font-extrabold">XP didapat</div>
-                                    <div className="text-ink flex items-center justify-center gap-1 py-4 text-lg font-black tabular-nums sm:text-xl">
+                                    <div className="px-1.5 py-1.5 text-center text-[11px] font-black tracking-wide text-[#451A03]">
+                                        XP didapat
+                                    </div>
+                                    <div className="text-ink flex items-center justify-center gap-1 rounded-[15px] bg-white py-3.5 text-lg font-black tabular-nums sm:text-xl">
                                         <Zap className="fill-sun text-sun h-4 w-4 shrink-0" aria-hidden="true" />
                                         <CountUp to={summary.xp} delayMs={140} prefix="+" />
                                     </div>
                                 </div>
 
                                 <div
-                                    className="cc-pop-in cc-surface overflow-hidden rounded-2xl border border-[#A7F3D0]"
+                                    className="cc-pop-in rounded-[20px] bg-forest p-1 shadow-[0_4px_0_var(--color-forest-dark)]"
                                     style={{ animationDelay: '160ms' }}
                                 >
-                                    <div className="bg-forest-soft text-forest px-2 py-2 text-xs font-extrabold">Akurasi</div>
-                                    <div className="text-ink py-4 text-lg font-black tabular-nums sm:text-xl">
+                                    <div className="px-1.5 py-1.5 text-center text-[11px] font-black tracking-wide text-white">
+                                        Akurasi
+                                    </div>
+                                    <div className="text-ink rounded-[15px] bg-white py-3.5 text-lg font-black tabular-nums sm:text-xl">
                                         <CountUp
                                             to={summary.accuracy}
                                             decimals={Number.isInteger(summary.accuracy) ? 0 : 1}
@@ -609,11 +613,13 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </div>
 
                                 <div
-                                    className="cc-pop-in cc-surface overflow-hidden rounded-2xl border border-[#BFDBFE]"
+                                    className="cc-pop-in rounded-[20px] bg-[#2563EB] p-1 shadow-[0_4px_0_#1E40AF]"
                                     style={{ animationDelay: '240ms' }}
                                 >
-                                    <div className="bg-[#EFF6FF] px-2 py-2 text-xs font-extrabold text-[#1D4ED8]">Benar</div>
-                                    <div className="text-ink py-4 text-lg font-black tabular-nums sm:text-xl">
+                                    <div className="px-1.5 py-1.5 text-center text-[11px] font-black tracking-wide text-white">
+                                        Benar
+                                    </div>
+                                    <div className="text-ink rounded-[15px] bg-white py-3.5 text-lg font-black tabular-nums sm:text-xl">
                                         <CountUp to={firstPassCorrect} delayMs={320} />
                                         <span className="text-muted text-sm font-bold">/{originalCount}</span>
                                     </div>
@@ -624,7 +630,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 {/* Daily Goal & Animated Streak Card */}
                                 {summary.passed && (
                                     <div
-                                        className="cc-fade-up cc-surface flex items-center gap-3.5 rounded-2xl p-4 text-sm"
+                                        className="cc-fade-up cc-duo-card flex items-center gap-3.5 rounded-[22px] p-4 text-sm"
                                         style={{ animationDelay: '280ms' }}
                                     >
                                         <span className="bg-flame-soft relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
@@ -689,7 +695,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 {summary.passed && terms.length > 0 && (
                                     <section
                                         aria-label="Istilah masuk kamus"
-                                        className="cc-fade-up cc-surface space-y-3 rounded-2xl p-4"
+                                        className="cc-fade-up cc-duo-card space-y-3 rounded-[22px] p-4"
                                         style={{ animationDelay: '380ms' }}
                                     >
                                         <div className="flex items-center justify-between gap-2">

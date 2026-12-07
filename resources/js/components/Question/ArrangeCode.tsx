@@ -254,7 +254,7 @@ export function ArrangeCode({ question, locked, result, onSubmit, level, terms, 
                                 type="button"
                                 disabled={locked}
                                 onClick={() => addToEditor(line)}
-                                className="cc-pop-in border-line hover:border-brand-light text-ink focus-visible:outline-focus flex min-h-12 w-full items-center overflow-x-auto rounded-2xl border-2 bg-white px-4 py-3 text-left font-mono text-sm font-semibold whitespace-pre shadow-[0_3px_0_var(--color-line)] transition-[transform,background-color,border-color,box-shadow] duration-150 hover:bg-snow motion-safe:active:translate-y-[2px] active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-50"
+                                className="cc-pop-in border-[#DCE0EE] hover:border-brand-light text-ink focus-visible:outline-focus flex min-h-12 w-full items-center overflow-x-auto rounded-2xl border-2 bg-white px-4 py-3 text-left font-mono text-sm font-bold whitespace-pre shadow-[0_4px_0_#DCE0EE] transition-[transform,background-color,border-color,box-shadow] duration-150 hover:bg-snow motion-safe:active:translate-y-[3px] active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-50"
                             >
                                 {line.text}
                             </button>
