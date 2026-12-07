@@ -11,7 +11,7 @@ interface GuestLayoutProps {
 export default function GuestLayout({ children, title, description }: GuestLayoutProps) {
     return (
         <div className="bg-canvas flex min-h-svh flex-col items-center justify-center px-4 py-10">
-            <div className="cc-surface cc-fade-up w-full max-w-sm rounded-[28px] p-6 sm:p-7">
+            <div className="cc-duo-card cc-fade-up w-full max-w-sm rounded-[28px] p-6 sm:p-7">
                 <div className="flex flex-col gap-6">
                     <div className="flex flex-col items-center gap-3 text-center">
                         <Link

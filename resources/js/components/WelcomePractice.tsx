@@ -103,7 +103,7 @@ export function WelcomePractice({ startHref, startLabel }: WelcomePracticeProps)
     }
 
     return (
-        <div className="cc-surface rounded-[26px] p-5 sm:p-6">
+        <div className="cc-duo-card rounded-[26px] p-5 sm:p-6">
             <p className="text-muted text-xs font-extrabold">Cuplikan pelajaran pertama · Jawaban tidak disimpan</p>
 
             {step === 'done' ? (

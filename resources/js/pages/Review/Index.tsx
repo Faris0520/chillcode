@@ -552,17 +552,20 @@ export default function Index({
                     </div>
 
                     <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-                        <div className="cc-pop-in cc-surface overflow-hidden rounded-2xl border border-[#FDE68A]" style={{ animationDelay: '80ms' }}>
-                            <div className="bg-sun-soft text-sun-ink px-2 py-2 text-xs font-extrabold">XP didapat</div>
-                            <div className="text-ink flex items-center justify-center gap-1 py-4 text-lg font-black tabular-nums sm:text-xl">
+                        <div className="cc-pop-in rounded-[20px] bg-[#F59E0B] p-1 shadow-[0_4px_0_#B45309]" style={{ animationDelay: '80ms' }}>
+                            <div className="px-1.5 py-1.5 text-center text-[11px] font-black text-[#451A03]">XP didapat</div>
+                            <div className="text-ink flex items-center justify-center gap-1 rounded-[15px] bg-white py-3.5 text-lg font-black tabular-nums sm:text-xl">
                                 <Zap className="fill-sun text-sun h-4 w-4 shrink-0" aria-hidden="true" />
                                 <CountUp to={sessionSummary.xp} delayMs={120} prefix="+" />
                             </div>
                         </div>
 
-                        <div className="cc-pop-in cc-surface overflow-hidden rounded-2xl border border-[#A7F3D0]" style={{ animationDelay: '160ms' }}>
-                            <div className="bg-forest-soft text-forest px-2 py-2 text-xs font-extrabold">Akurasi</div>
-                            <div className="text-ink py-4 text-lg font-black tabular-nums sm:text-xl">
+                        <div
+                            className="cc-pop-in rounded-[20px] bg-forest p-1 shadow-[0_4px_0_var(--color-forest-dark)]"
+                            style={{ animationDelay: '160ms' }}
+                        >
+                            <div className="px-1.5 py-1.5 text-center text-[11px] font-black text-white">Akurasi</div>
+                            <div className="text-ink rounded-[15px] bg-white py-3.5 text-lg font-black tabular-nums sm:text-xl">
                                 <CountUp
                                     to={sessionSummary.accuracy}
                                     decimals={Number.isInteger(sessionSummary.accuracy) ? 0 : 1}
@@ -572,9 +575,9 @@ export default function Index({
                             </div>
                         </div>
 
-                        <div className="cc-pop-in cc-surface overflow-hidden rounded-2xl border border-[#BFDBFE]" style={{ animationDelay: '240ms' }}>
-                            <div className="bg-[#EFF6FF] px-2 py-2 text-xs font-extrabold text-[#1D4ED8]">Ingat</div>
-                            <div className="text-ink py-4 text-lg font-black tabular-nums sm:text-xl">
+                        <div className="cc-pop-in rounded-[20px] bg-[#2563EB] p-1 shadow-[0_4px_0_#1E40AF]" style={{ animationDelay: '240ms' }}>
+                            <div className="px-1.5 py-1.5 text-center text-[11px] font-black text-white">Ingat</div>
+                            <div className="text-ink rounded-[15px] bg-white py-3.5 text-lg font-black tabular-nums sm:text-xl">
                                 <CountUp to={sessionSummary.correct_count} delayMs={280} />
                                 <span className="text-muted text-sm font-bold">/{sessionSummary.total_terms}</span>
                             </div>

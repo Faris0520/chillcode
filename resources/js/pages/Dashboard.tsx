@@ -159,7 +159,7 @@ export default function Dashboard({ progress, xp, streak, terms, badges, history
                     {progress.next_lesson ? (
                         <Link
                             href={route('lessons.show', progress.next_lesson.id)}
-                            className="bg-brand hover:bg-brand-hover focus-visible:outline-focus cc-shimmer-track group flex min-h-[58px] w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left text-white shadow-[0_4px_0_var(--color-brand-dark)] transition-[transform,background-color,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-[3px] active:shadow-none"
+                            className="bg-brand hover:bg-brand-hover focus-visible:outline-focus cc-shimmer-track group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[18px] border border-brand-dark/20 px-4 py-3 text-left text-white shadow-[0_5px_0_var(--color-brand-dark),inset_0_2px_0_rgba(255,255,255,0.22)] transition-[transform,background-color,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 motion-safe:active:translate-y-[4px] active:shadow-[0_1px_0_var(--color-brand-dark)]"
                         >
                             <span className="min-w-0 flex-1">
                                 <span className="block text-[11px] font-bold text-white/85">Lanjutkan belajar</span>
@@ -333,7 +333,7 @@ export default function Dashboard({ progress, xp, streak, terms, badges, history
 
                     <Link
                         href={route('review')}
-                        className="cc-surface cc-surface-interactive focus-visible:outline-focus flex min-h-[62px] items-center justify-between gap-3 rounded-2xl px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2"
+                        className="cc-duo-card cc-duo-card-interactive focus-visible:outline-focus flex min-h-[64px] items-center justify-between gap-3 rounded-[22px] px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                         <div className="flex min-w-0 items-center gap-3">
                             <span

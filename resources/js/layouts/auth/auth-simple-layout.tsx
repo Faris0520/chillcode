@@ -35,7 +35,7 @@ export default function AuthSimpleLayout({ children, title, description, headerL
             </header>
 
             <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
-                <div className="cc-surface cc-fade-up rounded-[28px] p-6 sm:p-7">
+                <div className="cc-duo-card cc-fade-up rounded-[28px] p-6 sm:p-7">
                     <div className="flex flex-col items-center text-center">
                         <Mascot expression="cool" size={64} alt="" className="mb-3" />
                         <h1 className="text-ink text-2xl leading-tight font-black tracking-tight text-balance">{title}</h1>

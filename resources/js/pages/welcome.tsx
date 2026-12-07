@@ -10,7 +10,7 @@ import { ArrowRight } from 'lucide-react';
 const buttonBase =
     'inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 text-[15px] leading-tight font-extrabold transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:translate-y-[3px] motion-safe:active:scale-[0.985] active:shadow-none';
 
-const primaryButton = `${buttonBase} bg-brand text-white shadow-[0_4px_0_var(--color-brand-dark)] hover:bg-brand-hover`;
+const primaryButton = `${buttonBase} border border-brand-dark/20 bg-brand text-white shadow-[0_5px_0_var(--color-brand-dark),inset_0_2px_0_rgba(255,255,255,0.22)] hover:bg-brand-hover`;
 
 const textLink =
     'inline-flex min-h-11 items-center rounded-sm font-extrabold text-brand-ink underline decoration-brand-light decoration-2 underline-offset-4 hover:decoration-brand focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -99,7 +99,7 @@ export default function Welcome() {
 
                 <main className="mx-auto max-w-[720px] space-y-12 px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
                     {/* Hero Section */}
-                    <section aria-labelledby="hero-title" className="cc-surface cc-fade-up rounded-[28px] p-6 sm:p-8">
+                    <section aria-labelledby="hero-title" className="cc-duo-card cc-fade-up rounded-[28px] p-6 sm:p-8">
                         <div className="flex flex-col-reverse items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
                             <div className="min-w-0 flex-1">
                                 <h1 id="hero-title" className="text-ink text-3xl leading-[1.15] font-black tracking-tight text-balance sm:text-[38px]">
@@ -146,7 +146,7 @@ export default function Welcome() {
                                 {sampleLessonCode}
                             </CodeBlock>
 
-                            <figcaption className="cc-surface rounded-2xl p-4 sm:p-5">
+                            <figcaption className="cc-duo-card rounded-[22px] p-4 sm:p-5">
                                 <p className="text-muted text-xs font-extrabold">Istilah kunci</p>
                                 <p className="text-ink mt-1">
                                     <span lang="en" className="text-brand-ink font-mono text-lg font-bold">
@@ -173,7 +173,7 @@ export default function Welcome() {
                             </p>
                         </div>
 
-                        <div className="cc-surface rounded-[26px] p-5 sm:p-6">
+                        <div className="cc-duo-card rounded-[26px] p-5 sm:p-6">
                             <ol>
                                 {units.map((unit, index) => (
                                     <li key={unit.title} className="flex gap-4">
@@ -230,13 +230,13 @@ export default function Welcome() {
                         </div>
 
                         <dl className="grid gap-4 sm:grid-cols-2">
-                            <div className="cc-surface rounded-2xl p-5">
+                            <div className="cc-duo-card rounded-[22px] p-5">
                                 <dt className="text-ink text-base font-black">Salah itu wajar</dt>
                                 <dd className="text-body mt-1.5 text-sm leading-relaxed font-medium">
                                     Soal yang salah diulang sekali di akhir sesi. Kamu lulus kalau akurasi percobaan pertamamu minimal 70%.
                                 </dd>
                             </div>
-                            <div className="cc-surface rounded-2xl p-5">
+                            <div className="cc-duo-card rounded-[22px] p-5">
                                 <dt className="text-ink text-base font-black">Istilah tidak menguap</dt>
                                 <dd className="text-body mt-1.5 text-sm leading-relaxed font-medium">
                                     Istilah dari pelajaran yang lulus masuk kamus pribadimu, lalu muncul lagi di sesi Review sampai kamu hafal.

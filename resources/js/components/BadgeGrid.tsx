@@ -114,7 +114,7 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
         <div
             role="region"
             aria-label={`Detail lencana ${selectedBadge.name}`}
-            className="cc-pop-in cc-surface border-brand-light/80 flex items-start justify-between gap-3 rounded-2xl border p-4 text-left"
+            className="cc-pop-in cc-duo-card border-brand-light flex items-start justify-between gap-3 rounded-2xl p-4 text-left"
         >
             <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -182,11 +182,11 @@ export function BadgeGrid({ badges, compact = false }: BadgeGridProps) {
                                 aria-expanded={isSelected}
                                 onClick={() => setSelectedCode((cur) => (cur === badge.code ? null : badge.code))}
                                 className={cn(
-                                    'focus-visible:outline-focus flex flex-col rounded-2xl p-4 text-left transition-[transform,box-shadow,border-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.985]',
+                                    'focus-visible:outline-focus flex flex-col rounded-[22px] p-4 text-left transition-[transform,box-shadow,border-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-0.5',
                                     badge.earned
-                                        ? 'cc-surface cc-surface-interactive'
-                                        : 'border-line-strong/80 bg-snow/70 hover:bg-snow border border-dashed',
-                                    isSelected && 'ring-brand ring-2 ring-offset-1',
+                                        ? 'cc-duo-card cc-duo-card-interactive'
+                                        : 'border-[#D3D8E6] bg-snow/80 hover:bg-snow border-2 border-dashed',
+                                    isSelected && 'ring-brand ring-2 ring-offset-2',
                                 )}
                             >
                                 <div className="flex w-full items-start justify-between gap-2">

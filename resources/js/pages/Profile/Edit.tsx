@@ -128,29 +128,48 @@ export default function Edit({ profile, stats, badges }: ProfileEditProps) {
             <Head title="Profil - ChillCode" />
 
             <div className="space-y-6">
-                {/* Aesthetic Profile Header Card with Soft Gradient Ring */}
-                <section className="cc-surface cc-fade-up flex items-center gap-4 rounded-[28px] p-5">
-                    <div className="relative shrink-0">
-                        <div className="rounded-[24px] bg-gradient-to-br from-[#7C3AED] via-[#6366F1] to-[#C4B5FD] p-[2.5px] shadow-[0_6px_18px_rgba(124,58,237,0.18)]">
-                            <div className="bg-brand-soft flex h-20 w-20 items-center justify-center rounded-[21.5px]">
-                                <Mascot size={66} interactive showBubble />
-                            </div>
-                        </div>
-                        <span
-                            className="cc-pop-in bg-ink absolute -right-1.5 -bottom-1.5 flex h-7 min-w-7 items-center justify-center rounded-xl border-2 border-white px-1.5 text-xs font-black text-white tabular-nums shadow-sm"
-                            aria-label={`Level ${stats.level}`}
+                {/* Flagship Duolingo-Style Profile Hero Cover & Avatar Medallion */}
+                <section className="cc-duo-card cc-fade-up overflow-hidden rounded-[28px]">
+                    <div className="cc-unit-dots relative h-20 bg-gradient-to-r from-[#7C3AED] to-[#5B21B6]">
+                        <svg
+                            viewBox="0 0 180 80"
+                            fill="none"
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-0 right-0 h-20 w-44 opacity-20"
                         >
-                            {stats.level}
-                        </span>
+                            <circle cx="145" cy="18" r="56" stroke="white" strokeWidth="12" />
+                            <circle cx="145" cy="18" r="28" stroke="white" strokeWidth="6" />
+                        </svg>
                     </div>
+                    <div className="px-5 pb-5">
+                        <div className="flex items-end justify-between gap-3">
+                            <div className="relative -mt-11 shrink-0">
+                                <div className="rounded-[24px] bg-white p-1 shadow-[0_4px_0_#E4E7F2]">
+                                    <div className="bg-brand-soft flex h-22 w-22 items-center justify-center rounded-[20px] border-2 border-[#DDD6FE]">
+                                        <Mascot size={68} interactive showBubble />
+                                    </div>
+                                </div>
+                                <span
+                                    className="cc-pop-in bg-ink absolute -right-1.5 -bottom-1.5 flex h-7 min-w-7 items-center justify-center rounded-xl border-2 border-white px-1.5 text-xs font-black text-white tabular-nums shadow-sm"
+                                    aria-label={`Level ${stats.level}`}
+                                >
+                                    {stats.level}
+                                </span>
+                            </div>
 
-                    <div className="min-w-0 flex-1">
-                        <h1 className="text-ink truncate text-2xl leading-tight font-black tracking-tight">{profile.name}</h1>
-                        <p className="text-body mt-0.5 truncate text-sm font-medium">{profile.email}</p>
-                        <p className="text-muted mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold">
-                            <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>{formatJoinedDate(profile.joined_at)}</span>
-                        </p>
+                            <span className="bg-brand-soft text-brand-ink border-brand-light/70 mb-1 inline-flex items-center gap-1 rounded-xl border-2 px-3 py-1 text-xs font-black tabular-nums">
+                                Level {stats.level}
+                            </span>
+                        </div>
+
+                        <div className="mt-3.5 min-w-0">
+                            <h1 className="text-ink truncate text-2xl leading-tight font-black tracking-tight">{profile.name}</h1>
+                            <p className="text-body mt-0.5 truncate text-sm font-semibold">{profile.email}</p>
+                            <p className="text-muted mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold">
+                                <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                <span>{formatJoinedDate(profile.joined_at)}</span>
+                            </p>
+                        </div>
                     </div>
                 </section>
 
