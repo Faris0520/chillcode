@@ -1,6 +1,8 @@
 import { badgeVisuals } from '@/components/BadgeGrid';
 import { ChillButton } from '@/components/ChillButton';
 import { CodeBlock } from '@/components/CodeBlock';
+import { ConfettiBurst } from '@/components/ConfettiBurst';
+import { CountUp } from '@/components/CountUp';
 import { Mascot } from '@/components/Mascot';
 import { Modal } from '@/components/Modal';
 import { ProgressBar } from '@/components/ProgressBar';
@@ -10,7 +12,7 @@ import { ToastContainer, fireToast } from '@/components/Toast';
 import { Translation } from '@/components/Translation';
 import { errorMessage, http } from '@/lib/http';
 import { Head, Link, router } from '@inertiajs/react';
-import { Award, BookmarkPlus, CheckCircle2, Flame, Info, Languages, TrendingUp, X, XCircle, Zap } from 'lucide-react';
+import { ArrowRight, Award, BookmarkPlus, CheckCircle2, Flame, Info, Languages, TrendingUp, X, XCircle, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 interface TermItem {
@@ -59,10 +61,6 @@ const levelLabels: Record<LessonPayload['translation_level'], string> = {
     minimal: 'Terjemahan minimal',
 };
 
-function formatAccuracy(value: number): string {
-    return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value);
-}
-
 export default function Show({ lesson, terms, question_count: questionCount }: LessonShowProps) {
     const [step, setStep] = useState<Step>('lesson');
     const [attemptId, setAttemptId] = useState<number | null>(null);
@@ -79,6 +77,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
     const [finishing, setFinishing] = useState(false);
     const [exitOpen, setExitOpen] = useState(false);
     const [openTermId, setOpenTermId] = useState<number | null>(null);
+    const [selectedSummaryTermId, setSelectedSummaryTermId] = useState<number | null>(null);
     const [readProgress, setReadProgress] = useState(0);
     const [preAttemptTranslationCount, setPreAttemptTranslationCount] = useState(0);
     const preAttemptTranslationCountRef = useRef(0);
@@ -231,6 +230,7 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
         try {
             const { data } = await http.post<Summary>(route('attempts.complete', attemptId));
             setSummary(data);
+            setSelectedSummaryTermId(null);
             setStep('summary');
 
             for (const badge of data.new_badges) {
@@ -552,11 +552,24 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
 
                 {step === 'summary' && summary && (
                     <div className="flex min-h-dvh flex-1 flex-col">
-                        <main className="flex-1 space-y-5 px-4 py-6 text-center">
-                            <div className="space-y-3 pt-2">
-                                <Mascot expression={summary.passed ? 'happy' : 'think'} size={96} className="mx-auto" />
-                                <div className="space-y-1">
-                                    <h1 className={`text-2xl leading-tight font-black tracking-tight ${summary.passed ? 'text-brand' : 'text-ink'}`}>
+                        <ConfettiBurst active={summary.passed} />
+
+                        <main className="flex-1 space-y-6 px-4 py-6 text-center sm:px-5 sm:py-8">
+                            {/* Celebrating Mascot + Headline */}
+                            <div className="cc-fade-up space-y-3 pt-2">
+                                <Mascot
+                                    expression={summary.passed ? 'celebrate' : 'encourage'}
+                                    size={108}
+                                    interactive
+                                    showBubble
+                                    className="mx-auto"
+                                />
+                                <div className="space-y-1.5">
+                                    <h1
+                                        className={`text-2xl leading-tight font-black tracking-tight sm:text-[26px] ${
+                                            summary.passed ? 'text-brand' : 'text-ink'
+                                        }`}
+                                    >
                                         {summary.passed ? 'Pelajaran selesai' : 'Belum lulus'}
                                     </h1>
                                     <p className="text-body mx-auto max-w-xs text-sm leading-relaxed font-medium">
@@ -567,114 +580,200 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-3 gap-2.5">
-                                <div className="overflow-hidden rounded-2xl border-2 border-[#FFC800] bg-white">
-                                    <div className="bg-[#FFC800] px-2 py-1.5 text-xs font-extrabold text-[#5C3B00]">
-                                        XP didapat
-                                    </div>
-                                    <div className="text-ink flex items-center justify-center gap-1 py-3.5 text-xl font-black tabular-nums">
-                                        <Zap className="h-4 w-4 fill-[#FFC800] text-[#FFC800]" aria-hidden="true" />
-                                        <span>+{summary.xp}</span>
-                                    </div>
-                                </div>
-
-                                <div className="border-forest overflow-hidden rounded-2xl border-2 bg-white">
-                                    <div className="bg-forest px-2 py-1.5 text-xs font-extrabold text-white">
-                                        Akurasi
-                                    </div>
-                                    <div className="text-ink py-3.5 text-xl font-black tabular-nums">
-                                        {formatAccuracy(summary.accuracy)}%
+                            {/* Staggered Metric Cards with Animated Count-Up */}
+                            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                                <div
+                                    className="cc-pop-in cc-surface overflow-hidden rounded-2xl border border-[#FDE68A]"
+                                    style={{ animationDelay: '80ms' }}
+                                >
+                                    <div className="bg-sun-soft text-sun-ink px-2 py-2 text-xs font-extrabold">XP didapat</div>
+                                    <div className="text-ink flex items-center justify-center gap-1 py-4 text-lg font-black tabular-nums sm:text-xl">
+                                        <Zap className="fill-sun text-sun h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <CountUp to={summary.xp} delayMs={140} prefix="+" />
                                     </div>
                                 </div>
 
-                                <div className="overflow-hidden rounded-2xl border-2 border-[#2B6FEA] bg-white">
-                                    <div className="bg-[#2B6FEA] px-2 py-1.5 text-xs font-extrabold text-white">
-                                        Benar
+                                <div
+                                    className="cc-pop-in cc-surface overflow-hidden rounded-2xl border border-[#A7F3D0]"
+                                    style={{ animationDelay: '160ms' }}
+                                >
+                                    <div className="bg-forest-soft text-forest px-2 py-2 text-xs font-extrabold">Akurasi</div>
+                                    <div className="text-ink py-4 text-lg font-black tabular-nums sm:text-xl">
+                                        <CountUp
+                                            to={summary.accuracy}
+                                            decimals={Number.isInteger(summary.accuracy) ? 0 : 1}
+                                            delayMs={240}
+                                            suffix="%"
+                                        />
                                     </div>
-                                    <div className="text-ink py-3.5 text-xl font-black tabular-nums">
-                                        {firstPassCorrect}/{originalCount}
+                                </div>
+
+                                <div
+                                    className="cc-pop-in cc-surface overflow-hidden rounded-2xl border border-[#BFDBFE]"
+                                    style={{ animationDelay: '240ms' }}
+                                >
+                                    <div className="bg-[#EFF6FF] px-2 py-2 text-xs font-extrabold text-[#1D4ED8]">Benar</div>
+                                    <div className="text-ink py-4 text-lg font-black tabular-nums sm:text-xl">
+                                        <CountUp to={firstPassCorrect} delayMs={320} />
+                                        <span className="text-muted text-sm font-bold">/{originalCount}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="space-y-3 text-left">
+                            <div className="space-y-3.5 text-left">
+                                {/* Daily Goal & Animated Streak Card */}
                                 {summary.passed && (
-                                    <div className="border-line bg-snow flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm">
-                                        <Flame className="text-flame fill-flame h-5 w-5 shrink-0" aria-hidden="true" />
-                                        {summary.daily_goal_reached ? (
-                                            <p className="text-body leading-snug font-medium">
-                                                <span className="text-ink font-black">Target harian tercapai.</span>{' '}
-                                                {summary.current_streak > 0
-                                                    ? `Streak kamu sekarang ${summary.current_streak} hari.`
-                                                    : 'Langkah bagus untuk menjaga ritme belajarmu.'}
-                                            </p>
-                                        ) : (
-                                            <p className="text-body leading-snug font-medium tabular-nums">
-                                                <span className="text-ink font-black">
-                                                    Progres harian {summary.daily_lessons_passed}/{summary.daily_goal} pelajaran.
-                                                </span>{' '}
-                                                Selesaikan {Math.max(1, summary.daily_goal - summary.daily_lessons_passed)} pelajaran lagi untuk mencapai target hari ini.
-                                            </p>
+                                    <div
+                                        className="cc-fade-up cc-surface flex items-center gap-3.5 rounded-2xl p-4 text-sm"
+                                        style={{ animationDelay: '280ms' }}
+                                    >
+                                        <span className="bg-flame-soft relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
+                                            <Flame
+                                                className="cc-flame-alive text-flame fill-flame h-6 w-6"
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            {summary.daily_goal_reached ? (
+                                                <p className="text-body leading-snug font-medium">
+                                                    <span className="text-ink font-black">Target harian tercapai.</span>{' '}
+                                                    {summary.current_streak > 0
+                                                        ? `Streak kamu sekarang ${summary.current_streak} hari.`
+                                                        : 'Langkah bagus untuk menjaga ritme belajarmu.'}
+                                                </p>
+                                            ) : (
+                                                <p className="text-body leading-snug font-medium tabular-nums">
+                                                    <span className="text-ink font-black">
+                                                        Progres harian {summary.daily_lessons_passed}/{summary.daily_goal} pelajaran.
+                                                    </span>{' '}
+                                                    Selesaikan {Math.max(1, summary.daily_goal - summary.daily_lessons_passed)} pelajaran lagi untuk
+                                                    mencapai target hari ini.
+                                                </p>
+                                            )}
+                                        </div>
+                                        {summary.daily_goal_reached && (
+                                            <span
+                                                className="bg-forest-soft text-forest flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                                                aria-hidden="true"
+                                            >
+                                                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="3">
+                                                    <path
+                                                        d="M5 13l4 4L19 7"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        className="cc-check-path"
+                                                    />
+                                                </svg>
+                                            </span>
                                         )}
                                     </div>
                                 )}
 
+                                {/* Level Up Banner */}
                                 {summary.level_up !== null && (
-                                    <div className="border-brand-light bg-brand-soft flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm">
-                                        <TrendingUp className="text-brand h-5 w-5 shrink-0 stroke-[2.2]" aria-hidden="true" />
-                                        <p className="text-brand font-extrabold tabular-nums">
-                                            Naik ke Level {summary.level_up}
-                                        </p>
+                                    <div
+                                        className="cc-pop-in border-brand-light bg-brand-soft flex items-center gap-3.5 rounded-2xl border p-4 text-sm"
+                                        style={{ animationDelay: '340ms' }}
+                                    >
+                                        <span className="bg-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_3px_0_var(--color-brand-dark)]">
+                                            <TrendingUp className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-brand-ink text-xs font-extrabold">Level meningkat</p>
+                                            <p className="text-ink text-base font-black tabular-nums">Naik ke Level {summary.level_up}</p>
+                                        </div>
                                     </div>
                                 )}
 
+                                {/* Interactive Dictionary Terms Card */}
                                 {summary.passed && terms.length > 0 && (
                                     <section
                                         aria-label="Istilah masuk kamus"
-                                        className="border-line space-y-3 rounded-2xl border bg-white p-4"
+                                        className="cc-fade-up cc-surface space-y-3 rounded-2xl p-4"
+                                        style={{ animationDelay: '380ms' }}
                                     >
-                                        <div className="flex items-center gap-2">
-                                            <BookmarkPlus className="text-brand h-4 w-4 shrink-0 stroke-[2.2]" aria-hidden="true" />
-                                            <h2 className="text-ink text-sm font-black tabular-nums">
-                                                {terms.length} istilah masuk kamus
-                                            </h2>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2">
+                                                <BookmarkPlus className="text-brand-ink h-4 w-4 shrink-0" strokeWidth={2.3} aria-hidden="true" />
+                                                <h2 className="text-ink text-sm font-black tabular-nums">
+                                                    {terms.length} istilah masuk kamus
+                                                </h2>
+                                            </div>
+                                            <span className="text-muted text-xs font-semibold">Ketuk istilah</span>
                                         </div>
+
                                         <ul className="flex flex-wrap gap-2">
-                                            {terms.map((term) => (
-                                                <li
-                                                    key={term.id}
-                                                    className="bg-brand-soft text-brand rounded-xl px-3 py-1.5 text-xs font-extrabold"
-                                                >
-                                                    <span>{term.term}</span>
-                                                    <span className="mx-1.5 opacity-50" aria-hidden="true">
-                                                        ·
-                                                    </span>
-                                                    <span className="font-bold">{term.meaning}</span>
-                                                </li>
-                                            ))}
+                                            {terms.map((term, termIdx) => {
+                                                const active = selectedSummaryTermId === term.id;
+                                                return (
+                                                    <li
+                                                        key={term.id}
+                                                        className="cc-pop-in"
+                                                        style={{ animationDelay: `${420 + termIdx * 55}ms` }}
+                                                    >
+                                                        <button
+                                                            type="button"
+                                                            aria-pressed={active}
+                                                            onClick={() =>
+                                                                setSelectedSummaryTermId((cur) => (cur === term.id ? null : term.id))
+                                                            }
+                                                            className={`focus-visible:outline-focus inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-[background-color,border-color,color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                                                                active
+                                                                    ? 'border-brand bg-brand text-white shadow-[0_2px_0_var(--color-brand-dark)]'
+                                                                    : 'border-brand-light/70 bg-brand-soft text-brand-ink hover:border-brand'
+                                                            }`}
+                                                        >
+                                                            <span className="font-mono">{term.term}</span>
+                                                            <span className="opacity-50" aria-hidden="true">
+                                                                ·
+                                                            </span>
+                                                            <span className="font-bold">{term.meaning}</span>
+                                                        </button>
+                                                    </li>
+                                                );
+                                            })}
                                         </ul>
+
+                                        {terms
+                                            .filter((term) => term.id === selectedSummaryTermId)
+                                            .map((term) => (
+                                                <div
+                                                    key={term.id}
+                                                    className="cc-pop-in bg-snow border-line rounded-xl border px-3.5 py-2.5 text-xs"
+                                                >
+                                                    <p className="text-ink font-extrabold">
+                                                        <span className="text-brand-ink font-mono">{term.term}</span> berarti{' '}
+                                                        <span>{term.meaning}</span>.
+                                                    </p>
+                                                    <p className="text-muted mt-0.5 font-semibold">
+                                                        Otomatis tersimpan di Kamus Saya dan dijadwalkan untuk sesi Review.
+                                                    </p>
+                                                </div>
+                                            ))}
                                     </section>
                                 )}
 
+                                {/* Achievement Unlock Badge Cards with Metallic Shimmer */}
                                 {summary.new_badges.length > 0 && (
                                     <ul className="space-y-3" aria-label="Lencana baru diperoleh">
-                                        {summary.new_badges.map((badge) => {
+                                        {summary.new_badges.map((badge, badgeIdx) => {
                                             const meta = badgeVisuals[badge.code];
                                             const BadgeIcon = meta?.icon ?? Award;
 
                                             return (
                                                 <li
                                                     key={badge.code}
-                                                    className="flex items-center gap-3.5 rounded-2xl border-2 border-[#F5B800] bg-[#FFFBEB] px-4 py-3.5 shadow-[0_3px_0_#E0A800]"
+                                                    style={{ animationDelay: `${440 + badgeIdx * 90}ms` }}
+                                                    className="cc-pop-in cc-metallic-shimmer flex items-center gap-3.5 rounded-2xl border-2 border-[#F59E0B] bg-gradient-to-r from-[#FFFBEB] to-[#FEF3C7] px-4 py-3.5 shadow-[0_4px_0_#D97706]"
                                                 >
                                                     <span
-                                                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFC800] text-[#5C3B00] ring-2 ring-white/70 ring-inset"
+                                                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F59E0B] text-white shadow-[0_3px_0_#B45309] ring-2 ring-white/70"
                                                         aria-hidden="true"
                                                     >
-                                                        <BadgeIcon className="h-5 w-5 stroke-[2.3]" />
+                                                        <BadgeIcon className="h-6 w-6 stroke-[2.3]" />
                                                     </span>
                                                     <div className="min-w-0 flex-1">
-                                                        <p className="text-xs font-extrabold text-[#7A5200]">Lencana baru</p>
+                                                        <p className="text-sun-ink text-xs font-extrabold">Lencana baru terbuka</p>
                                                         <p className="text-ink mt-0.5 text-sm leading-snug font-black">
                                                             <span>{badge.name}</span>
                                                             {meta?.shortDescription && (
@@ -692,15 +791,21 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                 )}
                             </div>
 
-                            {error && <p className="text-cherry text-sm font-bold">{error}</p>}
+                            {error && (
+                                <p className="bg-cherry-soft text-cherry rounded-xl px-3.5 py-2.5 text-sm font-bold" role="alert">
+                                    {error}
+                                </p>
+                            )}
                         </main>
 
-                        <div className="border-line sticky bottom-0 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                        {/* Sticky Celebration Action Bar */}
+                        <div className="border-line/80 sticky bottom-0 z-10 border-t bg-white/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
                             {summary.passed ? (
                                 <div className="flex items-center gap-3">
                                     <ChillButton
                                         type="button"
                                         variant="secondary"
+                                        size="lg"
                                         className="w-1/3 shrink-0"
                                         loading={starting}
                                         onClick={() => void startAttempt()}
@@ -709,14 +814,16 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                                     </ChillButton>
                                     {summary.next_lesson ? (
                                         <Link href={route('lessons.show', summary.next_lesson.id)} className="block flex-1">
-                                            <ChillButton type="button" className="w-full">
-                                                Pelajaran berikutnya
+                                            <ChillButton type="button" size="lg" shimmer className="w-full">
+                                                <span>Pelajaran berikutnya</span>
+                                                <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2.6} aria-hidden="true" />
                                             </ChillButton>
                                         </Link>
                                     ) : (
                                         <Link href={route('learn')} className="block flex-1">
-                                            <ChillButton type="button" className="w-full">
-                                                Kembali ke peta
+                                            <ChillButton type="button" size="lg" shimmer className="w-full">
+                                                <span>Kembali ke peta</span>
+                                                <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2.6} aria-hidden="true" />
                                             </ChillButton>
                                         </Link>
                                     )}
@@ -724,11 +831,18 @@ export default function Show({ lesson, terms, question_count: questionCount }: L
                             ) : (
                                 <div className="flex items-center gap-3">
                                     <Link href={route('learn')} className="block w-1/3 shrink-0">
-                                        <ChillButton type="button" variant="secondary" className="w-full">
+                                        <ChillButton type="button" variant="secondary" size="lg" className="w-full">
                                             Peta
                                         </ChillButton>
                                     </Link>
-                                    <ChillButton type="button" className="flex-1" loading={starting} onClick={() => void startAttempt()}>
+                                    <ChillButton
+                                        type="button"
+                                        size="lg"
+                                        shimmer
+                                        className="flex-1"
+                                        loading={starting}
+                                        onClick={() => void startAttempt()}
+                                    >
                                         Ulangi pelajaran
                                     </ChillButton>
                                 </div>
