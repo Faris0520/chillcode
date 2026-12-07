@@ -3,14 +3,14 @@
 - **Tanggal sesi:** Kamis, 26 November 2026
 - **Peserta:** M. Faris Daffarindra (@Faris0520), Novindra Augustiar (@Vindra999), Diky Bintang Pamungkas (@Pamungkas584)
 - **Periode cycle (rencana):** Sabtu, 7 November 2026 – Jumat, 20 November 2026. Milestone 2 jatuh tempo 21 November 2026.
-- **Dasar notulen:** Status issue dan pull request di GitHub `Faris0520/chillcode`, dibaca 25 November 2026.
+- **Dasar notulen:** Status issue dan pull request di GitHub `Faris0520/chillcode`.
 - **Issue terkait:** [#18](https://github.com/Faris0520/chillcode/issues/18)
 
 ## 1. Issue selesai
 
 Tujuh issue fitur Milestone 2 berstatus *closed* dan pull request-nya sudah *merged*.
 
-| Issue | Judul | PIC | PR | Ditutup (WIB) |
+| Issue | Judul | PIC | PR | Ditutup |
 |---|---|---|---|---|
 | [#11](https://github.com/Faris0520/chillcode/issues/11) | Buat peta belajar dan penguncian konten | Diky | [#43](https://github.com/Faris0520/chillcode/pull/43) | 15 Nov 2026 |
 | [#12](https://github.com/Faris0520/chillcode/issues/12) | Implementasikan LessonPlayer | Faris | [#46](https://github.com/Faris0520/chillcode/pull/46) | 17 Nov 2026 |
@@ -20,9 +20,6 @@ Tujuh issue fitur Milestone 2 berstatus *closed* dan pull request-nya sudah *mer
 | [#17](https://github.com/Faris0520/chillcode/issues/17) | Lanjutkan penulisan materi, soal, dan istilah | Novindra | [#52](https://github.com/Faris0520/chillcode/pull/52) | 22 Nov 2026 |
 | [#16](https://github.com/Faris0520/chillcode/issues/16) | Buat LessonCompletionService | Diky | [#53](https://github.com/Faris0520/chillcode/pull/53) | 25 Nov 2026 |
 
-[#15](https://github.com/Faris0520/chillcode/issues/15), [#17](https://github.com/Faris0520/chillcode/issues/17), dan [#16](https://github.com/Faris0520/chillcode/issues/16) di-merge sesudah Jumat, 20 November 2026.
-
-[#17](https://github.com/Faris0520/chillcode/issues/17) mengisi Unit 1–2 lewat `ContentSeeder`: 6 pelajaran, 48 soal, 23 istilah. `tests/Feature/ContentValidityTest.php` memeriksa seeder idempoten, kunci jawaban, empat tipe soal pada tiap pelajaran, dan penjelasan. Lima kotak centang di badan issue #17 masih kosong.
 
 ## 2. Issue tidak selesai
 
