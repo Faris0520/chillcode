@@ -32,6 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('ChillCode Admin Panel')
             ->brandLogo(fn (): View => view('filament.admin.brand-logo'))
             ->brandLogoHeight('2rem')
+            ->favicon(fn (): string => asset('images/mascot.png'))
             ->defaultThemeMode(ThemeMode::Light)
             ->font('Inter')
             ->monoFont('JetBrains Mono')
